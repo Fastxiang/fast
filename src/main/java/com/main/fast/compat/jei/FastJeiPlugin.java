@@ -1,7 +1,12 @@
 package com.main.fast.compat.jei;
 
 import com.main.fast.compat.jei.api.FastJei;
+import com.main.fast.compat.jei.trait.TraitCastingJeiCategory;
+import com.main.fast.compat.jei.trait.TraitCastingJeiRecipe;
+import com.main.fast.compat.jei.wishing.WishingJeiCategory;
+import com.main.fast.compat.jei.wishing.WishingJeiRecipe;
 import com.mojang.logging.LogUtils;
+import io.github.poisonsheep.wishingfountain.compat.jei.WFRecipeWrapper;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
@@ -29,6 +34,8 @@ import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -47,6 +54,10 @@ public class FastJeiPlugin implements IModPlugin {
 
     private static final ResourceLocation UID = new ResourceLocation("fast", "jei_plugin");
 
+    /** 许愿泉自带的 JEI 分类（{@code WFRecipeCategory.WISHING_FOUNTAIN} 的 uid） */
+    private static final ResourceLocation WISHING_FOUNTAIN_TYPE =
+            new ResourceLocation("wishing_fountain", "wishing_fountain");
+
     @Override
     public @NotNull ResourceLocation getPluginUid() {
         return UID;
@@ -55,6 +66,8 @@ public class FastJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(@NotNull IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(new FastJeiCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new WishingJeiCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new TraitCastingJeiCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -65,11 +78,36 @@ public class FastJeiPlugin implements IModPlugin {
         if (!recipes.isEmpty()) {
             registration.addRecipes(FastJeiCategory.TYPE, recipes);
         }
+
+        List<WishingJeiRecipe> wishes = WishingJeiRecipe.buildAll();
+        LOGGER.info("[Fast/JEI] 「许愿池 · 副本钥匙」注册 {} 条", wishes.size());
+
+        if (!wishes.isEmpty()) {
+            registration.addRecipes(WishingJeiCategory.TYPE, wishes);
+        }
+
+        List<TraitCastingJeiRecipe> castings = TraitCastingJeiRecipe.buildAll();
+        LOGGER.info("[Fast/JEI] 「匠魂浇筑 · 特性刻印」注册 {} 条", castings.size());
+
+        if (!castings.isEmpty()) {
+            registration.addRecipes(TraitCastingJeiCategory.TYPE, castings);
+        }
     }
 
     @Override
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(Items.ENDER_CHEST), FastJeiCategory.TYPE);
+
+        // 许愿泉本体 / 匠魂浇筑台：玩法目录里直接点名这两个方块
+        Item fountain = BuiltInRegistries.ITEM.get(new ResourceLocation("wishing_fountain", "wishing_fountain"));
+        if (fountain != Items.AIR) {
+            registration.addRecipeCatalyst(new ItemStack(fountain), WishingJeiCategory.TYPE);
+        }
+
+        Item castingTable = BuiltInRegistries.ITEM.get(new ResourceLocation("tconstruct", "casting_table"));
+        if (castingTable != Items.AIR) {
+            registration.addRecipeCatalyst(new ItemStack(castingTable), TraitCastingJeiCategory.TYPE);
+        }
     }
 
     /**
@@ -82,6 +120,8 @@ public class FastJeiPlugin implements IModPlugin {
     public void onRuntimeAvailable(@NotNull IJeiRuntime runtime) {
         IRecipeManager manager = runtime.getRecipeManager();
         IFocusFactory factory = runtime.getJeiHelpers().getFocusFactory();
+
+        hidePassRecipes(manager);
 
         probe("配方总数", () -> manager.createRecipeLookup(FastJeiCategory.TYPE).includeHidden().get().count());
 
@@ -101,6 +141,72 @@ public class FastJeiPlugin implements IModPlugin {
         probe("布局", () -> layoutProbe(manager, factory));
 
         probe("逐条索引", () -> dumpIndex(runtime, manager, factory));
+    }
+
+    /**
+     * 把许愿泉分类里「通关凭证 → 通关凭证」那批配方从 JEI 里摘掉。
+     *
+     * <p>这 49 条是脚本注册的纯钩子配方（{@code fast:key1..49}，原料和产物都是同一个通关凭证），
+     * 真正发生在丢进去之后 —— 许愿计数、解锁购买权、满 100 次发无限钥匙。留着它们只会让玩家
+     * 查到一条「自己换自己」、什么机制都说明不了的配方；这部分信息由本模组的
+     * {@code fast:wishing_fountain} 分类负责。</p>
+     *
+     * <p>JEI 每次重载都会新建 runtime，所以这里每次都要重新摘一遍。</p>
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void hidePassRecipes(IRecipeManager manager) {
+        Optional<RecipeType<?>> found = manager.getRecipeType(WISHING_FOUNTAIN_TYPE);
+        if (found.isEmpty()) {
+            return;
+        }
+
+        RecipeType<?> type = found.get();
+
+        List<Object> targets = new ArrayList<>();
+        manager.createRecipeLookup((RecipeType) type).includeHidden().get()
+                .forEach(recipe -> {
+                    if (isSelfPassRecipe(recipe)) {
+                        targets.add(recipe);
+                    }
+                });
+
+        if (targets.isEmpty()) {
+            return;
+        }
+
+        manager.hideRecipes((RecipeType) type, (Collection) targets);
+        LOGGER.info("[Fast/JEI] 隐藏许愿泉里「通关凭证 → 通关凭证」的配方 {} 条", targets.size());
+    }
+
+    /** 许愿泉的条目：只有 1 个原料槽，且原料和产物是同一个通关凭证 */
+    private static boolean isSelfPassRecipe(Object recipe) {
+        if (!(recipe instanceof WFRecipeWrapper wrapper)) {
+            return false;
+        }
+
+        ItemStack output = wrapper.getOutput();
+        if (output.isEmpty() || !isInstancePass(output)) {
+            return false;
+        }
+
+        List<List<ItemStack>> inputs = wrapper.getInputs();
+        if (inputs.size() != 1) {
+            return false;
+        }
+
+        List<ItemStack> only = inputs.get(0);
+        if (only.size() != 1) {
+            return false;
+        }
+
+        return ItemStack.isSameItemSameTags(only.get(0), output);
+    }
+
+    private static boolean isInstancePass(ItemStack stack) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return id != null
+                && id.getNamespace().equals("fast")
+                && id.getPath().startsWith("instance_pass");
     }
 
     /** 把 21 条配方逐条打出来：输出物品、索引键、按输出/输入反查的命中数 */

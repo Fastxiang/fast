@@ -318,7 +318,7 @@ public class ShopScreen extends Screen {
         }).bounds(leftPos + 211, btnY, 28, 20).build());
 
         amountBox = new EditBox(font, leftPos + 70, btnY, 110, 20,
-                Component.literal("amount"));
+                Component.translatable("gui.shop.amount_box"));
 
         amountBox.setValue(String.valueOf(tradeAmount));
         amountBox.setMaxLength(9);

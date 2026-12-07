@@ -546,7 +546,7 @@ public class BossPhantomHero extends FastBossEntity implements RangedAttackMob {
     public ResourceLocation getSkinTexture() {
         return ResourceLocation.fromNamespaceAndPath(
                 "fast",
-                "textures/entity/phantom_hero.png"
+                "textures/entity/phantom_sakura.png"
         );
     }
 

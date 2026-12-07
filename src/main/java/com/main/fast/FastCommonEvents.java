@@ -26,5 +26,9 @@ public class FastCommonEvents {
         if (!event.has(EntityType.PLAYER, FastAttributes.BOW_DRAW_SPEED.get())) {
             event.add(EntityType.PLAYER, FastAttributes.BOW_DRAW_SPEED.get());
         }
+
+        if (!event.has(EntityType.PLAYER, FastAttributes.DUNGEON_LOOT_BONUS.get())) {
+            event.add(EntityType.PLAYER, FastAttributes.DUNGEON_LOOT_BONUS.get());
+        }
     }
 }

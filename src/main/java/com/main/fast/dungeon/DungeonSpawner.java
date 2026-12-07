@@ -1,5 +1,6 @@
 package com.main.fast.dungeon;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -8,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -110,6 +112,19 @@ final class DungeonSpawner {
         double x = instance.getX() + (RANDOM.nextDouble() * 5.0D - 2.5D);
         double y = instance.getY() + 1.0D;
         double z = instance.getZ() + (RANDOM.nextDouble() * 5.0D - 2.5D);
+
+        // 竞技场用的是真实建筑结构，中心附近可能是水 / 熔岩 / 台阶：
+        // 落点重新找一块实地，别把怪刷进池子里
+        if (com.main.fast.arena.ArenaDimensions.isArena(level)) {
+            BlockPos ground = com.main.fast.arena.ArenaStructures.groundNear(
+                    level, instance.getX(), instance.getZ(), 8, RandomSource.create(RANDOM.nextLong()));
+            if (ground != null) {
+                x = ground.getX() + 0.5D;
+                y = ground.getY() + 1.0D;
+                z = ground.getZ() + 0.5D;
+            }
+        }
+
         mob.moveTo(x, y, z, mob.getYRot(), mob.getXRot());
 
         mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600, 0, false, false));

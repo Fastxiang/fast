@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fast:block/hakurei_saisen_box"
+    },
+    "facing=east": {
+      "model": "fast:block/hakurei_saisen_box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fast:block/hakurei_saisen_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fast:block/hakurei_saisen_box",
+      "y": 270
+    }
+  }
+}

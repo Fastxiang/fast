@@ -1,106 +1,118 @@
-# fast 模组 · 长期约定（精简版）
-
-## 定位 / 依赖
-实例 `D:/Minecraft/异界随行诗/.minecraft/versions/otherworld_traveling_poems` 核心 mod。前置 `fast_irons_spellbooks_addition-*`
-（jar 同步 `libs/` 与实例 `mods/`）、`libs/ApricityUI-*.jar`。软依赖全走反射桥（PinTooltipsCompat / ApricityCompat /
-CreatePackages / SkillsXp）。灾变包在实例 `mods/[灾变] L_Enders_Cataclysm-3.31.jar`。
+# fast 模组 · 长期约定
 
 ## 构建 / 部署
-- `./gradlew build --offline --console=plain --no-daemon`，正常 25~35 秒；一次只跑一个；输出别接 grep/head 管道。
-- **DSH 沙箱下 `./gradlew` 不可用**：`GRADLE_USER_HOME=<项目>\.gradle\sandbox-gh`，直接调
-  `C:\Users\ZhuanZ（无密码）\.gradle\wrapper\dists\gradle-8.8-bin\...\bin\gradle.bat build`；`sandbox-gh\gradle.properties`
-  必须 `org.gradle.vfs.watch=false`，否则静默卡死。卡住：杀 java → 删 `build`、`.gradle/vcs-1`、`file-access.*`、
-  `journal-1.lock`。沙箱只可写项目目录，中间文件放 `build\`。
-- `mixin.env.remapRefMap=false`：@Inject/@Redirect 的 method/target 要么写 SRG 名，要么整个 @Mixin `remap=false`；
-  Mojang 名 + 默认 remap 会运行期静默不生效。SRG 必须 javap 核对（`~/.gradle/jdks/eclipse_adoptium-21-*/bin/javap.exe`）：
-  `Level#destroyBlock`=m_46953_、`DamageSource#getDirectEntity`=m_7640_、`setNoGravity`=m_20242_、
-  `setDeltaMovement`=m_20256_/m_20334_。
-- 部署：BUILD SUCCESSFUL 后 `cp build/libs/fast-1.20.1-forge-0.0.1.jar <实例>/mods/` + 双端 hash；
-  **换 jar 必须完全退出游戏**。
+- 实例 `D:/Minecraft/异界随行诗/.minecraft/versions/otherworld_traveling_poems`（另有 `异界随行诗服务端`）；前置
+  `fast_irons_spellbooks_addition-*`、`libs/ApricityUI-*`；软依赖走反射桥。构建 `bash tools/build.sh`（前台/清锁/日志
+  `build/tmp/build.log`），成功 → `cp build/libs/fast-1.20.1-forge-0.0.1.jar <实例>/mods/` + md5 双端核对；换 jar 必须退游戏。
+- `mixin.env.remapRefMap=false`：@Inject/@Redirect 的 target 写 SRG，或整个 @Mixin `remap=false`；mixin 模组类前先 `javap`。
 
-## 副本系统（Java 跑，JS 只注册）
-`com/main/fast/dungeon/`：DungeonManager / DungeonInstance / DungeonKeys / DungeonSpawner / DungeonRewards /
-DungeonSpellNbt / DungeonHooks / DungeonCommand / compat/{CreatePackages,SkillsXp} / api/FastDungeon。
-- 注册 `startup_scripts/Instance/config.js`：双写 `global.dungeonData` + `$FastDungeon.registerJson`；动态用 `DungeonRegisterEvent`。
-- 副本内禁物品：`FastDungeon.isInDungeon(player)`（ACTIVE 100 格内且同维度 + 竞技场维度），别用 `hasInstanceNear`。
-- 返回点绝不默认主世界：竞技场 `ArenaLastEntry`，普通副本 `run.originDimension/originPos`。
-- **KubeJS `entity.persistentData` ≠ Java `getPersistentData()`**：副本数据只走 `api/DungeonMobData`（ForgeData 键 `FastDungeon`）。
-- 生命制：每人 3 条 + `State.FAILING` + 1200 tick 等待；`releaseParticipants` 任何结束都还原重生点、只有失败才传送；
-  死亡界面者走 `PENDING_RETURN` + `PlayerRespawnEvent`。失败/通关等待都是「空手潜行右键方块」跳过。
-- 竞技场重生点不算历史：`TRANSIENT_RESPAWN_DIMENSIONS`（`boss_arena`），真实重生点另存 `ArenaRespawnOrigin`；
-  必须先 `captureParticipant` 再改重生点，`start(...,false,false)` + `adoptParticipants(...,false)`。
-- 奖励包裹走 Create 反射（`PackageItem.containing` + `PackageEntity` + `setBox`），9 格/包，无 Create 回落掉物品。
-- 存活判定一律全维度 `DungeonManager.hasLiveArenaMobs(server, instance)`，别用 `instance.getArenaMobs()`。
-- `reclaimStrayMobs` 每 10 tick：横向/竖向 1.75×NEARBY_RADIUS、低于地板 16 格；跨维度先 `setPortalCooldown(0)` + `changeDimension`。
-- `onMobDeath` 用 ForgeData `FastDungeonCountedDead` 防重复结算。
-- 竞技场清场：`ArenaBuilder.build` 先 `wipe`（半径 `max(ceil(r√2),outer)+4`，竖直 `-4..wall+seats+8`）再建样式。
+## 副本 / 竞技场 / 难度
+`dungeon`（Manager/Instance/Keys/Spawner/Rewards/Hooks/Command/api.FastDungeon）、`difficulty`、`arena`。
+- 注册：`startup_scripts/Instance/config.js` 双写 `global.dungeonData` + `$FastDungeon.registerJson`；竞技场 `arena.js`。
+- 副本禁物品 `FastDungeon.isInDungeon(player)`；返回点绝不默认主世界（`ArenaLastEntry`/`run.origin*`）。
+- KubeJS `entity.persistentData` ≠ Java `getPersistentData()`，副本数据只走 `api/DungeonMobData`。
+- 3 条命 + `FAILING` + 1200 tick；空手潜行右键跳过等待；`PENDING_RETURN` 走 PlayerRespawnEvent。
+- 竞技场 `fast:boss_arena`：虚空超平坦、`fixed_time 6000`、槽距 512、`FLOOR_Y=64`；`hasLiveArenaMobs` 判存活。
+- 场地：`ArenaMaps` 按章节挑图（fast16/19 → 日轮庭/潮痕晶窟；fast37~46 → 潮线公园/花见溪/烬环裂谷；fast47 → 折誓之庭专属）。
+  `ArenaMap.seed` 取各图 level.dat 种子，用于挑图 + 朝向；`ArenaStructures` 居中放置、铺石头底、外围 75 格屏障墙 + 封顶；
+  战斗中心/出生点实地扫描；`ArenaRun` 存 spawn/radius；`DungeonSpawner` 在竞技场按地面刷怪。
+- 难度写 ForgeData `MobLevel`，追踪不能用 `instanceof Monster`（Boss 是 PathfinderMob）；属性
+  `fast:defense|magic_attack|str|agi|int|vit`，hp=20+6*(lv-1)、atk=35+(lv-1)。
+- 金币 `DungeonEconomy` + `fast:dungeon_loot_bonus`（0~100）：基础 40/2/200/8/600 吃加成，首通 200/50、1000/150、3000 不吃；
+  `rolls=p×M` 整数必掉、小数按概率补 1；钥匙售价 5/100、25/500、1500。
 
-## 难度系统
-`com.main.fast.difficulty`：MobLevelDef / MobLevelRegistry / MobLevels / DifficultyHooks(`EntityJoinLevelEvent`, HIGHEST) /
-api/FastDifficulty；表 `startup_scripts/entity/mob_level.js`。
-- 等级写 ForgeData `MobLevel`；追踪条件必须与 JS isMonster 一致（`!category.isFriendly()` + 黑名单 + 主人非玩家 + 排除玩家），
-  不能用 `instanceof Monster`（本模组 Boss 都是 PathfinderMob）。
-- 属性 max_health / attack_damage / `fast:defense` / magic_attack / `fast:str|agi|int|vit`；hp=20+6*(lv-1)、atk=35+(lv-1)。
+## 灾变 boss
+破坏方块全走 `Level#destroyBlock(pos,false,this)`（m_46953_）并先判 mob griefing；Ignis/Netherite/Harbinger/Remnant 的注入点；
+真飞行只有 Harbinger；灾变 mixin 在 `fast.cataclysm.mixins.json`（required=false）。
 
-## 竞技场维度
-`fast:boss_arena`：虚空超平坦 + 末地天空 + `fixed_time 6000` + 不刷怪；每场一槽位间距 512，`FLOOR_Y=64`。
-- 注册 `startup_scripts/Instance/arena.js` → `$FastArena.registerDungeon(id, JSON)`；默认灯具 `glowstone`；
-  样式 `plain`/`colosseum`（外径 = radius + seats + 1，别超 ~35，广播 AABB 只有 50）。
-- 流程：`DungeonKeys` → `shouldInstance`（**只对未首通**）→ `startFirstClear`（建场地→记返回/重生→改重生点→传送→
-  `start` + `setDeferRewards`）；`finishRun` 挂 3 秒 `PENDING` → 收掉落 → 送人 → 原点投奖励。
-- 存活判定每 200 tick；空场 `cleanupIfEmpty`（宽限 `EMPTY_GRACE=40`、`DEATH_GRACE=200` 别删）。
-- `ArenaProtection` **只拦玩家**：`BreakSpeed=0` + `BreakEvent`；别整块取消 `RightClickBlock`（铁魔法/TACZ 会哑）；
-  爆炸走 `ExplosionEvent.Detonate` 清 affectedBlocks。
-- 场地只有 1 层地板 + 环形墙（wallHeight 6~9），**没有顶**；竖直 leash 上限是 175 格（等于没有）。
+## 渲染 / 刷怪
+- Jade 全在 Java `compat/jade/`。`HumanoidModel.renderToBuffer` 只画 head+body parts，玩家第二层网格改挂 body/arm/leg（`PhantomHeroLayers`）。
+- 刷怪顺序：`DifficultyHooks`(HIGHEST) 上等级 → `DungeonSpawner` 写数据 → JS `entity/spawn.js`(HIGH) → `Rpg` → 回满血。
 
-## 灾变 boss（3.31，fast43-46）
-- 破坏方块全走 `Level#destroyBlock(pos, false, this)`（m_46953_），且都先判 `ForgeEventFactory.getMobGriefingEvent`
-  → `EntityMobGriefingEvent` 可以 DENY。Ignis：blockbreak/ShieldSmashDamage/UltimateAttack；Netherite：
-  ChargeBlockBreaking/berserkBlockBreaking（removeBlock + Cm_Falling_Block_Entity）；Harbinger：blockbreak/destroyBlock/
-  destoryblock2；Remnant：tick/Charge。
-- 四只都有 immune tag（ignis / harbinger / netherite_monstrosity / remnant），交集含 barrier、bedrock、reinforced_deepslate。
-- 真飞行只有 **The Harbinger**（FlyingMoveControl + FlyingPathNavigation）；Ignis/Netherite 是跳跃冲撞，Remnant 钻地。
-- 灾变 mixin 放 `fast.cataclysm.mixins.json`（required=false），编译期 classpath 无灾变属正常噪音。
-- ⚠️ `BlockEvent.BreakEvent` 只在 `ServerPlayerGameMode` 触发（玩家），**mob 破坏不经过**；`event.getPlayer()` 对 mob 恒 null。
+## KubeJS / 商店 / 晴雪UI
+- 顶层 const/let 重名 = redeclaration，整文件不加载；Java 类引用加 `$` 或统一 var；写前 Grep 查重。
+- 商店：`ShopManager` → `ServerShopService.syncShopToClient` → `ClientShopCache` → AUI `FastShopUI`；交易 `FastShop.buyItem/sellItem`，
+  钱是 `IMoney`（`MoneyData` + `PacketSyncMoney`）。分类顺序 `setCategoryOrder`；拖拽按 UUID 存 `config/fast/shop_order/<uuid>.txt`。
+- 农家菜收购 = 原料+工序 ×2（生畜肉 10、熟 13、鱼/奶/蜜 2、作物 1；锅 +2/100t，切板/熔炉/烟熏 +2）；渔业 ×4。
+- 晴雪UI：实例 `apricity/fast/shop.*` 盖掉 jar 同名资源，两处都改；`autoReload` 全 false；`mode=gui`（640x331）；
+  `aui-mouse-events` 必须 none；改前读 `UI-CONVENTIONS.md`。
+- z 分层：物品 z=402.25 > tooltip 400 时深度判负；正解是画完页面 → `graphics.flush()` → `depthMask(true)` →
+  `clear(GL_DEPTH_BUFFER_BIT)` 再画 tooltip。未绑定快捷键 = -1，`handleFrameworkShortcut` 会误开开发者工具，
+  `AuiDevToolsGuard` 在 KeyPressed.Pre HIGHEST 取消 keyCode<0。
 
-## Jade / 人形皮肤 / 刷怪顺序
-- Jade 全在 Java `compat/jade/`：FastJadeInfo + FastJadeServerData(`IServerDataProvider<EntityAccessor>`，只发注视这只) + FastJadePlugin；旧 JS 整包同步已删。
-- `HumanoidModel.renderToBuffer` 只画 `headParts()+bodyParts()`，玩家网格的 jacket/袖子/裤腿挂 root 不渲染 → 改挂 body/arm/leg
-  （见 `entity/client/PhantomHeroLayers`）。
-- 刷怪：Java `DifficultyHooks`(HIGHEST) 上等级 → `DungeonSpawner` 写 `DungeonMobData` → JS `entity/spawn.js`(HIGH)
-  首进世界跑 `NewMobEntityEnderBonus` → `Rpg` → 回满血。
+## 女仆
+`com.main.fast.maid`：api.FastMaid / MaidSkillRegistry / MaidCombatPlanner / brain.MaidCombatBehavior / task.* / event.*。
+- 战斗 UID `fast:physical|magic|bow|shield|support`（`physical2` 兼容壳）；Java 读不到 KubeJS global，数据由 JS 单向推。
+- 基础攻击 `magic_common.js#getBasicAttackSpell`；连段读 `getRecastCount()`，结束必须 `removeRecast`。`ENTITY_REACH=2`，
+  统一 `FastAttributeUtil.getAttackRange()`；吟唱推进在 `PathfinderMobMixin#customServerAiStep`，`pumpCast` 看门狗 4/120 tick。
 
-## KubeJS 纪律 / 商店 / 晴雪UI
-- 全局作用域共享：顶层 `const`/`let` 重名 → redeclaration，**整个文件不加载**；引用 Java 类加后缀（`$FastDungeonApi`）或统一 `var`；
-  写前用 **Grep 工具**查重名（别用 shell `grep "\s"`）。排错看 `logs/latest.log` 的「Loaded script」缺哪个。
-- 商店顺序：`ShopManager.setCategoryOrder`(ShopRegisterEvent) → `PacketSyncShopData` → `ClientShopCache` →
-  `FastShopUI.getDefaultOrder()`；玩家拖拽按 UUID 存 `config/fast/shop_order/<uuid>.txt`；优先级 玩家→作者→注册顺序。
-  拖拽只认 `event.target`（AUI 无 `elementFromPoint`），class 按空格切词，虚影 `position:fixed` + `transform`。
-- 晴雪UI：实例 `<实例>/apricity/fast/shop.*` 会盖掉 jar 内 `assets/apricityui/.../shop.*`，**两处都要改**；`autoReload` 全 false
-  （重启或 **END** 重载）；页面 `mode=gui`（640x331），尺寸用 JS 内联钳制别用 `vh/vw`；`aui-mouse-events` 必须 `none`；
-  改前先读 `UI-CONVENTIONS.md`。
-- **页面 z 分层 vs 原版 tooltip**：`Base.resolveFlatDocumentBaseZ` = `1.0 + 第几份扁平文档 × 251.25`，`<item>` 再加
-  150/200/250.25。商店前面还有 1 份扁平文档（HUD/toast）时 → 物品 z=402.25 > 原版 tooltip 的 400 → 深度 LEQUAL 把
-  tooltip 在物品像素上判负（「tooltip 被物品压住 / 戳洞」，面板却没事，因为 252 < 400）。`RenderType.gui`/`text` 会
-  自己重新打开 LEQUAL，`RenderSystem.disableDepthTest()` 对它俩无效。正解：页面画完 → `graphics.flush()` →
-  `depthMask(true)` → `RenderSystem.clear(GL_DEPTH_BUFFER_BIT)`，再画 tooltip（`ShopTooltipState#clearPageDepth`），
-  这样 Pin Tooltips 钉住那份（z≈401）也一起好了。
+### 厨师（fast:cook）
+`maid/cook`：CookTask / CookBehavior / CookRecipe / CookeryBridge / CookTaskMenu + CookTaskScreen。
+- 菜谱格读 `EntityMaid#getTaskInv` **第 0 格**；槽位下标运行时取 `slots.size()`（写死 27 会读到玩家快捷栏）。
+- 菜谱读 NBT `RecipeRecord/{input,output,type}`，只认 `kaleidoscope_cookery:pot`；载具/时间/翻炒回查 `PotRecipe`/`FlexPotRecipe`
+  的 `carrier()/time()/stirFryCount()`（反射），查不到按 空手+200t+3 兜底。
+- 流程：6 格内烧着火的炒锅 → 2.6 格内 → 倒油 → 投料 → 翻炒 → COOKING 每 10 tick 翻一次 → FINISHED/BURNT 出锅。
+- 用油优先 `#kaleidoscope_cookery:oil`，其次 `fast:oil_jar`（`KaleidoscopeOilJarMixin` 换真油脂、扣耐久）；碗要自带；
+  锅铲不强制，没有就走 `CookeryBridge#virtualShovel()`（IPot 层只认标签）。
+- **主手必须先腾空**：`withFreeHand` 暂存 → 执行 → 产出收进 `getAvailableBackpackInv` → 还手持物；投料/倒油先 `extractItem` 1 份。
+  缺料走气泡 160 tick 节流，key `chat_bubble.fast.cook.*`。打架时让位；`enableLookAndRandomWalk=false`；行为只在 WORK 生效。
 
-## 女仆系统（AI 在 Java，数据由 JS 推）
-`com.main.fast.maid`：api/FastMaid（JS 唯一入口）/ MaidSkillRegistry / MaidCombatPlanner / brain/MaidCombatBehavior /
-task/MaidTaskBase+MaidTasks / event/* / MaidExtension / MaidCommand。
-- UID `fast:physical|magic|bow|shield|support`，`fast:physical2` 是兼容壳。
-- **Java 不能读 KubeJS global**：`registerSpellType`/`addSkillTag`/`PushMaidCombatData` 单向 JSON 写进 Java。
-- 基础攻击法术唯一判断在 `magic_common.js` 的 `getBasicAttackSpell`；连段段数读 `getRecastCount()`，结束必须
-  `getPlayerRecasts().removeRecast(spellId)`。非玩家施法者起手前 `ComboSpell.resetCombo(caster)`。
-- 女仆 `ENTITY_REACH=2`，统一走 `FastAttributeUtil.getAttackRange()`（女仆 +1）；战士走位 `MaidComboPositionTask`：
-  有勇者之剑 2.6 格、<1.6 后退；没剑 1.2 贴脸；基础攻击是 `triple_slash` 时改 6~11 格。别挂
-  `SetWalkTargetFromAttackTargetIfTargetOutOfReach`。
-- 吟唱推进在 `PathfinderMobMixin#customServerAiStep`（行为先跑、吟唱后推进）；`MaidCombatBehavior.pumpCast` 是看门狗
-  （剩余≤0 补 onCast、4 tick 不推进接管、120 tick 强收）。连段只在目标死亡/丢失或段数打完中断，距离不打断。
-  ⚠️ 诊断日志不要加一次性守卫（会吃掉第 2/3 段输出）。
-- 编译依赖 touhou-little-maid 1.5.3，`libs/maven` 本地镜像（cursemaven 会超时）；`isCasting()` 来自 mixin，编译期用
-  `IMagicEntity`；仇恨表在 JS（`MobHateValue`）；`PhantomCantor` 主人放宽到 `LivingEntity`。
+## 梦世界
+`cc.sighs.dreamworld` 同维度第二层（DreamPatches），进出 `DreamManager#enterDream/#wakeUp`。封印 = `api.FastDreamWorld` + `mixin/dreamworld/`
+三个 mixin + `DreamWorldGuard`；客户端取消 `RightClickItem` 的 mixin 必须放 `fast.mixins.json` client 段；唯一通道 KubeJS
+`fast:dream_world_item`；死亡重生走 `onRespawn`/`setDreaming(false)`，不经过 wakeUp。
+
+## 当铺街（fast:pawnshop）
+`pawnshop`：Layout/Structure/Manager/SavedData/Generator/Protection/Travel/PlayerState/MaidState/Command/network/client。
+- 维度 `data/fast/dimension/pawnshop.json`（flat/the_void/y=2）；街区 X 长 71、街心 z=25、每街区 6 槽位；5 种店 nbt 在
+  `data/fast/structures/pawnshop/`；`globalSlot = 街区*6 + 槽位`，首进店 `assignSlot`。
+- 进当铺隔离物品栏 + 末影箱（`PawnshopPlayerState`），魂符跨维度共享；女仆四容器+背包单独快照。
+- 保护只拦改世界：BreakSpeed=0 + BreakEvent、桶/点火/骨粉、流体、爆炸只清槽外、mob griefing DENY；OP 绕过。
+- 结构自带 4 barrel + 3 chest + 1 lectern；现代店朝向相反，`placeShop` 按槽位转 180°。讲台旁自动摆展示柜（`placeRack`），
+  **只在贴图时摆，没有老存档补丁，别再自作主张加回来**。
+- 选店界面左边是 LDLib 预览（`TrackedDummyWorld` + `FBOWorldSceneRenderer`）：必须 `addRenderedBlocks(...)` 和
+  `setParticleManager(new ParticleManager())`；`setCameraLookAt` 的 fov 是度，朝 +z yaw=+42°、朝 -z -42°。
+  1.20.1 `NbtIo` 无 InputStream 版 readCompressed，自己 GZIP + `read(DataInput)`。
+
+## 当铺交易 / NPC
+- 客流唯一口径 `customersLeft = dailyLimit - customersToday`，`dailyLimit = min(4, 2+(天数-1)/7) × 队伍倍率`。
+- 名单 `PawnshopRoster` 存 `Account.roster`(int[]) + `rosterDay`，当天首读生成、`endDay` 清空；顺序 = 厨师牌卖家在前。
+- 厨师牌：展示柜每块每天 75% **占 1 个普通名额**换成「畜牧业老板/农夫」，不是额外名额；中途改柜次日生效。
+- 买家预算按展厅累计价值分档 T1 1~144→150~225、T2 145~349→300~375、T3 350+→525~675（×1.5），**不乘队伍倍率**。
+- 品类 `PawnshopCategories`：`食物` = `ItemStack#isEdible`；`食物原料` = 做菜原料；`材料` = 生物/建材等非食物；`矿物` 是材料细分，
+  材料商人只卖「材料 − 矿物」；原矿走 `isRawOre`（`forge:raw_materials`）强制补「材料+矿物」；树叶/冰/碗不算材料。
+  细分 肉/水产/蛋奶/蔬菜/谷物/水果/菌类/调料/昆虫；`isIngredient` 只认食物原料白名单。
+- 炒锅食谱界面（`CookingRecipeMenu`）目录打开时按背包算一次；换菜谱后 `broadcastChanges` 比快照触发服务端重扫 +
+  `PacketCookingRefresh` 整表推客户端（**不能客户端自己算**）。
+- 特殊 NPC：`pawnshop/npc`（SpecialNpc/Option/Registry/Session），复用 `PawnshopGuest` 白板壳（`specialId`），`openTrade()` 可复用交易界面；
+  新 NPC = 写实现 + `registry.bootstrap()` 注册。`waiting()` 必须排除 `isSpecialNpc()`。
+- 收租日队列末尾固定「收购商 → 房东」：`acquirer=8`（品类任意、价格 0.85）、`landlord=9`；`landlordDay < businessDay` 不许打烊。
+  `any="任意"` 只进 `synced()` 不进 `tradeable()`。
+- 动态价格 `pawnshop/pricing`：`PriceContext + PriceSide + PriceRule(乘算) + PawnshopPricing`；交易菜单、批发价、上架合计全走它，
+  基础价仍只来自 `PawnshopPrices`。API `FastPawnshop.registerPriceRule(id, 倍率, 品类, "buy"/"sell")`。
+- 房租不直接扣：`endDay` 跨周 `rentDue += rentAmount`、`rentAmount×1.05`，`LandlordNpc.summon` 站门口；选项 付租/宽限（1 次）/拒付
+  （`debt`+声望 -2）。原版房契、房貸、驱逐没做。
+- 唯一数据文件 `data/fast/pawnshop/data.json`。`isDish` 覆盖森罗 10 种 + farmersdelight cooking/cutting + fruitsdelight jelly +
+  create filling/mixing/compacting + 原版炉灶。
+- 价表 446 条：主链配方原料总价 ×1.5 ÷ 产量（`tools/pawnshop_pricechart.py` 可重跑），主链优先级 烹饪>合成>切板/研磨；
+  熟食永远 = 生食 ×1.5；方块食物必须手写；`servingBlocks` 取自 `FeastBlock#servingItem/getMaxServings` 与
+  `PieBlock#pieSlice/getMaxBites`；方块价 = 配方×1.5，切片价 = 方块价÷份数，**切片价必须无条件覆盖**（否则切板配方再 ×1.5 套利）。
+- API `api.FastPawnshop`：categoriesOf/isMeat/isPlantIngredient/isIngredient/ingredients/goods/registerIngredient/registerTag/reload。
+- 交易货架：买家 45 格/5 页，卖家 9 格/1 页（面板 212 vs 198）；**1.20.1 `Slot#x/y` 是 final**，换页只能按同一容器同一格号
+  重建 Slot 塞回 `menu.slots`（`slot.index` 自己补）；格数靠开界面包 `writeVarInt(kind)` 带给客户端。
+
+## 营生 / 界面
+`trade.PawnshopProfessions` + `client.PawnshopProfessionScreen`（480×250 深色面板 + 薄荷标题条 + 右下斜切角）。
+- `Profession(id,name,tag,tagColor,icon,story,startingWallet,perks)`：`perks` 是开局携带清单，和 `grant()` **必须一致**。
+- **营生只能选一次**：`choose()` 看 `account.profession`/`professionGift`，不扣牌；客户端先查再提示 `already`。
+- `Account.wallet` 开账户是 0，选定时才写 `startingWallet`。底部 hint 是「请支持《深空当铺》」，别再改。
+- `Font#split` 返回 `FormattedCharSequence`；`GuiGraphics` 没有 `FormattedText` 的 drawString 重载。
+- 厨师礼包：5 食材包 + 炒锅食谱 + 炒锅 + 营火 + 打火石 + 油脂罐（40 次）+ 锅铲 + 64 碗 + 厨师牌；汤锅不发。
+
+## 模型
+MC 1.20.1 模型 UV 固定 16 = 贴图宽，**无 `texture_size`**；bbmodel 的 UV 是 resolution 空间，必须 ×16/resolution。
+工具 `tools/bbmodel_to_block.py`（X/Z +8、UV 换算、只取 cabinet 组）、`bbmodel_to_bedrock.py`。验证只认「反编译确认解析规则 +
+导出 UV 取样表 + 进游戏看」，不写光栅化渲染器冒充预览。
 
 ## 已删除
-深蓝试炼（肉鸽）整包已删（`com.main.fast.rogue` 等），别再找。
+深蓝试炼（肉鸽）整包已删（`com.main.fast.rogue`），别再找。

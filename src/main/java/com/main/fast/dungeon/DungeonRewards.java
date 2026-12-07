@@ -31,16 +31,37 @@ final class DungeonRewards {
         List<ItemStack> items = new ArrayList<>();
         ServerLevel level = instance.getLevel();
 
-        for (DungeonReward reward : instance.getDefinition().getRewards()) {
-            // 旧 JS 写的是 (chance || 1)：chance 为 0 也算必掉
-            double chance = reward.getChance() == 0.0D ? 1.0D : reward.getChance();
-            if (RANDOM.nextDouble() > chance) continue;
+        // 掉落加成（开启者的 fast:dungeon_loot_bonus，默认 100% = 1.0）
+        double bonus = DungeonEconomy.lootBonus(instance);
 
-            ItemStack stack = build(instance, reward);
+        // 金币：章节 / 首通 / 加成算出总额，再找零成各面额
+        items.addAll(DungeonEconomy.coinStacks(DungeonEconomy.coinReward(instance)));
+
+        for (DungeonReward reward : instance.getDefinition().getRewards()) {
+            // 通关凭证是进度道具：不参与概率 / 数量缩放，否则减益状态下会连凭证都拿不到
+            boolean pass = reward.getItem().contains("instance_pass");
+            // 旧 JS 写的是 (chance || 1)：chance 为 0 也算必掉
+            double baseChance = reward.getChance() == 0.0D ? 1.0D : reward.getChance();
+            // 加成就是「期望份数」：概率 × 倍率，整数部分必掉，小数部分按百分比概率再掉 1 份。
+            // 201% 的必掉物 → 2 份必掉 + 1% 再掉 1 份；30% 的物品 → 60% 掉 1 份。
+            double rolls = baseChance * (pass ? 1.0D : bonus);
+            int copies = (int) Math.floor(rolls);
+            double extra = rolls - copies;
+            // 浮点误差：0.9999… 直接当成满一份，别让它卡在 99.99% 的判定上
+            if (extra > 0.999999D) {
+                copies++;
+                extra = 0.0D;
+            }
+            if (extra > 0.0D && RANDOM.nextDouble() < extra) copies++;
+            if (copies <= 0) continue;
+
+            int count = reward.getCount() * copies;
+
+            ItemStack stack = build(instance, reward, count);
             if (stack.isEmpty()) continue;
             items.add(stack);
 
-            if (!reward.getItem().contains("instance_pass")) {
+            if (!pass) {
                 String langId = reward.getItem().replace(':', '.');
                 DungeonManager.notifyPlayers(level, instance.getX(), instance.getY(), instance.getZ(), 50,
                         Component.translatable("ender_bonus.instance.reward_item",
@@ -50,12 +71,11 @@ final class DungeonRewards {
         return items;
     }
 
-    static ItemStack build(DungeonInstance instance, DungeonReward reward) {
+    static ItemStack build(DungeonInstance instance, DungeonReward reward, int count) {
         ResourceLocation id = ResourceLocation.tryParse(reward.getItem());
         Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
         if (item == null) return ItemStack.EMPTY;
 
-        int count = reward.getCount();
         CompoundTag nbt;
 
         if ("fast:custom_spell".equals(reward.getItem())) {

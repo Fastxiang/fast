@@ -46,7 +46,7 @@ public final class FastShopUIBridge {
      * 不加个标题的话会被当成普通说明的一部分。想换措辞改这里就行；
      * <b>颜色不写死</b> —— see {@link #hintStyle}，直接抄那一行提示的样式。
      */
-    private static final String SHIFT_SECTION_TITLE = "Shift 展开后：";
+    private static final String SHIFT_SECTION_TITLE = "tooltip.fast.shop.shift_section";
 
     private FastShopUIBridge() {
     }
@@ -781,7 +781,7 @@ public final class FastShopUIBridge {
         if (!extra.isEmpty()) {
 
             out.add(Component.empty());
-            out.add(Component.literal(SHIFT_SECTION_TITLE).withStyle(hintStyle(normal)));
+            out.add(Component.translatable(SHIFT_SECTION_TITLE).withStyle(hintStyle(normal)));
             out.addAll(extra);
         }
 
@@ -931,7 +931,8 @@ public final class FastShopUIBridge {
 
     /** 价格行：那是商店自己的概念，原版物品 tooltip 里没有。 */
     private static Component priceLine(Row row) {
-        return Component.literal((row.buy ? "价格：" : "回收价：") + row.price)
+        return Component.translatable(row.buy ? "tooltip.fast.shop.price" : "tooltip.fast.shop.recycle_price",
+                        row.price)
                 .withStyle(ChatFormatting.GOLD);
     }
 }

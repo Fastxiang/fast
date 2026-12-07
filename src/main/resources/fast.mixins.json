@@ -12,12 +12,18 @@
     "SimpleContainerMixin",
     "WFRecipeMixin",
     "CastingBlockEntityMixin",
+    "TinkerStationBlockEntityMixin",
+    "AnvilBlockMixin",
+    "ForgeLevelNameMixin",
     "ArmorDurabilityMixin",
     "PathfinderMobMixin",
     "LivingEntityHurtMixin",
     "PlayerHurtMixin",
     "PlayerCriticalHitMixin",
-    "MaidFishingHookMixin"
+    "MaidFishingHookMixin",
+    "FoodPropertiesEffectsAccessor",
+    "SmartSlabSyncMixin",
+    "pawnshop.KaleidoscopeOilJarMixin"
   ],
   "injectors": {
     "defaultRequire": 1

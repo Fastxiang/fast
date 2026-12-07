@@ -59,6 +59,20 @@ public class FastEntities {
                     EntityType.Builder.<MagicArrow>of(MagicArrow::new, MobCategory.MISC),
                     0.5F, 0.5F);
 
+    /** 当铺上门顾客：继承女仆的白板 NPC，外观走 TLM / YSM 模型。 */
+    public static final RegistryObject<EntityType<com.main.fast.pawnshop.trade.PawnshopCustomer>> PAWNSHOP_CUSTOMER =
+            register("pawnshop_customer",
+                    EntityType.Builder.of(com.main.fast.pawnshop.trade.PawnshopCustomer::new, MobCategory.CREATURE)
+                            .clientTrackingRange(8),
+                    0.6F, 1.5F);
+
+    /** 当铺上门顾客（原版皮肤版）：独立实体，不继承女仆，渲染走 PlayerModel。 */
+    public static final RegistryObject<EntityType<com.main.fast.pawnshop.trade.PawnshopGuest>> PAWNSHOP_GUEST =
+            register("pawnshop_guest",
+                    EntityType.Builder.of(com.main.fast.pawnshop.trade.PawnshopGuest::new, MobCategory.CREATURE)
+                            .clientTrackingRange(8),
+                    0.6F, 1.8F);
+
     private static <T extends Entity> RegistryObject<EntityType<T>> register(
             String registryName,
             EntityType.Builder<T> entityTypeBuilder

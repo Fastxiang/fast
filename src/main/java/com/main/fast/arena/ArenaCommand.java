@@ -53,12 +53,12 @@ public final class ArenaCommand {
     private static int list(CommandContext<CommandSourceStack> ctx) {
         var runs = ArenaManager.getActiveRuns();
         if (runs.isEmpty()) {
-            ctx.getSource().sendSuccess(() -> Component.literal("§b[BOSS 战] §f当前没有进行中的挑战"), false);
+            ctx.getSource().sendSuccess(() -> Component.translatable("message.fast.arena.list_empty"), false);
             return 0;
         }
         for (ArenaRun run : runs) {
-            ctx.getSource().sendSuccess(() -> Component.literal("§b[BOSS 战] §f" + run.getDungeonId()
-                    + " §7slot=" + run.getSlot() + " §7玩家=" + run.getParticipantCount()), false);
+            ctx.getSource().sendSuccess(() -> Component.translatable("message.fast.arena.list_entry",
+                    run.getDungeonId(), run.getSlot(), run.getParticipantCount()), false);
         }
         return runs.size();
     }
@@ -66,24 +66,26 @@ public final class ArenaCommand {
     private static int status(ServerPlayer player) {
         ArenaRun run = ArenaManager.getRun(player);
         Set<String> cleared = ArenaManager.getCleared(player.getServer(), player.getUUID());
-        player.sendSystemMessage(Component.literal("§b[BOSS 战] §f当前挑战："
-                + (run == null ? "无" : run.getDungeonId())));
-        player.sendSystemMessage(Component.literal("§b[BOSS 战] §f已首通：" + (cleared.isEmpty() ? "无" : String.join(", ", cleared))));
+        player.sendSystemMessage(Component.translatable("message.fast.arena.status_current",
+                run == null ? Component.translatable("message.fast.arena.none") : run.getDungeonId()));
+        player.sendSystemMessage(Component.translatable("message.fast.arena.status_cleared",
+                cleared.isEmpty() ? Component.translatable("message.fast.arena.none") : String.join(", ", cleared)));
         Map<String, ArenaConfig> all = ArenaRegistry.getAll();
-        player.sendSystemMessage(Component.literal("§b[BOSS 战] §f已注册 BOSS 副本：" + String.join(", ", all.keySet())));
+        player.sendSystemMessage(Component.translatable("message.fast.arena.status_registered",
+                String.join(", ", all.keySet())));
         return 1;
     }
 
     private static int enter(ServerPlayer player, String dungeonId) {
         DungeonDefinition definition = DungeonManager.getDefinition(dungeonId);
         if (definition == null) {
-            player.sendSystemMessage(Component.literal("§c没有这个副本：" + dungeonId));
+            player.sendSystemMessage(Component.translatable("message.fast.arena.no_dungeon", dungeonId));
             return 0;
         }
         ServerLevel level = (ServerLevel) player.level();
         boolean ok = ArenaManager.startFirstClear(player, level, player.blockPosition(), definition, 1);
         if (!ok) {
-            player.sendSystemMessage(Component.literal("§c进入失败（看日志 [Fast/Arena]）"));
+            player.sendSystemMessage(Component.translatable("message.fast.arena.enter_failed"));
             return 0;
         }
         return 1;
@@ -94,7 +96,7 @@ public final class ArenaCommand {
         int count = dungeonId == null
                 ? ArenaManager.resetAll(target.getServer(), target.getUUID())
                 : (ArenaManager.resetClear(target.getServer(), target.getUUID(), dungeonId) ? 1 : 0);
-        ctx.getSource().sendSuccess(() -> Component.literal("§b[BOSS 战] §f已重置 " + count + " 条首通记录"), false);
+        ctx.getSource().sendSuccess(() -> Component.translatable("message.fast.arena.reset", count), false);
         return count;
     }
 }

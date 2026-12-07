@@ -52,7 +52,7 @@ public final class DungeonManager {
     /** 开启前的倒计时（tick）：3 秒 */
     public static final int PREPARE_TICKS = 60;
     /** 计时 BossBar 标题（与原 JS 保持一致，是字面量不是翻译键） */
-    public static final String BOSS_BAR_NAME = "副本剩余时间";
+    public static final String BOSS_BAR_NAME = "hud.fast.dungeon.boss_bar";
     /** 同一片区域只允许一个副本（旧 JS 的半径判定） */
     public static final double NEARBY_RADIUS = 100.0D;
     /** 竞技场里的广播半径：场地半径已翻倍（最大外径 69，对角 97.6），必须盖住整个场地 */
@@ -145,6 +145,16 @@ public final class DungeonManager {
             }
         }
         return null;
+    }
+
+    /** 该副本的首通额外钱币（只有首通给，固定数额，不吃掉落加成） */
+    public static int getFirstClearBonusCoins(String dungeonId) {
+        return DungeonEconomy.firstClearBonus(dungeonId);
+    }
+
+    /** 该副本的基础钱币（每次通关都给，吃掉落加成）= 首通额外 × 20%（BOSS）/ 5%（普通） */
+    public static int getBaseCoins(String dungeonId) {
+        return DungeonEconomy.baseCoins(dungeonId);
     }
 
     /**
@@ -256,11 +266,22 @@ public final class DungeonManager {
     public static DungeonInstance start(ServerLevel level, BlockPos pos, DungeonDefinition definition,
                                         ServerPlayer owner, int xpMultiplier, boolean announce,
                                         boolean registerOwner) {
+        return start(level, pos, definition, owner, xpMultiplier, announce, registerOwner, PREPARE_TICKS);
+    }
+
+    /**
+     * @param prepareTicks 这个副本自己的准备时间（tick）。普通副本用 {@link #PREPARE_TICKS}，
+     *                     竞技场结构图加载慢，由 {@code ArenaManager} 传更长的值。
+     */
+    public static DungeonInstance start(ServerLevel level, BlockPos pos, DungeonDefinition definition,
+                                        ServerPlayer owner, int xpMultiplier, boolean announce,
+                                        boolean registerOwner, int prepareTicks) {
         String key = keyOf(pos);
         if (ACTIVE.containsKey(key)) return null;
 
         DungeonInstance instance = new DungeonInstance(key, definition, level, pos,
                 owner == null ? new UUID(0L, 0L) : owner.getUUID(), xpMultiplier);
+        instance.setPrepareTicks(Math.max(20, prepareTicks));
         ACTIVE.put(key, instance);
 
         // 开启者算第一个参与者：3 条命，重生点临时改到副本
@@ -285,18 +306,30 @@ public final class DungeonManager {
             }
         }
 
-        // 广播 + 3 秒倒计时
+        // 广播 + 倒计时（竞技场结构图加载慢，准备时间由调用方给）
         Component dungeonName = Component.translatable("instance." + definition.getId() + ".name");
         if (announce) {
             level.getServer().sendSystemMessage(Component.translatable(
                     "ender_bonus.instance.message.opened", dungeonName));
         }
-        notifyPlayers(level, pos.getX(), pos.getY(), pos.getZ(), 50,
-                Component.translatable("ender_bonus.instance.message.start_in_3"));
-        notifyPlayers(level, pos.getX(), pos.getY(), pos.getZ(), 50,
-                Component.translatable("ender_bonus.instance.countdown", 3));
+        int prepareSeconds = instance.getPrepareTicks() / 20;
+        if (prepareSeconds <= 3) {
+            notifyPlayers(level, pos.getX(), pos.getY(), pos.getZ(), 50,
+                    Component.translatable("ender_bonus.instance.message.start_in_3"));
+            notifyPlayers(level, pos.getX(), pos.getY(), pos.getZ(), 50,
+                    Component.translatable("ender_bonus.instance.countdown", prepareSeconds));
+        }
+        // 竞技场准备 8 秒：不显示总时长，只在最后 3/2/1 秒由 tick 报点
 
         return instance;
+    }
+
+    /**
+     * 准备阶段的一次性清理：剩余 {@code atRemain} tick 时执行一次。
+     * 竞技场用来在进人 5 秒后清掉地上的掉落物 / 沙砾 / 经验球。
+     */
+    public static void setPrepareCleanup(DungeonInstance instance, Runnable cleanup, int atRemain) {
+        if (instance != null) instance.setPrepareCleanup(cleanup, atRemain);
     }
 
     public static void stop(DungeonInstance instance) {
@@ -352,10 +385,14 @@ public final class DungeonManager {
 
             if (instance.getState() == DungeonInstance.State.PREPARING) {
                 instance.tickPrepare();
+                instance.tickPrepareCleanup();
                 int remain = instance.getPrepareTicks();
-                if (remain == PREPARE_TICKS - 20) {
+                // 只报最后 3 / 2 / 1 秒；准备总时长不显示（竞技场 8 秒也一样）
+                if (remain == 60) {
+                    countdown(instance, 3);
+                } else if (remain == 40) {
                     countdown(instance, 2);
-                } else if (remain == PREPARE_TICKS - 40) {
+                } else if (remain == 20) {
                     countdown(instance, 1);
                 } else if (remain <= 0) {
                     begin(instance);
@@ -411,6 +448,13 @@ public final class DungeonManager {
                 double x = center.x + Math.cos(angle) * dist;
                 double z = center.z + Math.sin(angle) * dist;
                 double y = instance.getY() + 1.0D;
+
+                // 竞技场是真实建筑结构，中心附近可能不是实地：落点重新找一块能站的地面
+                if (com.main.fast.arena.ArenaDimensions.isArena(instance.getLevel())) {
+                    BlockPos ground = com.main.fast.arena.ArenaStructures.groundNear(
+                            instance.getLevel(), (int) x, (int) z, 4, instance.getLevel().getRandom());
+                    if (ground != null) y = ground.getY() + 1.0D;
+                }
 
                 if (mob.level() != instance.getLevel()) {
                     LOGGER.info("[Fast/Dungeon] {} 跑到别的维度（{}），拉回副本",
@@ -508,6 +552,7 @@ public final class DungeonManager {
 
         List<net.minecraft.world.item.ItemStack> rewards = DungeonRewards.roll(instance);
         DungeonRewards.spawnPackage(level, x, y + 2, z, rewards);
+        markClears(instance);
 
         MinecraftForge.EVENT_BUS.post(new DungeonEndEvent(instance, DungeonEndEvent.Reason.COMPLETE));
     }
@@ -523,8 +568,24 @@ public final class DungeonManager {
         instance.setState(DungeonInstance.State.FINISHED);
         releaseParticipants(instance, false);
         instance.setDeferredRewards(DungeonRewards.roll(instance));
+        markClears(instance);
         MinecraftForge.EVENT_BUS.post(new DungeonEndEvent(instance, DungeonEndEvent.Reason.COMPLETE));
         LOGGER.info("[Fast/Dungeon] {} 通关等待结束，奖励交给外面结算", instance.getType());
+    }
+
+    /**
+     * 通关后给所有参与者记一笔首通。
+     *
+     * <p>原先只有竞技场（BOSS 首通）会写这份记录，普通副本通关是空的；
+     * 首通金币奖励要按开启者的记录判定，所以这里统一补上。重复写入是幂等的，
+     * 竞技场那边 {@code ArenaManager#finish} 再写一次也没有影响。</p>
+     */
+    private static void markClears(DungeonInstance instance) {
+        MinecraftServer server = instance.getLevel().getServer();
+        if (server == null) return;
+        for (DungeonParticipant participant : instance.getParticipants()) {
+            com.main.fast.arena.ArenaManager.markCleared(server, participant.getUuid(), instance.getType());
+        }
     }
 
     private static void finish(DungeonInstance instance, DungeonEndEvent.Reason reason) {
@@ -595,8 +656,23 @@ public final class DungeonManager {
     /** 死亡已结算的标记键（ForgeData） */
     private static final String DUNGEON_DEAD_KEY = "FastDungeonCountedDead";
 
+    /**
+     * 清掉这个副本刷出来的怪。
+     *
+     * <p><b>正在咽气的怪必须跳过。</b>{@code LivingEntity#die} 的顺序是：先 fire
+     * {@code LivingDeathEvent}，事件返回之后才检查 {@code !isRemoved() && !dead}，再走
+     * {@code dropAllDeathLoot}。而 {@link #onMobDeath} 就挂在那条事件上 —— 一波里最后一只怪
+     * （BOSS 基本都被配成最后一只）被击杀时，这里立刻 {@code discard()} 会把它的
+     * {@code isRemoved()} 置真，于是整段掉落被跳过，玩家一件都拿不到。</p>
+     *
+     * <p>铁魔法的 BOSS 尤其明显：朽王 / 火 BOSS 把战利品写在覆写的
+     * {@code dropFromLootTable}（{@code BossLootHandler#prepareDrops}）里，走的正是这条路径，
+     * 所以「铁魔法的 BOSS 不掉东西」不是它的掉落表坏了，而是被这里提前摘掉了。
+     * 让它自然咽气（20 tick 的死亡动画）就会照常掉落。</p>
+     */
     static void discardArenaMobs(DungeonInstance instance) {
         for (LivingEntity mob : collectArenaMobs(instance)) {
+            if (mob.isDeadOrDying()) continue;
             mob.discard();
         }
     }
@@ -604,13 +680,14 @@ public final class DungeonManager {
     /** 只清某个维度里的副本怪（别的维度里跟出去的同类不管） */
     static void discardArenaMobs(DungeonInstance instance, ServerLevel level) {
         for (LivingEntity mob : collectArenaMobs(level, instance)) {
+            if (mob.isDeadOrDying()) continue;
             mob.discard();
         }
     }
 
     private static void createBossBar(DungeonInstance instance) {
         ServerBossEvent bar = new ServerBossEvent(
-                Component.literal(BOSS_BAR_NAME),
+                Component.translatable(BOSS_BAR_NAME),
                 BossEvent.BossBarColor.RED,
                 BossEvent.BossBarOverlay.PROGRESS);
         bar.setProgress(1.0F);
@@ -865,6 +942,9 @@ public final class DungeonManager {
      * 结束副本时统一处理参与者：
      * 重生点一定要还原（副本维度里的临时值会被 {@link DungeonParticipant#restoreRespawn} 自动跳过）；
      * {@code teleportBack} 只在失败时用（正常通关/超时由各自流程送人）。
+     *
+     * <p>送人的时候把场上属于他的女仆和女仆墓碑一起带走（{@link DungeonMaids}）——否则失败送回后
+     * 女仆会留在竞技场维度里，那只维度没有玩家、区块不跑，它就永远出不来了。</p>
      */
     private static void releaseParticipants(DungeonInstance instance, boolean teleportBack) {
         MinecraftServer server = instance.getLevel().getServer();
@@ -877,7 +957,15 @@ public final class DungeonManager {
             }
             participant.restoreRespawn(player);
             if (!teleportBack) continue;
+            // 女仆 / 墓碑先认领再送人：人一走，副本维度那边的区块可能立刻卸载。
+            // 只有竞技场（跨维度）需要连墓碑一起搬；同维度的墓碑玩家自己走得到，别去动它
+            List<Entity> escorts = com.main.fast.arena.ArenaDimensions.isArena(instance.getLevel())
+                    // 竞技场整只维度都是这场战斗的场地，不按半径找
+                    ? DungeonMaids.captured(instance.getLevel(), player)
+                    : DungeonMaids.captured(instance.getLevel(), instance.getCenter(),
+                            DungeonMaids.ESCORT_RADIUS, player, false);
             participant.teleportBack(player);
+            DungeonMaids.follow(player, escorts);
             player.sendSystemMessage(Component.translatable("ender_bonus.instance.lives.returned"));
         }
     }

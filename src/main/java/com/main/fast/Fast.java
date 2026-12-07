@@ -39,13 +39,21 @@ public class Fast {
         IEventBus bus = context.getModEventBus();
 
 
+        FastBlocks.BLOCKS.register(bus);
+
+        FastBlockEntities.BLOCK_ENTITIES.register(bus);
+
         FastItems.ITEMS.register(bus);
+
+        FastSounds.SOUNDS.register(bus);
 
         FastEntities.ENTITIES.register(bus);
 
         FastAttributes.ATTRIBUTES.register(bus);
 
         FastCreativeTabs.TABS.register(bus);
+
+        FastMenus.MENUS.register(bus);
 
 
         PlayerEventsHandler.register();
@@ -55,6 +63,14 @@ public class Fast {
         com.main.fast.maid.event.MaidCombatEvents.register();
 
         ShopNetwork.init();
+
+        com.main.fast.pawnshop.network.PawnshopNetwork.init();
+
+        // 特殊 NPC（房东等）的行为注册表
+        com.main.fast.pawnshop.npc.SpecialNpcRegistry.bootstrap();
+
+        // 价格修正（收购商压价这类场合性涨跌幅）
+        com.main.fast.pawnshop.pricing.PawnshopPricing.bootstrap();
 
         SkillNetwork.init();
 
@@ -66,6 +82,9 @@ public class Fast {
         PhantomTelegraphPacket.init();
 
         SkillLinePacket.init();
+
+        // 胚在铁砧上：摆 / 敲 / 收（客户端取消了原版左键，得自己发包）
+        com.main.fast.tconstruct.network.BlankNetwork.init();
 
         MinecraftForge.EVENT_BUS.register(this);
     }
@@ -83,6 +102,18 @@ public class Fast {
             value = net.minecraftforge.api.distmarker.Dist.CLIENT
     )
     public static class ClientModEvents {
+
+
+        @SubscribeEvent
+        public static void onRegisterBlockEntityRenderers(
+                net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+            event.registerBlockEntityRenderer(
+                    FastBlockEntities.DISPLAY_RACK.get(),
+                    com.main.fast.pawnshop.block.client.DisplayRackRenderer::new);
+            event.registerBlockEntityRenderer(
+                    FastBlockEntities.FORGE_ANVIL.get(),
+                    com.main.fast.tconstruct.client.ForgeAnvilRenderer::new);
+        }
 
 
         @SubscribeEvent
@@ -147,6 +178,42 @@ public class Fast {
                 );
 
 
+                // 当铺顾客：女仆渲染器 + 自己接 YSM 分支（YSM 渲染器懒取，见渲染器注释）
+                net.minecraft.client.renderer.entity.EntityRenderers.register(
+                        FastEntities.PAWNSHOP_CUSTOMER.get(),
+                        com.main.fast.pawnshop.trade.client.PawnshopCustomerRenderer::new
+                );
+
+                // 当铺顾客（原版皮肤版）：独立实体，PlayerModel + 64×64 默认皮肤
+                net.minecraft.client.renderer.entity.EntityRenderers.register(
+                        FastEntities.PAWNSHOP_GUEST.get(),
+                        com.main.fast.pawnshop.trade.client.PawnshopGuestRenderer::new
+                );
+
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                        FastMenus.PAWNSHOP_TRADE.get(),
+                        com.main.fast.pawnshop.trade.client.PawnshopTradeScreen::new
+                );
+
+                // 展示柜：2×2 展示格，连排/堆叠时界面格子跟着变多
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                        FastMenus.DISPLAY_RACK.get(),
+                        com.main.fast.pawnshop.block.client.DisplayRackScreen::new
+                );
+
+                // 炒锅食谱：左边按背包列菜，右边放空白菜谱写配方
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                        FastMenus.COOKING_RECIPE.get(),
+                        com.main.fast.pawnshop.trade.client.CookingRecipeScreen::new
+                );
+
+                // 厨师女仆的工作页面：女仆任务配置页 + 一格菜谱
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                        FastMenus.COOK_TASK.get(),
+                        com.main.fast.maid.cook.client.CookTaskScreen::new
+                );
+
+
             });
 
         }
@@ -194,6 +261,16 @@ public class Fast {
             event.put(
                     FastEntities.PHANTOM_HERO.get(),
                     com.main.fast.entity.BossPhantomHero.createAttributes().build()
+            );
+
+            event.put(
+                    FastEntities.PAWNSHOP_CUSTOMER.get(),
+                    com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid.createAttributes().build()
+            );
+
+            event.put(
+                    FastEntities.PAWNSHOP_GUEST.get(),
+                    com.main.fast.pawnshop.trade.PawnshopGuest.createAttributes().build()
             );
 
         }

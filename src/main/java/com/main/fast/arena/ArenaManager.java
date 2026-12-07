@@ -1,7 +1,10 @@
 package com.main.fast.arena;
 
+import com.github.tartaricacid.touhoulittlemaid.entity.item.EntityTombstone;
+import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.main.fast.dungeon.DungeonDefinition;
 import com.main.fast.dungeon.DungeonInstance;
+import com.main.fast.dungeon.DungeonMaids;
 import com.main.fast.dungeon.DungeonManager;
 import com.main.fast.dungeon.api.event.DungeonEndEvent;
 import net.minecraft.core.BlockPos;
@@ -10,11 +13,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,6 +68,8 @@ public final class ArenaManager {
     private static int deathGraceTicks;
     /** 打完到真正传送的延迟：3 秒（留给掉落物落地，方便一起收走） */
     private static final int RETURN_DELAY_TICKS = 60;
+    /** 竞技场准备时间：8 秒；不显示 8 秒的提示，只在剩 3/2/1 秒时报。普通副本仍是 3 秒 */
+    private static final int arenaPrepareTicks = 160;
 
     /** instanceKey -> run */
     private static final Map<String, ArenaRun> RUNS_BY_INSTANCE = new LinkedHashMap<>();
@@ -151,11 +158,11 @@ public final class ArenaManager {
         ArenaConfig config = ArenaRegistry.getConfig(definition.getId());
         int slot = allocateSlot();
         BlockPos center = slotCenter(slot);
-        ArenaBuilder.build(arena, center, config);
+        ArenaStructures.Site site = ArenaBuilder.build(arena, center, config, definition.getId());
 
         ArenaRun run = new ArenaRun(definition.getId(), owner.getUUID(),
-                arena.dimension().location().toString(), center, slot,
-                originLevel.dimension(), originPos);
+                arena.dimension().location().toString(), site.plotCenter(), slot,
+                originLevel.dimension(), originPos, site.spawn(), site.radius());
 
         List<ServerPlayer> participants = new ArrayList<>();
         participants.add(owner);
@@ -164,6 +171,16 @@ public final class ArenaManager {
             if (!nearby.getUUID().equals(owner.getUUID())) {
                 participants.add(nearby);
             }
+        }
+
+        // 女仆先认领（此刻都还在原维度站着），等玩家都落地了再一起搬进去：
+        // 玩家一走，原维度那边的区块随时可能卸载，之后再找就找不到了。
+        // 进场只带女仆，不连墓碑——门口的墓碑是被带进去，不是跟进去
+        Map<UUID, List<Entity>> escorts = new LinkedHashMap<>();
+        Vec3 originCenter = new Vec3(originPos.getX() + 0.5D, originPos.getY() + 0.5D, originPos.getZ() + 0.5D);
+        for (ServerPlayer player : participants) {
+            escorts.put(player.getUUID(), DungeonMaids.captured(originLevel, originCenter,
+                    DungeonMaids.ESCORT_RADIUS, player, false));
         }
 
         BlockPos spawn = run.getArenaSpawn();
@@ -182,10 +199,12 @@ public final class ArenaManager {
             player.setRespawnPosition(ArenaDimensions.ARENA_KEY, spawn, 0.0F, true, false);
             teleportInternal(player, arena, spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D,
                     player.getYRot(), player.getXRot());
-            player.sendSystemMessage(Component.literal("§b[BOSS 战] §f首通挑战开启，正在传送至战场……"));
+            player.sendSystemMessage(Component.translatable("message.fast.arena.challenge_start"));
         }
 
-        DungeonInstance instance = DungeonManager.start(arena, center, definition, owner, xpMultiplier, false, false);
+        // 副本实例开在战斗中心（结构图里中心可能是水/熔岩，已经挪到最近的实地）
+        DungeonInstance instance = DungeonManager.start(arena, site.combatCenter(), definition, owner,
+                xpMultiplier, false, false, arenaPrepareTicks);
         if (instance == null) {
             // 极端情况（同坐标已有副本）：原路送回并回收槽位
             LOGGER.warn("[Fast/Arena] 竞技场副本开启失败，回滚传送");
@@ -200,8 +219,21 @@ public final class ArenaManager {
 
         // 维度里不生成奖励：通关后回到原点方块处再投放
         instance.setDeferRewards(true);
+        // 进来 5 秒（准备倒计时剩 100 tick）一次性清掉地上的垃圾；
+        // 不走 TickTask（server.tell 有空闲时间会提前执行），挂在副本自己的倒计时上
+        DungeonManager.setPrepareCleanup(instance,
+                () -> ArenaStructures.clearLooseEntities(arena, site.plotCenter()), 100);
         // 参与者登记（重生点竞技场已经设过，这里只补位置快照与生命数）
         DungeonManager.adoptParticipants(instance, captured.values(), false);
+
+        // 玩家都落地了，把女仆一起搬进战场（竞技场是另一个维度，女仆自己进不来）
+        for (ServerPlayer player : participants) {
+            int moved = DungeonMaids.follow(player, escorts.get(player.getUUID()));
+            if (moved > 0) {
+                LOGGER.info("[Fast/Arena] {} 的 {} 只女仆已带入战场",
+                        player.getGameProfile().getName(), moved);
+            }
+        }
 
         run.setInstanceKey(instance.getKey());
         RUNS_BY_INSTANCE.put(instance.getKey(), run);
@@ -257,9 +289,9 @@ public final class ArenaManager {
         for (UUID uuid : run.getParticipants().keySet()) {
             ServerPlayer player = server == null ? null : server.getPlayerList().getPlayer(uuid);
             if (player != null) {
-                player.sendSystemMessage(Component.literal(success
-                        ? "§b[BOSS 战] §6首通达成！§f3 秒后返回，正在收拢战场掉落物……"
-                        : "§b[BOSS 战] §f挑战结束，3 秒后返回……"));
+                player.sendSystemMessage(Component.translatable(success
+                        ? "message.fast.arena.clear_soon"
+                        : "message.fast.arena.end_soon"));
             }
         }
         LOGGER.info("[Fast/Arena] 首通挑战结束 {} reason={} success={}，{} tick 后传送",
@@ -281,6 +313,7 @@ public final class ArenaManager {
 
     private static void completeReturn(MinecraftServer server, PendingReturn pending) {
         ArenaRun run = pending.run;
+        ServerLevel arena = ArenaDimensions.get(server);
 
         List<ItemStack> loot = new ArrayList<>(pending.rewards);
         loot.addAll(collectDrops(server, run));
@@ -293,10 +326,14 @@ public final class ArenaManager {
             ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
             if (player == null) continue;   // 掉线：下次登录由 10 秒检测送回
 
+            // 女仆和墓碑先认领再送人：人一走，竞技场这边区块随时可能卸载
+            List<Entity> escorts = arena == null ? List.of() : DungeonMaids.captured(arena, player);
             returnTo(player, entry.getValue());
-            player.sendSystemMessage(Component.literal(success
-                    ? "§b[BOSS 战] §6首通达成！§f已返回原地，之后可以在原地直接挑战。"
-                    : "§b[BOSS 战] §c挑战结束，已返回原地。"));
+            DungeonMaids.follow(player, escorts);
+
+            player.sendSystemMessage(Component.translatable(success
+                    ? "message.fast.arena.clear_back"
+                    : "message.fast.arena.end_back"));
         }
 
         spawnRewardsAtOrigin(server, run, loot);
@@ -310,15 +347,18 @@ public final class ArenaManager {
         if (arena == null) return List.of();
 
         BlockPos center = run.getArenaCenter();
-        int radius = ArenaRegistry.getConfig(run.getDungeonId()).getRadius() + 8;
+        int radius = run.getArenaRadius();
         AABB box = new AABB(
                 center.getX() - radius, ArenaDimensions.FLOOR_Y - 16, center.getZ() - radius,
-                center.getX() + radius, ArenaDimensions.FLOOR_Y + 64, center.getZ() + radius);
+                center.getX() + radius, ArenaDimensions.FLOOR_Y + 80, center.getZ() + radius);
 
         List<ItemStack> drops = new ArrayList<>();
         for (ItemEntity entity : arena.getEntitiesOfClass(ItemEntity.class, box)) {
             ItemStack stack = entity.getItem();
-            if (!stack.isEmpty()) drops.add(stack.copy());
+            // 花草 / 树苗 / 藤蔓这类被水冲下来的垃圾不算战利品，别带回去
+            if (!stack.isEmpty() && !ArenaStructures.isPlantDrop(stack)) {
+                drops.add(stack.copy());
+            }
             entity.discard();
         }
         return drops;
@@ -372,14 +412,14 @@ public final class ArenaManager {
         ArenaRespawnOrigin.get(server).restore(player);
 
         if (ArenaLastEntry.get(server).teleportBack(player)) {
-            player.sendSystemMessage(Component.literal("§b[BOSS 战] §f已送回上次进入副本的位置。"));
+            player.sendSystemMessage(Component.translatable("message.fast.arena.sent_back"));
             return;
         }
 
         ServerLevel overworld = server.overworld();
         BlockPos spawn = overworld.getSharedSpawnPos();
         teleportInternal(player, overworld, spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D, 0.0F, 0.0F);
-        player.sendSystemMessage(Component.literal("§b[BOSS 战] §f当前没有进行中的挑战，已送回主世界。"));
+        player.sendSystemMessage(Component.translatable("message.fast.arena.sent_spawn"));
     }
 
     /** 用持久记录回退某个参与者的重生点（没有记录就什么也不做） */
@@ -498,9 +538,7 @@ public final class ArenaManager {
      * 它会自己瞬移出场地 → 掉出世界被 discard → 触发「副本里已经没有怪物」的判定把副本结束。
      * 这里每 10 tick 收一次：离开外径 {@link #LEASH_MARGIN} 格、或掉到地板下方 6 格就拉回。</p>
      *
-     * <p>⚠️ 兜底而不是主力：真正让人看见的是 {@code DungeonManager} 里按副本范围做的回收
-     * （每 10 tick，横向/竖向 175 格、掉到地板下 16 格）。这一条只额外管「绕着场地外圈跑」
-     * 这种还在副本范围内、但已经站到观众席/墙外地上的情况。</p>
+     * <p>水 / 熔岩复位不在这里做——那是 {@link ArenaFluidGuard} 的事件驱动逻辑，不靠周期扫描。</p>
      */
     private static void leashArenaMobs(MinecraftServer server) {
         if (server == null || RUNS_BY_INSTANCE.isEmpty()) return;
@@ -511,23 +549,41 @@ public final class ArenaManager {
             if (instance == null || instance.getState() != DungeonInstance.State.ACTIVE) continue;
 
             BlockPos center = run.getArenaCenter();
-            int limit = ArenaRegistry.getConfig(run.getDungeonId()).getOuterRadius() + LEASH_MARGIN;
+            int limit = run.getArenaRadius() + LEASH_MARGIN;
             double limitSq = (double) limit * limit;
             double floorY = ArenaDimensions.FLOOR_Y - 6.0D;
+            ServerLevel arena = ArenaDimensions.get(server);
+            net.minecraft.util.RandomSource random = instance.getLevel().getRandom();
 
             for (LivingEntity mob : instance.getArenaMobs()) {
+                if (mob.isDeadOrDying()) continue;
                 double dx = mob.getX() - (center.getX() + 0.5D);
                 double dz = mob.getZ() - (center.getZ() + 0.5D);
                 if (dx * dx + dz * dz <= limitSq && mob.getY() >= floorY) continue;
 
-                double angle = mob.getRandom().nextDouble() * Math.PI * 2.0D;
-                double dist = 4.0D + mob.getRandom().nextDouble() * 8.0D;
-                double x = center.getX() + 0.5D + Math.cos(angle) * dist;
-                double z = center.getZ() + 0.5D + Math.sin(angle) * dist;
+                BlockPos ground = arena == null ? null
+                        : ArenaStructures.groundNear(arena, instance.getX(), instance.getZ(), 12, random);
+                double x;
+                double y;
+                double z;
+                if (ground != null) {
+                    x = ground.getX() + 0.5D;
+                    y = ground.getY() + 1.0D;
+                    z = ground.getZ() + 0.5D;
+                } else {
+                    double angle = random.nextDouble() * Math.PI * 2.0D;
+                    double dist = 4.0D + random.nextDouble() * 8.0D;
+                    x = instance.getX() + 0.5D + Math.cos(angle) * dist;
+                    z = instance.getZ() + 0.5D + Math.sin(angle) * dist;
+                    y = ArenaDimensions.FLOOR_Y + 1;
+                }
 
-                mob.teleportTo(x, ArenaDimensions.FLOOR_Y + 1, z);
+                mob.teleportTo(x, y, z);
                 mob.setDeltaMovement(0.0D, 0.0D, 0.0D);
                 mob.fallDistance = 0.0F;
+                if (mob instanceof net.minecraft.world.entity.Mob pathfinder && pathfinder.getNavigation() != null) {
+                    pathfinder.getNavigation().stop();
+                }
                 LOGGER.info("[Fast/Arena] {} 跑出场地 / 掉进虚空，已拉回", mob.getType());
             }
         }
@@ -573,6 +629,35 @@ public final class ArenaManager {
             if (RUNS_BY_PLAYER.containsKey(player.getUUID())) continue;
             LOGGER.warn("[Fast/Arena] {} 在竞技场但既无副本也无怪物，送回", player.getGameProfile().getName());
             returnToLastEntry(player);
+        }
+
+        // 3) 兜底：主人已经不在竞技场、自己却还留在这里的女仆 / 墓碑（重启 / 被 /tp 带走 / 掉线残留）
+        sweepStrayEscorts(arena);
+    }
+
+    /**
+     * 把「主人已经离场、自己还留在竞技场维度」的女仆和女仆墓碑送回主人身边。
+     *
+     * <p>正常进出场由 {@link #startFirstClear} 和 {@link #completeReturn} 直接搬，这里是最后一道网：
+     * 那只维度没有玩家就不会跑 tick，女仆 / 墓碑自己永远走不出来（女仆模组没有跨维度能力）。</p>
+     */
+    private static void sweepStrayEscorts(ServerLevel arena) {
+        List<Entity> stranded = new ArrayList<>();
+        for (Entity entity : arena.getAllEntities()) {
+            if (entity instanceof EntityMaid maid && maid.isAlive()) {
+                stranded.add(maid);
+            } else if (entity instanceof EntityTombstone tombstone && !tombstone.isRemoved()) {
+                stranded.add(tombstone);
+            }
+        }
+        for (Entity escort : stranded) {
+            ServerPlayer owner = DungeonMaids.ownerOf(escort);
+            if (owner == null) continue;              // 主人掉线：等他登录后下一轮再送
+            if (owner.level() == arena) continue;      // 主人还在场里就是正常参战，别动
+            if (DungeonMaids.follow(owner, List.of(escort)) > 0) {
+                LOGGER.info("[Fast/Arena] {} 的主人 {} 已离场，已送回主人身边",
+                        escort.getUUID(), owner.getGameProfile().getName());
+            }
         }
     }
 

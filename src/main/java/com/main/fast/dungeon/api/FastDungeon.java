@@ -74,6 +74,16 @@ public final class FastDungeon {
         return Component.translatable("instance." + type + ".name");
     }
 
+    /** 该副本的基础钱币（每次通关都给，吃掉落加成；0 表示这个副本不发钱币） */
+    public static int getBaseCoins(String dungeonId) {
+        return DungeonManager.getBaseCoins(dungeonId);
+    }
+
+    /** 该副本的首通额外钱币（只有首通给，固定数额，不吃掉落加成） */
+    public static int getFirstClearBonusCoins(String dungeonId) {
+        return DungeonManager.getFirstClearBonusCoins(dungeonId);
+    }
+
     // ---------------- 运行时 ----------------
 
     public static Collection<DungeonInstance> getActiveInstances() {

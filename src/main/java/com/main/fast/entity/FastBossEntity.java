@@ -45,7 +45,7 @@ public class FastBossEntity extends PathfinderMob {
     }
 
     private static Component getBossBarTitleStatic() {
-        return Component.literal("Fast Boss");
+        return Component.translatable("entity.fast.fast_boss");
     }
 
     @Override

@@ -17,9 +17,13 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
- * 昔日勇者的幻影 - 客户端模型。
+ * 昔日勇者的幻影 - 姿势骨架（不再直接上屏）。
  *
- * 作用只有一个：把「player 动画」套到人形模型上。
+ * 作用只有一个：把「player 动画」算到人形模型的六个关节上。
+ * 真正画出来的网格是 {@link SakuraHeroModel} 的 Bedrock 几何，
+ * 它每帧从这里读 head / body / 双臂 / 双腿的旋转与位移。
+ * （保留 HumanoidModel 的原因：playerAnimator 的
+ * {@code AnimationApplier.updatePart(String, ModelPart)} 只认 ModelPart。）
  *
  * 为什么需要自己写：
  * playerAnimator（铁魔法用的动画库）的自动播放链路

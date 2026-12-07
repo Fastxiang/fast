@@ -11,11 +11,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * 用代码搭 BOSS 战场地：先把整块区域清成空气，再铺地板、砌围墙、嵌灯。
+ * 搭 BOSS 战场地。
  *
- * <p>全部使用 flag=2（只同步客户端、不触发邻块更新），一次性建好，避免每次开战重新计算。</p>
+ * <p>优先用真实建筑结构（{@link ArenaStructures}）：每个副本按章节挑一张图，
+ * 居中放下后在外围砌 75 格高的屏障墙并封顶。只有找不到结构时才退回原来的代码场地。</p>
  *
- * <p>两种风格：</p>
+ * <p>代码场地有两种风格：</p>
  * <ul>
  *   <li>{@code plain}（默认）：一个光板圆形场地 + 一圈墙；</li>
  *   <li>{@code colosseum}：圆形斗兽场，战斗平台外面套一圈环形阶梯观众席，
@@ -35,10 +36,16 @@ public final class ArenaBuilder {
     }
 
     /**
-     * @param level  竞技场世界
-     * @param center 地板中心（Y = {@link ArenaDimensions#FLOOR_Y}）
+     * @param level     竞技场世界
+     * @param center    地板中心（Y = {@link ArenaDimensions#FLOOR_Y}）
+     * @param dungeonId 副本 id，用来挑图 / 算朝向
+     * @return 场地信息（结构图的战斗中心、出生点、半径都在里面）
      */
-    public static void build(ServerLevel level, BlockPos center, ArenaConfig config) {
+    public static ArenaStructures.Site build(ServerLevel level, BlockPos center, ArenaConfig config,
+                                             String dungeonId) {
+        ArenaStructures.Site site = ArenaStructures.build(level, center, dungeonId);
+        if (site != null) return site;
+
         // 先按「两种样式里最大的那个占地」整体清一遍，再重建。
         // ⚠️ 为什么不能在各自的 buildXxx 里只清自己的范围：
         //   上一场如果是斗兽场（外径 29）、这一场换成光板（半径 24），圆盘以外那几圈观众席/外墙
@@ -51,6 +58,9 @@ public final class ArenaBuilder {
         } else {
             buildPlain(level, center, config);
         }
+
+        return new ArenaStructures.Site(center.immutable(), center.immutable(), spawnOf(center),
+                config.getOuterRadius() + 4, null);
     }
 
     /** 清理余量：往外多清几格，兜住爆炸/怪物把方块推出去的那一圈 */

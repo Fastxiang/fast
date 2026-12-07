@@ -47,7 +47,7 @@ public final class SkillsXp {
             if (!(experienceOptional instanceof Optional<?> expOptional) || expOptional.isEmpty()) return;
 
             addTotal.invoke(expOptional.get(), player, amount);
-            player.displayClientMessage(Component.literal("§a+" + amount + " 技能树经验"), true);
+            player.displayClientMessage(Component.translatable("message.fast.skills.xp", amount), true);
         } catch (Throwable t) {
             LOGGER.warn("[Fast/Dungeon] 发放技能树经验失败: {}", t.toString());
         }

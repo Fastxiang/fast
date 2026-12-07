@@ -49,11 +49,21 @@ public final class PhantomHeroLayers {
      * @return 可以直接丢给 {@link PhantomHeroModel} 的根部件
      */
     public static ModelPart bake() {
+        return bake(HAT_THICKNESS, CLOTH_THICKNESS);
+    }
+
+    /**
+     * 同上，第二层厚度自定 —— 当铺顾客也复用它（用原版的 0.5 / 0.25，不加厚）。
+     *
+     * @param hatThickness   头发（帽子层）向外膨胀的厚度，原版 0.5
+     * @param clothThickness 外套 / 袖子 / 裤腿的膨胀厚度，原版 0.25
+     */
+    public static ModelPart bake(float hatThickness, float clothThickness) {
         MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
         PartDefinition root = mesh.getRoot();
 
-        CubeDeformation hat = new CubeDeformation(HAT_THICKNESS);
-        CubeDeformation cloth = new CubeDeformation(CLOTH_THICKNESS);
+        CubeDeformation hat = new CubeDeformation(hatThickness);
+        CubeDeformation cloth = new CubeDeformation(clothThickness);
 
         // ---- 头发：留在 root（HumanoidModel 只认 root 下的 hat），和头同枢轴 ----
         root.addOrReplaceChild(

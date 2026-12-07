@@ -66,6 +66,10 @@ public final class ArenaRun {
     private final UUID owner;
     private final String arenaDimension;
     private final BlockPos arenaCenter;
+    /** 玩家出生点（结构图会按南门 + 旋转算，代码场地是中心偏 +Z） */
+    private final BlockPos arenaSpawn;
+    /** 场地半径（含屏障墙），拴怪 / 收掉落用 */
+    private final int arenaRadius;
     private final int slot;
     /** 点钥匙时所在的维度 / 方块（奖励结束后在这里生成） */
     private final ResourceKey<Level> originDimension;
@@ -78,7 +82,8 @@ public final class ArenaRun {
     private boolean successful;
 
     ArenaRun(String dungeonId, UUID owner, String arenaDimension, BlockPos arenaCenter, int slot,
-             ResourceKey<Level> originDimension, BlockPos originPos) {
+             ResourceKey<Level> originDimension, BlockPos originPos,
+             BlockPos arenaSpawn, int arenaRadius) {
         this.dungeonId = dungeonId;
         this.owner = owner;
         this.arenaDimension = arenaDimension;
@@ -86,6 +91,8 @@ public final class ArenaRun {
         this.slot = slot;
         this.originDimension = originDimension;
         this.originPos = originPos.immutable();
+        this.arenaSpawn = arenaSpawn.immutable();
+        this.arenaRadius = Math.max(8, arenaRadius);
     }
 
     public ResourceKey<Level> getOriginDimension() {
@@ -109,7 +116,12 @@ public final class ArenaRun {
     }
 
     public BlockPos getArenaSpawn() {
-        return ArenaBuilder.spawnOf(arenaCenter);
+        return arenaSpawn;
+    }
+
+    /** 场地半径（含屏障墙） */
+    public int getArenaRadius() {
+        return arenaRadius;
     }
 
     public int getSlot() {

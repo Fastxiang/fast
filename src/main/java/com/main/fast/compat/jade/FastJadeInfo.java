@@ -49,30 +49,30 @@ public class FastJadeInfo implements IEntityComponentProvider {
 
         int level = data.getInt(FastJadeServerData.KEY_LEVEL);
         if (level > 0) {
-            tooltip.add(Component.literal("等级: " + level));
+            tooltip.add(Component.translatable("jade.fast.level", level));
         }
 
         String bonusJson = data.getString(FastJadeServerData.KEY_BONUS);
         if (!bonusJson.isEmpty()) {
-            String line = enderBonusLine(bonusJson);
+            Component line = enderBonusLine(bonusJson);
             if (line != null) {
-                tooltip.add(Component.literal(line));
+                tooltip.add(line);
             }
         }
 
         double defense = valueOf(living, DEFENSE);
         if (defense != 0) {
-            tooltip.add(Component.literal("防御: " + format(defense)));
+            tooltip.add(Component.translatable("jade.fast.defense", format(defense)));
         }
 
         double blockChance = valueOf(living, BLOCK_CHANCE);
         if (blockChance != 0) {
-            tooltip.add(Component.literal("格挡率: " + Math.round(blockChance * 100) + "%"));
+            tooltip.add(Component.translatable("jade.fast.block_chance", Math.round(blockChance * 100)));
         }
 
         double blockValue = valueOf(living, BLOCK_VALUE);
         if (blockValue != 0) {
-            tooltip.add(Component.literal("格挡值: " + format(blockValue)));
+            tooltip.add(Component.translatable("jade.fast.block_value", format(blockValue)));
         }
 
         // 保留给脚本 / 其它模组的扩展点（当前 JS 侧已无监听者）
@@ -80,7 +80,7 @@ public class FastJadeInfo implements IEntityComponentProvider {
     }
 
     /** [{id,count}] -> "末影饰品: 名字(2) 名字" */
-    private static String enderBonusLine(String json) {
+    private static Component enderBonusLine(String json) {
         Map<String, Integer> counter = new LinkedHashMap<>();
         try {
             JsonArray array = JsonParser.parseString(json).getAsJsonArray();
@@ -104,7 +104,7 @@ public class FastJadeInfo implements IEntityComponentProvider {
             String name = new ItemStack(item).getHoverName().getString();
             names.add(entry.getValue() > 1 ? name + "(" + entry.getValue() + ")" : name);
         }
-        return names.isEmpty() ? null : "末影饰品: " + String.join(" ", names);
+        return names.isEmpty() ? null : Component.translatable("jade.fast.ender_bonus", String.join(" ", names));
     }
 
     private static double valueOf(LivingEntity entity, ResourceLocation attributeId) {

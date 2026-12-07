@@ -56,28 +56,31 @@ public final class MaidCommand {
                 .orElse(null);
 
         if (maid == null) {
-            ctx.getSource().sendSuccess(() -> Component.literal("§b[女仆] §f16 格内没有女仆"), false);
+            ctx.getSource().sendSuccess(() -> Component.translatable("message.fast.maid.cmd.no_maid"), false);
             return 0;
         }
 
         String taskUid = maid.getTask() == null ? "null" : maid.getTask().getUid().toString();
-        send(ctx, "§b[女仆] §f" + maid.getName().getString() + " §7(" + maid.getUUID() + ")");
-        send(ctx, "§7职业: §f" + taskUid);
-        send(ctx, "§7主手: §f" + itemId(maid.getMainHandItem()) + " §7副手: §f" + itemId(maid.getOffhandItem()));
+        send(ctx, Component.translatable("message.fast.maid.cmd.header",
+                maid.getName().getString(), maid.getUUID()));
+        send(ctx, Component.translatable("message.fast.maid.cmd.profession", taskUid));
+        send(ctx, Component.translatable("message.fast.maid.cmd.hands",
+                itemName(maid.getMainHandItem()), itemName(maid.getOffhandItem())));
 
         boolean heroSword = hasBauble(maid, "fast:the_hero_sword");
         boolean heroStaff = hasBauble(maid, "fast:the_hero_staff");
-        send(ctx, "§7饰品栏: 勇者之剑 " + flag(heroSword) + " §7/ 勇者法杖 " + flag(heroStaff));
+        send(ctx, Component.translatable("message.fast.maid.cmd.baubles", flag(heroSword), flag(heroStaff)));
 
         MaidSkillData data = MaidSkillRegistry.getData(maid);
         if (data == null) {
-            send(ctx, "§7Java 快照: §c无 §7（KubeJS 还没推过来）");
+            send(ctx, Component.translatable("message.fast.maid.cmd.snapshot_none"));
         } else {
             ResourceLocation physical = data.getBasicSpell("physical");
             ResourceLocation magic = data.getBasicSpell("magic");
-            send(ctx, "§7Java 快照: §f" + data.getSkills().size() + " 个技能"
-                    + " §7physical=" + (physical == null ? "§c空" : "§a" + physical)
-                    + " §7magic=" + (magic == null ? "§c空" : "§a" + magic));
+            send(ctx, Component.translatable("message.fast.maid.cmd.snapshot",
+                    data.getSkills().size(),
+                    physical == null ? Component.translatable("message.fast.maid.cmd.spell_empty") : physical,
+                    magic == null ? Component.translatable("message.fast.maid.cmd.spell_empty") : magic));
             StringBuilder builder = new StringBuilder();
             int count = 0;
             for (Map.Entry<ResourceLocation, Integer> entry : data.getSkills().entrySet()) {
@@ -88,13 +91,14 @@ public final class MaidCommand {
                 builder.append(' ').append(entry.getKey().getPath()).append('(').append(entry.getValue()).append(')');
             }
             if (!builder.isEmpty()) {
-                send(ctx, "§7技能:§f" + builder);
+                send(ctx, Component.translatable("message.fast.maid.cmd.skills", builder));
             }
         }
 
         boolean casting = maid instanceof IMagicEntity magic && magic.isCasting();
-        send(ctx, "§7状态: " + (casting ? "§a吟唱中" : "§f待机")
-                + " §7血量: §f" + String.format("%.1f/%.1f", maid.getHealth(), maid.getMaxHealth()));
+        send(ctx, Component.translatable("message.fast.maid.cmd.status",
+                Component.translatable(casting ? "message.fast.maid.cmd.casting" : "message.fast.maid.cmd.idle"),
+                String.format("%.1f/%.1f", maid.getHealth(), maid.getMaxHealth())));
         return 1;
     }
 
@@ -110,17 +114,24 @@ public final class MaidCommand {
 
     private static String itemId(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
-            return "空";
+            return "";
         }
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
         return id == null ? stack.getItem().toString() : id.toString();
     }
 
-    private static String flag(boolean value) {
-        return value ? "§a有" : "§c无";
+    private static Component itemName(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return Component.translatable("message.fast.maid.cmd.item_empty");
+        }
+        return Component.literal(itemId(stack));
     }
 
-    private static void send(CommandContext<CommandSourceStack> ctx, String text) {
-        ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+    private static Component flag(boolean value) {
+        return Component.translatable(value ? "message.fast.maid.cmd.yes" : "message.fast.maid.cmd.no");
+    }
+
+    private static void send(CommandContext<CommandSourceStack> ctx, Component text) {
+        ctx.getSource().sendSuccess(() -> text, false);
     }
 }

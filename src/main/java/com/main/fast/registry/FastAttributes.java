@@ -37,4 +37,14 @@ public class FastAttributes {
                         100.0D  // 最大值
                 ).setSyncable(true));
 
+    // 副本掉落加成 (默认 1.0 = 100%，副本金币产出按它翻倍，概率掉落按它提概率)
+    public static final RegistryObject<Attribute> DUNGEON_LOOT_BONUS =
+            ATTRIBUTES.register("dungeon_loot_bonus",
+                    () -> new RangedAttribute(
+                            "attribute.name.fast.dungeon_loot_bonus",
+                            1.0D,   // 默认值
+                            0.0D,   // 最小值
+                            100.0D  // 最大值
+                    ).setSyncable(true));
+
 }

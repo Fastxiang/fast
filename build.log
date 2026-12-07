@@ -1,0 +1,224 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+MixinGradle did not locate the diffplug APT plugin, skipping eclipse task configuration
+files(...) dependencies are not deobfuscated. Use a flatDir repository instead: https://docs.gradle.org/current/userguide/declaring_repositories.html#sub:flat_dir_resolver
+Cannot deobfuscate dependency of type DefaultFileCollectionDependency_Decorated, using obfuscated version!
+
+> Task :downloadMcpConfig
+> Task :extractSrg UP-TO-DATE
+> Task :createMcpToSrg UP-TO-DATE
+
+> Task :compileJava
+注: SpongePowered MIXIN Annotation Processor Version=0.8.5 (MixinGradle Version=0.7)
+注: Supported obfuscation types: ObfuscationServiceMCP supports [notch] ObfuscationServiceFG3 supports [searge]
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\cataclysm\AltarOfFireBlockMixin.java:52: 警告: Mixin target com.github.L_Ender.cataclysm.blocks.Altar_Of_Fire_Block could not be found
+@Mixin(targets = "com.github.L_Ender.cataclysm.blocks.Altar_Of_Fire_Block")
+^
+注: Loading searge mappings from D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\build\createMcpToSrg\output.tsrg
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\cataclysm\AltarOfFireNoSummonMixin.java:33: 警告: Mixin target com.github.L_Ender.cataclysm.blockentities.AltarOfFire_Block_Entity could not be found
+@Mixin(targets = "com.github.L_Ender.cataclysm.blockentities.AltarOfFire_Block_Entity")
+^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\cataclysm\AncientRemnantProjectileImmunityMixin.java:28: 警告: Mixin target com.github.L_Ender.cataclysm.entity.InternalAnimationMonster.IABossMonsters.Ancient_Remnant.Ancient_Remnant_Entity could not be found
+@Mixin(targets = "com.github.L_Ender.cataclysm.entity.InternalAnimationMonster.IABossMonsters.Ancient_Remnant.Ancient_Remnant_Entity")
+^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\cataclysm\EnderGuardianProjectileImmunityMixin.java:28: 警告: Mixin target com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.Ender_Guardian_Entity could not be found
+@Mixin(targets = "com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.Ender_Guardian_Entity")
+^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\cataclysm\TheHarbingerProjectileImmunityMixin.java:29: 警告: Mixin target com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.The_Harbinger_Entity could not be found
+@Mixin(targets = "com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.The_Harbinger_Entity")
+^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\MaidFishingHookMixin.java:20: 警告: Mixin target com.github.tartaricacid.touhoulittlemaid.entity.projectile.MaidFishingHook is public and should be specified in value
+@Mixin(targets = "com.github.tartaricacid.touhoulittlemaid.entity.projectile.MaidFishingHook")
+^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\SmartSlabSyncMixin.java:31: 警告: Mixin target com.github.tartaricacid.touhoulittlemaid.item.ItemSmartSlab is public and should be specified in value
+@Mixin(targets = "com.github.tartaricacid.touhoulittlemaid.item.ItemSmartSlab")
+^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\stardew\StardewFishingScreenMixin.java:19: 警告: Mixin target com.bonker.stardewfishing.client.FishingScreen could not be found
+@Mixin(targets = "com.bonker.stardewfishing.client.FishingScreen")
+^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\SmartSlabSyncMixin.java:34: 警告: Cannot find target method "m_6225_(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;" for @Inject.method="m_6225_(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;" in com.github.tartaricacid.touhoulittlemaid.item.ItemSmartSlab
+    @Inject(method = "m_6225_(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;",
+    ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\SmartSlabSyncMixin.java:44: 警告: Cannot find target method "m_6225_(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;" for @Inject.method="m_6225_(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;" in com.github.tartaricacid.touhoulittlemaid.item.ItemSmartSlab
+    @Inject(method = "m_6225_(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;",
+    ^
+注: Writing refmap to D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\build\tmp\compileJava\compileJava-refmap.json
+注: Writing refmap to D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\build\tmp\compileJava\compileJava-refmap.json
+注: Writing searge composite mappings to D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\build\tmp\compileJava\compileJava-mappings.tsrg
+注: Writing refmap to D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\build\tmp\compileJava\compileJava-refmap.json
+注: Writing refmap to D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\build\tmp\compileJava\compileJava-refmap.json
+注: Writing searge composite mappings to D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\build\tmp\compileJava\compileJava-mappings.tsrg
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\arena\ArenaDimensions.java:20: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            ResourceKey.create(Registries.DIMENSION, new ResourceLocation("fast", "boss_arena"));
+                                                     ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\cookery\FarmCookingToPot.java:46: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+    private static final ResourceLocation cookingTypeId = new ResourceLocation("farmersdelight", "cooking");
+                                                          ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\cookery\FarmCookingToPot.java:47: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+    private static final ResourceLocation potTypeId = new ResourceLocation("kaleidoscope_cookery", "pot");
+                                                      ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\cookery\SatiatedShieldToNourishment.java:45: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+    private static final ResourceLocation satiatedShieldId = new ResourceLocation("kaleidoscope_cookery", "satiated_shield");
+                                                             ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\cookery\SatiatedShieldToNourishment.java:46: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+    private static final ResourceLocation nourishmentId = new ResourceLocation("farmersdelight", "nourishment");
+                                                          ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jade\FastJadeInfo.java:39: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation DEFENSE = new ResourceLocation("fast:defense");
+                                                    ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jade\FastJadeInfo.java:40: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation BLOCK_CHANCE = new ResourceLocation("fast:block_chance");
+                                                         ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jade\FastJadeInfo.java:41: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation BLOCK_VALUE = new ResourceLocation("fast:block_value");
+                                                        ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\FastJeiCategory.java:116: 警告: [removal] IRecipeCategory 中的 getBackground() 已过时, 且标记为待删除
+    public @NotNull IDrawable getBackground() {
+                              ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\FastJeiPlugin.java:55: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+    private static final ResourceLocation UID = new ResourceLocation("fast", "jei_plugin");
+                                                ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\FastJeiPlugin.java:59: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            new ResourceLocation("wishing_fountain", "wishing_fountain");
+            ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\FastJeiPlugin.java:102: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+        Item fountain = BuiltInRegistries.ITEM.get(new ResourceLocation("wishing_fountain", "wishing_fountain"));
+                                                   ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\FastJeiPlugin.java:107: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+        Item castingTable = BuiltInRegistries.ITEM.get(new ResourceLocation("tconstruct", "casting_table"));
+                                                       ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\FastJeiPlugin.java:320: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+        Optional<RecipeType<?>> crafting = manager.getRecipeType(new ResourceLocation("minecraft", "crafting"));
+                                                                 ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\trait\TraitCastingJeiCategory.java:113: 警告: [removal] IRecipeCategory 中的 getBackground() 已过时, 且标记为待删除
+    public @NotNull IDrawable getBackground() {
+                              ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\trait\TraitCastingJeiCategory.java:98: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+        Item item = BuiltInRegistries.ITEM.get(new ResourceLocation("tconstruct", "casting_table"));
+                                               ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\trait\TraitCastingJeiRecipe.java:96: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+                Ingredient ingredient = Ingredient.of(TagKey.create(Registries.ITEM, new ResourceLocation(tagId)));
+                                                                                     ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\trait\TraitCastingJeiRecipe.java:130: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+        return ForgeRegistries.FLUIDS.getValue(new ResourceLocation(FLUID_ID));
+                                               ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\jei\wishing\WishingJeiCategory.java:93: 警告: [removal] IRecipeCategory 中的 getBackground() 已过时, 且标记为待删除
+    public @NotNull IDrawable getBackground() {
+                              ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\stardew\MaidFishingTreasure.java:45: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            new ResourceLocation("stardew_fishing", "treasure_chest");
+            ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\compat\stardew\MaidFishingTreasure.java:47: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            new ResourceLocation("stardew_fishing", "treasure_chest_nether");
+            ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\difficulty\MobLevels.java:34: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation MAX_HEALTH = new ResourceLocation("minecraft:generic.max_health");
+                                                       ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\difficulty\MobLevels.java:35: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation ATTACK_DAMAGE = new ResourceLocation("minecraft:generic.attack_damage");
+                                                          ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\difficulty\MobLevels.java:36: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation DEFENSE = new ResourceLocation("fast:defense");
+                                                    ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\difficulty\MobLevels.java:37: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation MAGIC_ATTACK = new ResourceLocation("fast_irons_spellbooks_addition:magic_attack");
+                                                         ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\difficulty\MobLevels.java:38: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation STR = new ResourceLocation("fast:str");
+                                                ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\difficulty\MobLevels.java:39: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation AGI = new ResourceLocation("fast:agi");
+                                                ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\difficulty\MobLevels.java:40: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation INT = new ResourceLocation("fast:int");
+                                                ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\difficulty\MobLevels.java:41: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+    private static final ResourceLocation VIT = new ResourceLocation("fast:vit");
+                                                ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\entity\EnderDragonHooks.java:60: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            new ResourceLocation("fast_irons_spellbooks_addition", "magic_arrow_moving_dragon_breath");
+            ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\entity\EnderDragonHooks.java:64: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            new ResourceLocation("minecraft", "entities/ender_dragon");
+            ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\entity\EnderDragonHooks.java:194: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+            Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId));
+                                                       ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\brain\MaidCombatBehavior.java:426: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+                new ResourceLocation("forge", "tools/bows")))
+                ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\brain\MaidCombatBehavior.java:428: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+                new ResourceLocation("forge", "tools/crossbows")));
+                ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\MaidJob.java:52: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+        return new ResourceLocation("fast", this.path);
+               ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\MaidSkillData.java:56: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+        return this.basicSpells.get(new ResourceLocation(slot));
+                                    ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\MaidSkillData.java:61: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+            this.basicSpells.remove(new ResourceLocation(slot));
+                                    ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\MaidSkillData.java:63: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+            this.basicSpells.put(new ResourceLocation(slot), spellId);
+                                 ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\MaidSkillRegistry.java:170: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+                        basic.put(new ResourceLocation(entry.getKey()), spellId);
+                                  ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\MaidSkillRegistry.java:198: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            new ResourceLocation("fast_irons_spellbooks_addition", "triple_slash");
+            ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\MaidGunSupport.java:30: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+    public static final ResourceLocation GUN_TASK = new ResourceLocation("touhou_little_maid", "gun_attack");
+                                                    ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\MaidGunSupport.java:32: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            new ResourceLocation("fast_irons_spellbooks_addition", "ammo_supply");
+            ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\task\MaidTaskBase.java:53: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+        this.uid = new ResourceLocation("fast", path);
+                   ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\task\MaidTaskBase.java:70: 警告: [removal] ResourceLocation 中的 ResourceLocation(String) 已过时, 且标记为待删除
+        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(this.iconItemId));
+                                                   ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\task\MaidTaskBase.java:181: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            case RANGER -> stack.is(net.minecraft.tags.ItemTags.create(new ResourceLocation("forge", "tools/bows")))
+                                                                       ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\maid\task\MaidTaskBase.java:182: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+                    || stack.is(net.minecraft.tags.ItemTags.create(new ResourceLocation("forge", "tools/crossbows")));
+                                                                   ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\mixin\PathfinderMobMixin.java:121: 警告: [removal] IMagicEntity 中的 getItemBySlot(EquipmentSlot) 已过时, 且标记为待删除
+    public ItemStack getItemBySlot(EquipmentSlot slot) {
+                     ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\pawnshop\network\PawnshopNetwork.java:17: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            new ResourceLocation("fast", "pawnshop"),
+            ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\pawnshop\PawnshopLayout.java:24: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+            ResourceKey.create(Registries.DIMENSION, new ResourceLocation("fast", "pawnshop"));
+                                                     ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\pawnshop\PawnshopStructure.java:70: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+        ResourceLocation id = new ResourceLocation("fast", path);
+                              ^
+D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\src\main\java\com\main\fast\wishing\WishingFountainHandler.java:119: 警告: [removal] ResourceLocation 中的 ResourceLocation(String,String) 已过时, 且标记为待删除
+        ResourceLocation id = new ResourceLocation("fast", "no_shrink_" + path);
+                              ^
+注: 某些输入文件使用或覆盖了已过时的 API。
+注: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+61 个警告
+
+> Task :addMixinsToJar
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :jar
+> Task :configureReobfTaskForReobfJar
+> Task :reobfJar
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.8/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 25s
+9 actionable tasks: 6 executed, 3 up-to-date

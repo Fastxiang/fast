@@ -28,6 +28,10 @@ public final class MaidTasks {
         manager.add(new Ranger());
         manager.add(new Guardian());
         manager.add(new Priest());
+        // 厨师要炒锅，没装森罗物语就不往菜单里塞
+        if (com.main.fast.maid.cook.CookeryBridge.available()) {
+            manager.add(new com.main.fast.maid.cook.CookTask());
+        }
     }
 
     /** 战士：有勇者之剑 + 物理普攻武器 → 物理连段；否则普通近战 */

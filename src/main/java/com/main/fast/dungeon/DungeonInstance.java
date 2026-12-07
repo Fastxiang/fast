@@ -40,6 +40,10 @@ public final class DungeonInstance {
 
     private State state = State.PREPARING;
     private int prepareTicks = DungeonManager.PREPARE_TICKS;
+    /** 准备阶段的「5 秒清场」：到点跑一次，跑完置 true */
+    private Runnable prepareCleanup;
+    private int prepareCleanupAt = -1;
+    private boolean prepareCleanupDone;
     private int remainingSeconds;
     private int wave;
     private int killCount;
@@ -221,6 +225,27 @@ public final class DungeonInstance {
 
     void tickPrepare() {
         if (prepareTicks > 0) prepareTicks--;
+    }
+
+    /**
+     * 准备阶段的一次性清场：剩余时间降到 {@code atRemain} 时执行。
+     *
+     * <p>不走 TickTask（{@code MinecraftServer.tell} 有空余时间就会提前跑），
+     * 直接挂在副本自己的准备倒计时上，保证正好在那一刻执行一次。</p>
+     */
+    void setPrepareCleanup(Runnable cleanup, int atRemain) {
+        this.prepareCleanup = cleanup;
+        this.prepareCleanupAt = atRemain;
+        this.prepareCleanupDone = false;
+    }
+
+    void tickPrepareCleanup() {
+        if (prepareCleanupDone || prepareCleanup == null || prepareCleanupAt < 0) return;
+        if (prepareTicks > prepareCleanupAt) return;
+        prepareCleanupDone = true;
+        Runnable cleanup = prepareCleanup;
+        prepareCleanup = null;
+        cleanup.run();
     }
 
     void setRemainingSeconds(int remainingSeconds) {
