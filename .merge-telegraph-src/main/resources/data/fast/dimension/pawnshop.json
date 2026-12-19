@@ -1,0 +1,22 @@
+{
+  "type": "fast:pawnshop",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "fast:pawnshop",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 79
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

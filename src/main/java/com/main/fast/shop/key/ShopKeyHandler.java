@@ -42,6 +42,11 @@ public class ShopKeyHandler {
             return;
         }
 
+        // 当铺维度内不开放主世界商店（O 键），避免绕过当铺自己的经营
+        if (mc.player.level().dimension().equals(com.main.fast.pawnshop.PawnshopLayout.dimension)) {
+            return;
+        }
+
         if (OPEN_SHOP_KEY.isDown()) {
             FastShop.openShopClient("main");
         }

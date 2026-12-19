@@ -1,6 +1,7 @@
 package com.main.fast.pawnshop.network;
 
 import com.main.fast.pawnshop.npc.SpecialNpcSession;
+import com.main.fast.pawnshop.trade.PawnshopDayCycle;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -35,7 +36,11 @@ public class PacketSpecialNpcChoice {
         NetworkEvent.Context context = ctx.get();
         ServerPlayer player = context.getSender();
         if (player != null) {
-            context.enqueueWork(() -> SpecialNpcSession.choose(player, msg.entityId, msg.optionId));
+            if (msg.entityId == PawnshopDayCycle.LEDGER_DIALOG_ID) {
+                context.enqueueWork(() -> PawnshopDayCycle.handleLedgerChoice(player, msg.optionId));
+            } else {
+                context.enqueueWork(() -> SpecialNpcSession.choose(player, msg.entityId, msg.optionId));
+            }
         }
         context.setPacketHandled(true);
     }

@@ -31,8 +31,8 @@ final class DungeonRewards {
         List<ItemStack> items = new ArrayList<>();
         ServerLevel level = instance.getLevel();
 
-        // 掉落加成（开启者的 fast:dungeon_loot_bonus，默认 100% = 1.0）
-        double bonus = DungeonEconomy.lootBonus(instance);
+        // 总奖励加成 = 开启者的 fast:dungeon_loot_bonus × 难度奖励基础乘区
+        double bonus = DungeonEconomy.rewardBonus(instance);
 
         // 金币：章节 / 首通 / 加成算出总额，再找零成各面额
         items.addAll(DungeonEconomy.coinStacks(DungeonEconomy.coinReward(instance)));

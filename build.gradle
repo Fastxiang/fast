@@ -47,6 +47,8 @@ minecraft {
             arg "-mixin.config=" + "${mod_id}" + ".cataclysm.mixins.json"
             // 星露谷钓鱼（stardew_fishing）自动模式兼容，没装该模组时不影响本模组加载
             arg "-mixin.config=" + "${mod_id}" + ".stardew.mixins.json"
+            // FTB Quests 当铺维度独立进度；没装 FTB Quests 时不影响本模组加载
+            arg "-mixin.config=" + "${mod_id}" + ".ftbquests.mixins.json"
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             property 'mixin.env.remapRefMap', 'true'
@@ -87,6 +89,8 @@ mixin {
     config "${mod_id}" + '.cataclysm.mixins.json'
     // 星露谷钓鱼（stardew_fishing）自动模式兼容
     config "${mod_id}" + '.stardew.mixins.json'
+    // FTB Quests 当铺维度独立进度
+    config "${mod_id}" + '.ftbquests.mixins.json'
 }
 
 repositories {
@@ -122,20 +126,53 @@ dependencies {
     implementation fg.deobf("curse.maven:mantle-74924:7563777")
     implementation fg.deobf("curse.maven:tinkers-construct-74072:7449219")
     implementation fg.deobf("curse.maven:astages-1120180:7889277")
+    // ChatBox：特殊 NPC 对话改用它的对话框（数据包 JSON + 动态台词/选项）。
+    implementation fg.deobf("curse.maven:chatbox-for-mc-1276866:10084478")
     implementation fg.deobf(files(
+            // 前置（铁魔法附属）：刀剑动画 API（api.blade）在这里，双剑/铁砧/Boss 都调它
             "libs/fast_irons_spellbooks_addition-1.20.1-forge-0.0.1.jar",
             // 晴雪UI（ApricityUI）：商店系统用它渲染 HTML 界面，缺失时自动回落到原版 ShopScreen
             "libs/ApricityUI-forge-1.20.1-1.2.7.jar"
     ))
+    // FTB Quests / FTB Teams：当铺维度内任务进度隔离的 Mixin 编译期依赖。
+    // 运行期由整合包提供这些模组；这里只编译，不打包。
+    compileOnly files(
+            "libs/ftb-quests-forge-2001.4.22.jar",
+            "libs/ftb-teams-forge-2001.3.2.jar",
+            "libs/ftb-library-forge-2001.2.12.jar",
+            "libs/architectury-9.2.14-forge.jar"
+    )
     // JEI：只做编译期依赖（@JeiPlugin 由 JEI 自己按注解扫描，不需要我们注册）。
     // 直接对着实例里实际运行的那份 jar 编译，避免 curse 上版本和整合包不一致；
     // 没装 JEI 时这些类不会被加载，模组照常启动。
     compileOnly files("libs/jei-1.20.1-forge-15.20.0.129.jar")
+    // Curios：当铺维度饰品栏隔离要在进出店时读写饰品档。
+    // 运行期由整合包提供；这里只编译，不打包，没装时相关逻辑自动跳过。
+    compileOnly files("libs/curios-forge-5.14.1+1.20.1.jar")
+    // Pufferfish's Skills：当铺维度禁用技能树界面、摘掉技能属性奖励。
+    // 运行期由整合包提供；这里只编译，不打包。
+    compileOnly files("libs/puffish_skills-0.17.3-1.20-forge.jar")
+    // Create（机械动力）：旧货机械处理用它的鼓风机水洗 / 动力锯配方类型。
+    // 运行期由整合包提供；这里只编译，不打包，没装 Create 时相关注册自动跳过。
+    // Ponder 是 Create 6 内嵌的库（含 net.createmod.catnip），ProcessingOutput 会引用到它。
+    compileOnly files(
+            "libs/create-1.20.1-6.0.8.jar",
+            "libs/create-ponder-1.20.1-1.0.91.jar"
+    )
     // playerAnimator：铁魔法用的 player 动画库，Boss 复用施法动画需要它
     implementation fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:1.0.2-rc1+1.20")
     // TACZ：幻影勇者要拿 AWM 狙击枪，用它的 IGunOperator 开枪
     // （和女仆模组用的是同一个 curse.maven 坐标，可离线解析）
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:7401617")
+    // Saphyra Reborn：现在是必需前置（mods.toml 里 mandatory=true）。
+    // 无名守门人的范围预警直接 mixin 进它的 NamelessCombat，所以编译期也要能看见它；
+    // geckolib / hpslib 是 NamelessEntity / BossAttributes 的父类型，只用来通过 javac 的类型检查。
+    // 运行期这三份 jar 都由整合包提供，不打进 fast 的 jar。
+    compileOnly files(
+            "vendor/saphyra_reborn/saphyra_reborn-1.20.1-forge-1.4.4-beta.jar",
+            "vendor/saphyra_reborn/geckolib-forge-1.20.1-4.7.1.1.jar",
+            "vendor/saphyra_reborn/hpslib-1.20.1-forge-1.8.0.jar"
+    )
 }
 
 processResources {
@@ -163,7 +200,7 @@ jar {
         attributes([
                 "Implementation-Title"  : project.name,
                 "Implementation-Version": "${version}",
-                "MixinConfigs"            : "${mod_id}" + ".mixins.json" + "," + "${mod_id}" + ".cataclysm.mixins.json" + "," + "${mod_id}" + ".stardew.mixins.json"
+                "MixinConfigs"            : "${mod_id}" + ".mixins.json" + "," + "${mod_id}" + ".cataclysm.mixins.json" + "," + "${mod_id}" + ".stardew.mixins.json" + "," + "${mod_id}" + ".ftbquests.mixins.json"
         ])
     }
     finalizedBy 'reobfJar'

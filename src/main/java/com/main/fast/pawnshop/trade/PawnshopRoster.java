@@ -42,6 +42,13 @@ public final class PawnshopRoster {
     public static final int foodBuyer = 5;
     /** 普通材料买家。 */
     public static final int materialBuyer = 6;
+    /**
+     * 武器买家：只收「武器」品类的货（展示柜里摆了武器才会来）。
+     *
+     * <p>武器在当铺是独立品类，材料/食品买家都不收 —— 没有这一档，玩家打出来的剑和
+     * 武器匠卖的成品就只能走收购商那 85% 的价。</p>
+     */
+    public static final int weaponBuyer = 16;
     /** 矿物商人：卖煤炭、未烧制的原矿、宝石与矿物块（材料商人不卖矿物）。 */
     public static final int mineralSeller = 7;
     /**
@@ -72,12 +79,6 @@ public final class PawnshopRoster {
      */
     public static final int shrineMaiden = 11;
     /**
-     * 机械商：材料商人的分支，卖安山岩、粗铁、粗锌、粗铜和机械动力材料。
-     *
-     * <p>赛钱箱买了「机械入门」之后才会在随机名单里出现。</p>
-     */
-    public static final int createSeller = 12;
-    /**
      * 伐木工人：材料商人的分支，卖各种原木。
      *
      * <p>赛钱箱买了「木材供应商」之后才会出现。</p>
@@ -88,6 +89,32 @@ public final class PawnshopRoster {
      * 只卖扩建锤，固定 1000 星银、每周一把。
      */
     public static final int worksiteForeman = 14;
+    /**
+     * 河城荷取：妖怪之山的河童工程师，卖固定的机械动力材料 + 精妙存储道具。
+     *
+     * <p>每个经营周的第 5 天固定上门（第 5、12、19… 天），不需要任何解锁；
+     * 她是额外客源（{@link #extras}），不占普通顾客名额。</p>
+     */
+    public static final int nitori = 17;
+    /**
+     * 渔具商 · 若鹭姬：来过钓池之后，第二天必定上门，之后每周固定在同一个星期几来。
+     *
+     * <p>和荷取一样是额外客源，不占普通顾客名额；卖固定的鱼竿与渔具。</p>
+     */
+    public static final int fishingMerchant = 18;
+    /**
+     * 清仓客人：搬空一间屋子的人，把普通货和旧货混成一批整批卖。
+     *
+     * <p>占普通顾客名额（不是额外客源），每营业日最多
+     * {@link PawnshopLiquidation#capPerDay} 位；连续
+     * {@link PawnshopLiquidation#absentDaysForGuarantee} 个营业日没来过时，
+     * 下一位符合条件的普通卖家保底换成他（见
+     * {@link PawnshopCustomerSpawner#summonAt}）。</p>
+     */
+    public static final int liquidation = 19;
+
+    /** 名单里随机把普通名额换成清仓客人的概率（每席独立判定，方向案 C-3 定为 25%）。 */
+    public static final float liquidationChance = 0.25F;
 
     /** 厨师牌的每日判定概率，和原版食物/材料霓虹招牌一致。 */
     public static final float chefSignChance = 0.75F;
@@ -140,11 +167,22 @@ public final class PawnshopRoster {
         }
         ServerLevel level = player.serverLevel();
         List<Integer> list = new ArrayList<>();
+        // 荷取排在第一位：买完河童商路的次日「第一位必定到来」
+        if (nitoriComes(StarSilver.account(player))) {
+            list.add(nitori);
+        }
+        if (fishingMerchantComes(StarSilver.account(player))) {
+            list.add(fishingMerchant);
+        }
         for (String group : PawnshopCategories.tradeable()) {
             if (PawnshopGoods.displayValue(level, globalSlot, group) <= 0) {
                 continue;
             }
-            list.add(PawnshopCategories.material.equals(group) ? materialBuyer : foodBuyer);
+            if (PawnshopCategories.weapon.equals(group)) {
+                list.add(weaponBuyer);
+            } else {
+                list.add(PawnshopCategories.material.equals(group) ? materialBuyer : foodBuyer);
+            }
         }
         return list.stream().mapToInt(Integer::intValue).toArray();
     }
@@ -232,7 +270,7 @@ public final class PawnshopRoster {
 
         // 3) 收租日：队列最后两位固定是「收购商 → 房东」，房东必定最后一位
         PawnshopTradeData.Account account = StarSilver.account(player);
-        if (isRentDay(account.businessDay) && list.size() >= 2) {
+        if (!account.houseOwned && isRentDay(account.businessDay) && list.size() >= 2) {
             list.set(list.size() - 2, acquirer);
             list.set(list.size() - 1, landlord);
         }
@@ -243,35 +281,62 @@ public final class PawnshopRoster {
             list.set(list.size() - 2, altarMerchant);
         }
 
-        // 5) 灵梦：没见过面时必来（把御札递出去）；见过之后钱包 > 500 才有资格参与掷骰，
-        //    每个经营周只掷一次，命中后定在那一周的某天（避开收租日）
-        if (account.businessDay > 0 && !isRentDay(account.businessDay) && !list.isEmpty()) {
-            boolean comes;
-            if (!account.reimuMet) {
-                comes = true;
-            } else {
-                int week = (account.businessDay - 1) / 7;
-                if (account.reimuWeek != week) {
-                    account.reimuWeek = week;
-                    account.reimuThisWeek = account.wallet > 500 && random.nextFloat() < 0.45F;
-                    // 一周 7 天里第 7 天是收租日，只在前 6 天里挑
-                    account.reimuDay = week * 7 + 1 + random.nextInt(6);
-                    PawnshopTradeData.get(player.server).markDirty();
-                }
-                comes = account.reimuThisWeek && account.businessDay == account.reimuDay;
-            }
-            if (comes) {
-                list.set(list.size() - 1, shrineMaiden);
-            }
+        // 5) 灵梦：每个经营周的第 3 天固定上门（第 3、10、17… 天），第一次来时把赛钱箱交出去
+        if (account.businessDay > 0 && account.businessDay % 7 == 3 && !list.isEmpty()) {
+            list.set(list.size() - 1, shrineMaiden);
         }
 
         // 6) 工头：买过「开辟工作区域」才有得聊，每 7 天的第 5 天来卖扩建锤
         if (account.businessDay > 0 && account.businessDay % 7 == 5 && !list.isEmpty()
                 && !isRentDay(account.businessDay)
-                && com.main.fast.pawnshop.saisen.SaisenProjects.bought(account).contains("worksite")) {
+                && com.main.fast.pawnshop.saisen.SaisenProjects.isUnlocked(account, "worksite")) {
             list.set(list.size() - 1, worksiteForeman);
         }
+
+        // 7) 清仓客人：普通名额里最多换 2 位（特殊名单位不碰，房东必须最后一位）
+        int liquidationSeats = 0;
+        // 开局第一单：新店第一次排班必定有一位低价清仓客人，让玩家有个便宜的起步生意
+        if (!account.liquidationOpeningDone) {
+            for (int i = 0; i < list.size(); i++) {
+                if (isSpecial(list.get(i))) {
+                    continue;
+                }
+                list.set(i, liquidation);
+                liquidationSeats++;
+                break;
+            }
+        }
+        for (int i = 0; i < list.size() && liquidationSeats < PawnshopLiquidation.capPerDay; i++) {
+            if (isSpecial(list.get(i)) || list.get(i) == liquidation
+                    || random.nextFloat() >= liquidationChance) {
+                continue;
+            }
+            list.set(i, liquidation);
+            liquidationSeats++;
+        }
         return list.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /**
+     * 河城荷取今天来不来。
+     *
+     * <p>每个经营周的第 5 天固定上门（第 5、12、19… 天），不需要解锁，也不再掷骰；
+     * 第 7 天是收租日，因此固定避开。</p>
+     */
+    private static boolean nitoriComes(PawnshopTradeData.Account account) {
+        return account.businessDay > 0 && account.businessDay % 7 == 5;
+    }
+
+    /**
+     * 渔具商今天来不来。
+     *
+     * <p>玩家来过钓池后，第二天一定来，之后每周固定在「首次钓池日的次日」那一档
+     * （{@code businessDay % 7 == (pondVisitDay + 1) % 7}）。</p>
+     */
+    private static boolean fishingMerchantComes(PawnshopTradeData.Account account) {
+        return account.visitedPond
+                && account.businessDay > 0
+                && account.businessDay % 7 == (account.pondVisitDay + 1) % 7;
     }
 
     /** 是不是收租日（第 7、14、21… 个营业日，照深空当铺每周一次）。 */
@@ -282,8 +347,8 @@ public final class PawnshopRoster {
     /**
      * 随机卖家的类型：食品 / 材料 / 矿物，各 1/3。
      *
-     * <p>材料那一档里，材料商人、机械商、伐木工人<b>各自独立等概率</b>（都解锁时各 1/3，
-     * 只解锁一个时各 1/2）—— 分支不挤占材料商人的份额。</p>
+     * <p>材料那一档里，材料商人、伐木工人<b>各自独立等概率</b>（都解锁时各 1/2）
+     * —— 分支不挤占材料商人的份额。</p>
      */
     /** 随机卖家先掷这一次：命中的话来的是武器匠（概率低，别挤掉正常买卖）。 */
     public static final float weaponsmithChance = 0.08F;
@@ -296,20 +361,15 @@ public final class PawnshopRoster {
         if (roll == 0) {
             return foodSeller;
         }
+        PawnshopTradeData.Account account = StarSilver.account(player);
         if (roll == 2) {
-            // 矿物商人要赛钱箱解锁「匠魂矿行」之后才会来；没解锁就还是普通食品商
-            java.util.Set<String> unlocked = com.main.fast.pawnshop.saisen.SaisenProjects.bought(
-                    StarSilver.account(player));
-            return unlocked.contains("mineral_merchant") ? mineralSeller : foodSeller;
+            // 矿物商人要解锁「匠魂矿行」之后才会来；没解锁就还是普通食品商
+            return com.main.fast.pawnshop.saisen.SaisenProjects.isUnlocked(account, "mineral_merchant")
+                    ? mineralSeller : foodSeller;
         }
-        java.util.Set<String> bought = com.main.fast.pawnshop.saisen.SaisenProjects.bought(
-                StarSilver.account(player));
         java.util.List<Integer> materialKinds = new java.util.ArrayList<>(3);
         materialKinds.add(materialSeller);
-        if (bought.contains("create_intro")) {
-            materialKinds.add(createSeller);
-        }
-        if (bought.contains("lumber")) {
+        if (com.main.fast.pawnshop.saisen.SaisenProjects.isUnlocked(account, "lumber")) {
             materialKinds.add(lumberjack);
         }
         return materialKinds.get(random.nextInt(materialKinds.size()));
@@ -335,16 +395,19 @@ public final class PawnshopRoster {
             case foodSeller -> "食品卖家";
             case materialSeller -> "材料卖家";
             case mineralSeller -> "锻造材料";
-            case createSeller -> "机械商";
             case lumberjack -> "伐木工";
             case acquirer -> "收购商";
             case landlord -> "房东";
             case altarMerchant -> "魔理沙";
             case shrineMaiden -> "灵梦";
             case worksiteForeman -> "工头";
+            case nitori -> "河童工程师";
+            case fishingMerchant -> "渔具商";
             case weaponsmith -> "武器匠";
+            case liquidation -> "清仓客";
             case foodBuyer -> "食品买家";
             case materialBuyer -> "材料买家";
+            case weaponBuyer -> "武器买家";
             default -> "?";
         };
     }
@@ -352,14 +415,30 @@ public final class PawnshopRoster {
     /** 是不是卖家。 */
     public static boolean isSeller(int type) {
         return type == chefMeat || type == chefPlant || type == foodSeller || type == materialSeller
-                || type == mineralSeller || type == createSeller || type == lumberjack
-                || type == weaponsmith;
+                || type == mineralSeller || type == lumberjack
+                || type == weaponsmith || type == liquidation;
+    }
+
+    /** 是不是清仓客人。 */
+    public static boolean isLiquidation(int type) {
+        return type == liquidation;
+    }
+
+    /**
+     * 能不能被「连续 3 天没清仓客人」的保底顶替。
+     *
+     * <p>普通卖家都算；武器匠例外 —— 他的货是按匠魂现组的，不是从价表池里抓的，
+     * 顶掉就等于这周少了一次买成品武器的机会。</p>
+     */
+    public static boolean isOrdinarySeller(int type) {
+        return isSeller(type) && type != weaponsmith;
     }
 
     /** 是不是「不卖货、只说话/收货」的特殊名单位（房东、魔理沙、灵梦）。 */
     public static boolean isSpecial(int type) {
         return type == landlord || type == altarMerchant || type == shrineMaiden
-                || type == worksiteForeman;
+                || type == worksiteForeman || type == nitori || type == fishingMerchant
+                || type == acquirer;
     }
 
     /** 是不是厨师牌的专属卖家。 */
@@ -372,8 +451,12 @@ public final class PawnshopRoster {
         return switch (type) {
             case acquirer -> PawnshopCategories.any;
             case weaponsmith -> PawnshopCategories.weapon;
-            case materialSeller, materialBuyer, mineralSeller, createSeller, lumberjack ->
+            case materialSeller, materialBuyer, mineralSeller, lumberjack ->
                     PawnshopCategories.material;
+            case weaponBuyer -> PawnshopCategories.weapon;
+            case nitori -> PawnshopCategories.material;
+            case fishingMerchant -> PawnshopCategories.tool;
+            case liquidation -> PawnshopCategories.junk;
             default -> PawnshopCategories.food;
         };
     }

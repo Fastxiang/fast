@@ -19,6 +19,13 @@ public interface PawnshopTrader {
     int SELLER = 1;
     /** 买家：想收某件货，玩家把背包里的卖给他。 */
     int BUYER = 2;
+    /**
+     * 清仓客人：带一整批混合货（普通货 + 旧货）上门，<b>只能整批买、不能挑</b>。
+     *
+     * <p>和卖家共用货架，但不逐格计价 —— 报价在生成时按基础价定死，走
+     * {@link LiquidationState}。</p>
+     */
+    int LIQUIDATION = 3;
 
     /** 实体本身（菜单要拿 id、距离、名字）。
      *
@@ -64,6 +71,19 @@ public interface PawnshopTrader {
     int bundlePrice();
 
     int wholesalePrice();
+
+    /**
+     * 清仓客人的一次性状态（报价 / 是否已成交）。
+     *
+     * <p>报价和领取都只在这里的路上走，{@link #bundlePrice()} / {@link #wholesalePrice()}
+     * 对清仓客人没有意义 —— 玩家不能看到整批市场价值。</p>
+     */
+    LiquidationState liquidation();
+
+    /** 整批报价（星银）；不是清仓客人返回 0。 */
+    default int liquidationQuote() {
+        return liquidation().quote();
+    }
 
     /** 离场动画 + 移除。 */
     void leave();

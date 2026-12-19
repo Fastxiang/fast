@@ -1,0 +1,10 @@
+{
+  "name": "patchouli.fast.forge_material.name",
+  "landing_text": "patchouli.fast.forge_material.landing_text",
+  "version": 1,
+  "creative_tab": "fast:maid_travel_camera",
+  "model": "patchouli:book_brown",
+  "show_progress": false,
+  "i18n": true,
+  "use_resource_pack": true
+}

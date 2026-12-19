@@ -310,8 +310,8 @@ public final class WorksiteBuilder {
      * 没这张证就只能靠工头每周来一次带路。</p>
      */
     public static void givePassIfOwned(ServerPlayer player) {
-        if (!com.main.fast.pawnshop.saisen.SaisenProjects.bought(
-                com.main.fast.pawnshop.trade.StarSilver.account(player)).contains("worksite")) {
+        if (!com.main.fast.pawnshop.saisen.SaisenProjects.isUnlocked(
+                com.main.fast.pawnshop.trade.StarSilver.account(player), "worksite")) {
             return;
         }
         givePass(player);

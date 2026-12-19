@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>curse.maven</groupId>
+    <artifactId>chatbox-for-mc-1276866</artifactId>
+    <version>10084478</version>
+    <packaging>jar</packaging>
+    <name>ChatBox 1.1.6.3</name>
+    <description>
+        本地镜像：cursemaven 在构建机上下载超时，这里用整合包 mods 里的同一份 jar 顶替，
+        坐标保持 curse.maven:chatbox-for-mc-1276866:10084478 不变。
+    </description>
+</project>

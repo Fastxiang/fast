@@ -1,0 +1,14 @@
+{
+  "type": "fast:junk_splashing",
+  "ingredients": [
+    {
+      "item": "fast:rusty_parts"
+    }
+  ],
+  "results": [
+    {
+      "item": "create:andesite_alloy",
+      "count": 2
+    }
+  ]
+}

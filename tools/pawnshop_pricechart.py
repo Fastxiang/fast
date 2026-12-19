@@ -1,16 +1,26 @@
-"""当铺食物价表生成器：农夫乐事 / 果园乐事 / 水产乐事 / 森罗物语。
+"""当铺价表生成器：农夫乐事 / 果园乐事 / 水产乐事 / 森罗物语。
 
-规则（2026-11-30 与用户确认）：
-  熟食价 = 该菜「主链配方」的原料总价 × 1.5 ÷ 产量，四舍五入。
-  · 主链优先级：烹饪（锅/灶/蒸/茶壶/晾晒）> 合成 > 分解（切板/研磨）。
-    熟五花肉只走「生五花肉 → 熟五花肉」的锅，不会被「熟猪排切 3 份」的切板配方拉低。
-  · 带流体的配方（Create 灌注/混合）跳过：游戏内 Java 公式同样算不了流体。
-  · 容器（碗 / 玻璃瓶 / 桶）算原料。跟 Java 侧保持一致，不另造规则。
-  · data.json#basePrices 已有的价是锚点，永远优先，不被覆盖。
+规则（2026-12-14 重定价，与用户确认）：
+  1) 锚点 = 采集 / 掉落 / 种植 / 不可推导的物品，人工定价，脚本永不覆盖。
+     判定：不在食物集合里，或没有任何配方，或 categories.items 标了「食物原料」，
+     或在 manualFoods 清单里。价一律从 data.json#basePrices 读。
+  2) 成品单价 = round(原料净价 ÷ 产量 × 1.25)，不低于最贵单个原料，普通食品封顶 100。
+     净价要扣容器返还：奶桶 / 水瓶 / 蜜瓶里的空桶空瓶会还回来，不能重复计成本。
+  3) 12 是建议下限，不是硬下限：只在 12 ≤ 原料净价 × 2.5 ÷ 产量 时生效；
+     否则按 2.5 倍定价并标 LOW —— 代表这道菜理论上能被自动化套利，等人工判断。
+  4) 切片 / 盘装 = floor(整盘价 ÷ 份数)，无条件覆盖。
+     Java 侧不会按份数除，所以切片价必须直接写进 data.json。
+  5) 防套利（每次收敛后强制拉平）：
+       · 单原料切割 / 研磨：子件 × 产量 ≤ 父价
+       · 1:1 双向转换：两边同价（海带 ↔ 干海带、皮革 ↔ 腐肉、新茶 ↔ 干茶）
+       · 块 ↔ 锭 / 碎片：按合成比例对齐（9 煤 = 1 煤块，4 紫水晶 = 1 块……）
+  6) 主链优先级：烹饪（锅 / 灶 / 蒸 / 茶壶 / 晾晒）> 合成 > 分解（切板 / 研磨）。
+     熟五花肉只走「生五花肉 → 熟五花肉」的锅，不会被「熟猪排切 3 份」拉低。
+  7) 带流体的配方（Create 灌注 / 混合）跳过：游戏内 Java 公式同样算不了流体。
 
 用法：
-  python tools/pawnshop_pricechart.py             # 打印诊断
-  python tools/pawnshop_pricechart.py --write     # 把新价写回 data.json#basePrices
+  python tools/pawnshop_pricechart.py             # 诊断：算出值 vs data.json 现值
+  python tools/pawnshop_pricechart.py --write     # 把产物新价写回 data.json#basePrices
   python tools/pawnshop_pricechart.py --dump a.tsv
 """
 
@@ -36,7 +46,16 @@ targetJars = {
     "kaleidoscope_cookery": "kaleidoscopecookery-",
 }
 
-multiplier = 1.5
+# 成品溢价：原料净成本 × 1.25
+multiplier = 1.25
+# 普通食品封顶；明确稀有 / 特殊物品走 manualFoods 单独锚定
+foodCeiling = 100
+# 建议下限：12 星银一份菜。只有不超过 2.5 倍成本时才允许生效
+suggestedFloor = 12
+# 加工料（食物原料类产物，如面团 / 面皮）的下限
+ingredientFloor = 8
+# 风险线：成品价 / 原料净成本 超过这个倍数就标 LOW，等人工确认是否可套利
+riskRatio = 2.5
 
 # 配方优先级：数字越小越优先。熟食走烹饪，切板/研磨只在前两者都算不出时才兜底。
 recipePriority = {
@@ -66,10 +85,41 @@ recipePriority = {
     "create:milling": 3,
 }
 
+# 分解类配方：子件价必须 ≤ 父价 ÷ 产量，否则「买整只 → 切开卖」套利
+splitKinds = ("farmersdelight:cutting", "create:cutting",
+              "kaleidoscope_cookery:chopping_board", "kaleidoscope_cookery:millstone",
+              "create:milling")
+
 fluidKeys = ("fluid", "fluidTag")
 
-# 森罗的 carrier 是「被加工/盛装的底座」：碗和玻璃瓶只算容器，苹果串这类要算原料。
-carrierContainers = {"minecraft:bowl", "minecraft:glass_bottle", "minecraft:bucket"}
+# 会被返还的空容器：配方里的内容物按「净值」计入成本，不算整桶价
+containerReturns = {
+    "minecraft:milk_bucket": ("minecraft:bucket", 1),
+    "minecraft:water_bucket": ("minecraft:bucket", 1),
+    "minecraft:honey_bottle": ("minecraft:glass_bottle", 1),
+    "minecraft:dragon_breath": ("minecraft:glass_bottle", 1),
+}
+
+# 成品容器（farmersdelight:cooking 的 container / 森罗的 carrier）：
+# 碗和玻璃瓶会被汤 / 茶吃掉，算成本；桶是返还的，不算。
+consumedVessels = {"minecraft:bowl", "minecraft:glass_bottle"}
+
+# 块 ↔ 锭 / 碎片 / 原料 的合成比例：拆开卖和合成卖必须等价
+ratioPairs = [
+    ("minecraft:coal_block", "minecraft:coal", 9),
+    ("minecraft:lapis_block", "minecraft:lapis_lazuli", 4),
+    ("minecraft:redstone_block", "minecraft:redstone", 9),
+    ("minecraft:quartz_block", "minecraft:quartz", 4),
+    ("minecraft:amethyst_block", "minecraft:amethyst_shard", 4),
+    ("minecraft:iron_block", "minecraft:iron_ingot", 9),
+    ("minecraft:gold_block", "minecraft:gold_ingot", 9),
+    ("minecraft:copper_block", "minecraft:copper_ingot", 9),
+    ("minecraft:diamond_block", "minecraft:diamond", 9),
+    ("minecraft:emerald_block", "minecraft:emerald", 9),
+    ("minecraft:netherite_block", "minecraft:netherite_ingot", 9),
+    ("minecraft:white_wool", "minecraft:string", 4),
+    ("kaleidoscope_cookery:rice_panicle", "kaleidoscope_cookery:rice", 3),
+]
 
 # 食物判定：这些 tag 是各模组自己声明的「正餐 / 零食 / 饮品 / 果酱 / 宴席」，
 # 比按物品名猜可靠。不在集合里的产物一律不写价，免得椅子、木箱混进当铺货池。
@@ -106,43 +156,54 @@ vanillaFoods = [
     "minecraft:kelp", "minecraft:suspicious_stew",
 ]
 
-# 采集物补价（写进 data.json）：果园乐事的水果、森罗的蔬菜/油/米，锚点表里漏掉的。
-# 数值参照同档已有锚点：浆果 6 / 普通水果 8 / 稀有水果 12 / 蔬菜 6 / 肉 16。
+# 采集物补价：只给 data.json 里还没有的新模组物品兜底，已有的锚点一律以 data.json 为准。
 extraAnchors = {
-    "fruitsdelight:bayberry": 6,
-    "fruitsdelight:blueberry": 6,
-    "fruitsdelight:cranberry": 6,
-    "fruitsdelight:fig": 8,
-    "fruitsdelight:kiwi": 8,
-    "fruitsdelight:lychee": 10,
-    "fruitsdelight:mango": 10,
-    "fruitsdelight:mangosteen": 12,
-    "fruitsdelight:peach": 8,
-    "fruitsdelight:pear": 8,
-    "fruitsdelight:persimmon": 8,
-    "kaleidoscope_cookery:lettuce": 6,
-    "kaleidoscope_cookery:tomato": 8,
+    "fruitsdelight:bayberry": 3,
+    "fruitsdelight:blueberry": 3,
+    "fruitsdelight:cranberry": 3,
+    "fruitsdelight:fig": 3,
+    "fruitsdelight:kiwi": 3,
+    "fruitsdelight:lychee": 3,
+    "fruitsdelight:mango": 3,
+    "fruitsdelight:mangosteen": 3,
+    "fruitsdelight:peach": 3,
+    "fruitsdelight:pear": 3,
+    "fruitsdelight:persimmon": 3,
+    "kaleidoscope_cookery:lettuce": 3,
+    "kaleidoscope_cookery:tomato": 3,
     "kaleidoscope_cookery:oil": 4,
-    "kaleidoscope_cookery:caterpillar": 4,
-    "kaleidoscope_cookery:rice": 8,
-    "kaleidoscope_cookery:rice_panicle": 4,
-    "kaleidoscope_cookery:raw_dough": 13,
-    "aquaculture:algae": 4,
-    "aquaculturedelight:small_turtle_meat": 16,
-    "farmersdelight:wild_cabbages": 4,
-    "farmersdelight:wild_tomatoes": 4,
-    "minecraft:poisonous_potato": 6,
+    "kaleidoscope_cookery:caterpillar": 3,
+    "kaleidoscope_cookery:rice": 3,
+    "kaleidoscope_cookery:rice_panicle": 9,
+    "aquaculture:algae": 3,
+    "aquaculturedelight:small_turtle_meat": 4,
+    "farmersdelight:wild_cabbages": 3,
+    "farmersdelight:wild_tomatoes": 3,
+    "minecraft:poisonous_potato": 3,
 }
 
-# ---- 方块食物：方块本身不能吃，要取份/切片才得到食物物品 ----
-# 份数与盘装物品全部来自模组源码（不是猜的）：
-#   farmersdelight FeastBlock：public Supplier<Item> servingItem + getMaxServings()（默认 4）
-#     · 六个宴席方块在 ModBlocks 里逐个 new FeastBlock/RotatedFeastBlock(..., ModItems.XXX, ...)
-#     · rice_roll_medley_block 的 8 份是「鲑鱼卷 / 鳕鱼卷 / 海苔卷切片」混合（RiceRollMedleyBlock
-#       按 servings 下标查 riceRollServings），没有统一单价，只给方块整盘价、不拆份
-#   farmersdelight PieBlock：public Supplier<Item> pieSlice + getMaxBites()（4 片）
-#   create_central_kitchen 的 PieBlock 同理（FDBlockEntries#pie 传入 slice）
-#   fruitsdelight PineappleRiceBlock extends FeastBlock → bowl_of_pineapple_fried_rice，4 份
+# 有配方但要人工锚定的食物（茶按 1 包 = 12 杯折算；拼盘没有统一份数；两道特殊菜单独定）。
+manualFoods = {
+    # 茶饮：TeapotRecipe 一次投 1 包、assemble 出 12 杯，茶包不返还
+    "kaleidoscope_cookery:oolong": 12,
+    "kaleidoscope_cookery:biluochun": 11,
+    "kaleidoscope_cookery:butter_tea": 9,
+    "kaleidoscope_cookery:barley_tea": 8,
+    "kaleidoscope_cookery:sakura_fubuki": 8,
+    "kaleidoscope_cookery:clay_pot_milk_tea": 53,
+    "kaleidoscope_cookery:tieguanyin": 8,
+    "kaleidoscope_cookery:flower_tea": 12,
+    # 特殊菜
+    "kaleidoscope_cookery:golden_salad": 150,
+    "kaleidoscope_cookery:sweet_and_sour_ender_pearls": 200,
+    # 拼盘：8 份是三种卷混装，没有统一单价，只给整盘
+    "farmersdelight:rice_roll_medley_block": 100,
+    "aquaculturedelight:fish_roll_medley": 100,
+    "kaleidoscope_cookery:cold_cut_ham_slices": 41,
+}
+
+# 方块食物：方块本身不能吃，要取份/切片才得到食物物品
+# 份数与盘装物品全部来自模组源码（FeastBlock#getMaxServings / PieBlock#getMaxBites）
 servingBlocks = {
     "farmersdelight:honey_glazed_ham_block": ("farmersdelight:honey_glazed_ham", 4),
     "farmersdelight:roast_chicken_block": ("farmersdelight:roast_chicken", 4),
@@ -158,25 +219,17 @@ servingBlocks = {
     "create_central_kitchen:pumpkin_pie": ("create_central_kitchen:pumpkin_pie_slice", 4),
     "create_central_kitchen:truffle_pie": ("create_central_kitchen:truffle_pie_slice", 4),
     "fruitsdelight:pineapple_fried_rice": ("fruitsdelight:bowl_of_pineapple_fried_rice", 4),
-    # 果园乐事无花果布丁：BaseCakeBlock 本体能直接吃，但用刀切 4 片（cutting 配方），切片也要有价
     "fruitsdelight:fig_pudding": ("fruitsdelight:fig_pudding_slice", 4),
 }
 
-# 没有自己配方的方块食物：同一道菜的原版价就是它的整盘价。
+# 没有自己配方的方块食物：同一道菜的原版价就是它的整盘价
 servingAnchor = {
     "farmersdelight:pumpkin_pie": "minecraft:pumpkin_pie",
     "create_central_kitchen:pumpkin_pie": "minecraft:pumpkin_pie",
 }
 
-# 整块就是一份的方块食物（不可食用，但方块本身就是端上桌的那一份）：
-#   森罗 StackableFoodBlock 摆盘 / 机械动力蛋糕 / 果园乐事布丁 / 植魔冰蜘蛛蛋。
-# 这些不拆份，方块价 = 配方原料总价 × 1.5。
+# 整块就是一份的方块食物（不可食用，但方块本身就是端上桌的那一份），不拆份
 blockFoodItems = [
-    "kaleidoscope_cookery:cold_cut_ham_slices",
-    # 寿司拼盘 8 份是「鲑鱼卷 / 鳕鱼卷 / 海苔卷切片」三种混装，没有统一单价，只给整盘价
-    "farmersdelight:rice_roll_medley_block",
-    # 填馅南瓜：锅菜配方，container 是整颗南瓜（不是碗），南瓜要算进原料
-    "farmersdelight:stuffed_pumpkin_block",
     "createaddition:chocolate_cake",
     "createaddition:honey_cake",
     "tconstruct:blood_cake",
@@ -188,24 +241,25 @@ blockFoodItems = [
     "irons_spellbooks:cooked_ice_spider_egg",
 ]
 
-# 只在算价时临时用的价：容器/杂料本身不是食物，不进 data.json，但菜谱要用。
+# 只在算价时临时用的价：容器 / 杂料本身不进 data.json，但菜谱要用。
+# 有真锚点的一律以 data.json 为准（这里只是 setdefault 兜底）。
 scratchPrices = {
-    "minecraft:glass_bottle": 2,
-    "minecraft:bowl": 2,
-    "minecraft:bucket": 6,
-    "minecraft:paper": 2,
-    "minecraft:flint": 2,
-    "minecraft:brick": 4,
+    "minecraft:glass_bottle": 1,
+    "minecraft:bowl": 1,
+    "minecraft:bucket": 4,
+    "minecraft:paper": 1,
+    "minecraft:flint": 1,
+    "minecraft:brick": 1,
     "minecraft:stick": 1,
-    "minecraft:nautilus_shell": 20,
-    "minecraft:dragon_breath": 24,
-    "minecraft:pink_petals": 2,
-    "minecraft:wheat_seeds": 2,
-    "minecraft:ink_sac": 4,
+    "minecraft:nautilus_shell": 12,
+    "minecraft:dragon_breath": 30,
+    "minecraft:pink_petals": 1,
+    "minecraft:wheat_seeds": 1,
+    "minecraft:ink_sac": 2,
     "minecraft:snowball": 1,
-    "minecraft:cactus": 2,
-    "minecraft:sea_pickle": 4,
-    "minecraft:lily_pad": 2,
+    "minecraft:cactus": 1,
+    "minecraft:sea_pickle": 2,
+    "minecraft:lily_pad": 1,
 }
 
 
@@ -286,17 +340,20 @@ def parseRecipe(kind, body, entry):
                   "create:compacting"):
         raws = list(body.get("ingredients", []))
         carrier = body.get("carrier")
-        if isinstance(carrier, dict) and carrier.get("item") not in carrierContainers:
+        if isinstance(carrier, dict) and carrier.get("item") not in containerReturns:
             raws.append(carrier)
         results = resultsOf(body.get("result") if "result" in body else body.get("results"))
     elif kind == "farmersdelight:cooking":
         raws = list(body.get("ingredients", []))
         # 锅菜有两套容器字段：森罗用 carrier，农夫乐事用 container。
-        # 碗 / 玻璃瓶 / 桶只当容器（不算原料），填馅南瓜的 container 是整颗南瓜，要算成本。
+        # 碗 / 玻璃瓶会被成品吃掉，算成本；桶里的东西用完桶还回来，不算。
         for key in ("carrier", "container"):
             vessel = body.get(key)
-            if isinstance(vessel, dict) and vessel.get("item") not in carrierContainers:
-                raws.append(vessel)
+            if not isinstance(vessel, dict):
+                continue
+            if vessel.get("item") in containerReturns:
+                continue
+            raws.append(vessel)
         results = resultsOf(body.get("result") if "result" in body else body.get("results"))
     elif kind in ("minecraft:smelting", "minecraft:smoking", "minecraft:campfire_cooking",
                   "minecraft:blasting", "farmersdelight:dough",
@@ -517,18 +574,6 @@ def loadCategories(data):
     return cats.get("items", {}), cats.get("tags", {})
 
 
-def categoryFloor(itemCats):
-    if "肉" in itemCats or "水产" in itemCats:
-        return 16
-    if "蛋奶" in itemCats or "水果" in itemCats or "菌类" in itemCats:
-        return 8
-    if "蔬菜" in itemCats or "谷物" in itemCats:
-        return 6
-    if "调料" in itemCats or "昆虫" in itemCats:
-        return 4
-    return 0
-
-
 def optionPrice(option, prices, tags):
     if "item" in option:
         return prices.get(option["item"])
@@ -551,6 +596,19 @@ def optionPrice(option, prices, tags):
     return None
 
 
+def ingredientNetPrice(option, prices, tags):
+    """原料净价：容器里的东西扣掉会返还的空容器（奶桶 → 桶）。"""
+    value = optionPrice(option, prices, tags)
+    if value is None:
+        return None
+    if "item" in option and option["item"] in containerReturns:
+        vessel, count = containerReturns[option["item"]]
+        back = prices.get(vessel)
+        if back:
+            value = max(1, value - back * count)
+    return value
+
+
 def mentionsSelf(ingredient, output):
     """配方里出现产物自己就是循环配方（果冻块 ↔ 果冻），算价时跳过。"""
     if "item" in ingredient:
@@ -563,55 +621,157 @@ def mentionsSelf(ingredient, output):
     return False
 
 
-def computePrices(prices, recipes, tags, locked):
-    """锚点锁死，其余产物按「主链配方单位成本」反复松弛到稳定。
-
-    单趟「先到先得」会让先算出来的贵价卡住：金粒先按金鱼算成 12，之后金锭路径（6）
-    就不会再修正，金胡萝卜跟着涨到 153。每轮都重算并只降不升，才能收敛到最低可得成本。
-    """
-    byOutput = {}
-    for list_ in recipes.values():
+def unitPrices(output, list_, prices, tags):
+    """同一产物的所有配方，按优先级取最便宜的一档。返回 [(单价, 产量, 最贵原料, 配方)]。"""
+    out = []
+    for priority in sorted({recipe["priority"] for recipe in list_}):
+        tier = []
         for recipe in list_:
-            byOutput.setdefault(recipe["output"], []).append(recipe)
+            if recipe["priority"] != priority:
+                continue
+            if any(mentionsSelf(ingredient, output) for ingredient in recipe["ingredients"]):
+                continue
+            total = 0
+            worst = 0
+            ok = True
+            for ingredient in recipe["ingredients"]:
+                value = ingredientNetPrice(ingredient, prices, tags)
+                if value is None:
+                    ok = False
+                    break
+                total += value
+                worst = max(worst, value)
+            if not ok or total <= 0:
+                continue
+            yield_ = max(1, recipe["count"])
+            tier.append((total / yield_, yield_, worst, recipe))
+        if tier:
+            out = tier
+            break
+    return out
 
+
+def shapePrice(net, yield_, worst, isIngredient):
+    """按确认过的规则算成品单价。返回 (价格, 是否触发 LOW 风险标记)。"""
+    base = max(net * multiplier, worst)
+    # 12 / 8 是建议下限：12 超过 2.5 倍成本时不强推，直接按风险线定价
+    cap = net * riskRatio
+    floor = min(ingredientFloor if isIngredient else suggestedFloor, cap)
+    value = max(base, floor)
+    value = min(value, foodCeiling)
+    price = max(1, int(math.floor(value + 0.5)))
+    low = price > net * riskRatio + 1e-6
+    return price, low
+
+
+def solve(prices, recipes, tags, anchorIds, foodSet, itemsCats):
+    """锚点锁死，其余食物产物按主链配方反复松弛到稳定（只降不升）。"""
+    targets = [item for item in recipes
+               if item in foodSet and item not in anchorIds
+               and item not in servingBlocks and item not in servingAnchor]
+    for item in targets:
+        prices[item] = 10 ** 6
+
+    lowRisk = set()
     rounds = 0
-    while rounds < 24:
+    while rounds < 48:
         rounds += 1
         changed = False
-        for output, list_ in byOutput.items():
-            if output in locked:
-                continue
-            best = None
-            for priority in sorted({recipe["priority"] for recipe in list_}):
-                for recipe in [one for one in list_ if one["priority"] == priority]:
-                    if any(mentionsSelf(ingredient, output) for ingredient in recipe["ingredients"]):
-                        continue
-                    total = 0
-                    ok = True
-                    for ingredient in recipe["ingredients"]:
-                        value = optionPrice(ingredient, prices, tags)
-                        if value is None:
-                            ok = False
-                            break
-                        total += value
-                    if not ok or total <= 0:
-                        continue
-                    unit = total * multiplier / recipe["count"]
-                    if best is None or unit < best:
-                        best = unit
-                if best is not None:
-                    break
-            if best is None:
-                continue
-            # Java 侧是 Math.round（四舍五入），Python round 是银行家舍入，这里对齐
-            value = max(1, math.floor(best + 0.5))
-            if output not in prices or value < prices[output]:
-                if prices.get(output) != value:
+        for output in targets:
+            isIngredient = "食物原料" in itemsCats.get(output, [])
+            for net, yield_, worst, _recipe in unitPrices(output, recipes[output], prices, tags):
+                value, low = shapePrice(net, yield_, worst, isIngredient)
+                if value < prices[output]:
                     prices[output] = value
                     changed = True
+                    if low:
+                        lowRisk.add(output)
+                    else:
+                        lowRisk.discard(output)
+        changed |= enforceArbitrage(prices, recipes, tags)
         if not changed:
             break
-    return byOutput, rounds
+    return targets, lowRisk, rounds
+
+
+def enforceArbitrage(prices, recipes, tags):
+    """切割封顶 + 1:1 双向同价 + 块锭比例对齐。返回是否有改动。"""
+    changed = False
+
+    for child, list_ in recipes.items():
+        for recipe in list_:
+            if recipe["kind"] not in splitKinds:
+                continue
+            if len(recipe["ingredients"]) != 1 or recipe["count"] <= 1:
+                continue
+            ingredient = recipe["ingredients"][0]
+            parents = []
+            if "item" in ingredient:
+                parents = [ingredient["item"]]
+            elif "tag" in ingredient:
+                parents = expandTag(ingredient["tag"], tags)
+            elif "items" in ingredient:
+                parents = ingredient["items"]
+            if len(parents) != 1:
+                continue
+            parent = parents[0]
+            if parent not in prices or child not in prices:
+                continue
+            cap = max(1, prices[parent] // recipe["count"])
+            if prices[child] > cap:
+                prices[child] = cap
+                changed = True
+
+    edges = {}
+    for child, list_ in recipes.items():
+        for recipe in list_:
+            if recipe["count"] != 1 or len(recipe["ingredients"]) != 1:
+                continue
+            ingredient = recipe["ingredients"][0]
+            parents = []
+            if "item" in ingredient:
+                parents = [ingredient["item"]]
+            elif "tag" in ingredient:
+                parents = expandTag(ingredient["tag"], tags)
+            elif "items" in ingredient:
+                parents = ingredient["items"]
+            if len(parents) == 1:
+                edges.setdefault(parents[0], set()).add(child)
+    for a, targets in edges.items():
+        for b in targets:
+            if a in edges.get(b, ()) and a < b:
+                if a in prices and b in prices:
+                    low = min(prices[a], prices[b])
+                    if prices[a] != low:
+                        prices[a] = low
+                        changed = True
+                    if prices[b] != low:
+                        prices[b] = low
+                        changed = True
+
+    for block, unit, count in ratioPairs:
+        if block not in prices or unit not in prices:
+            continue
+        want = prices[unit] * count
+        if prices[block] != want:
+            prices[block] = want
+            changed = True
+
+    return changed
+
+
+def applyServing(prices):
+    """整盘价 → 切片价，floor 除法，无条件覆盖（Java 不会除）。"""
+    derived = {}
+    for block, source in servingAnchor.items():
+        if prices.get(block, 0) <= 0 and prices.get(source, 0) > 0:
+            prices[block] = prices[source]
+    for block, (serving, count) in servingBlocks.items():
+        whole = prices.get(block, 0)
+        if whole > 0:
+            prices[serving] = max(1, whole // count)
+            derived[serving] = block
+    return derived
 
 
 def buildFoodSet(data, tags, recipes):
@@ -624,15 +784,37 @@ def buildFoodSet(data, tags, recipes):
     itemsCats, _tagCats = loadCategories(data)
     foods.update(item for item, cats in itemsCats.items() if "食物原料" in cats)
     foods.update(extraAnchors)
-    # 方块食物：整盘方块 + 取份出来的食物物品都算食物，否则价算出来也不会写进 data.json
     foods.update(servingBlocks)
     foods.update(serving for serving, _count in servingBlocks.values())
     foods.update(blockFoodItems)
+    foods.update(manualFoods)
     # 烹饪产物一定是吃的：熟培根、熟鸡肉丁这类既不在 meals tag，也没进品类表，只能靠配方认。
     foods.update(item for item, list_ in recipes.items()
                  if item.split(":")[0] in targetJars
                  and any(one["priority"] == 1 for one in list_))
     return foods
+
+
+def anchorSet(data, prices, recipes, foodSet, itemsCats):
+    """锚点：data.json#anchorItems 显式列出的（人工定价），加上 manualFoods。
+
+    早期 data.json 没有 anchorItems，退回规则判定：非食物 / 无配方 / 品类标了食物原料 /
+    在 manualFoods 里。规则只够兜底 —— categories.items 只覆盖了一百多条，靠它认锚点会漏。
+    """
+    listed = set(data.get("anchorItems") or ())
+    if listed:
+        return {item for item in prices if item in listed or item in manualFoods}
+    anchors = set()
+    for item in prices:
+        if item not in foodSet:
+            anchors.add(item)
+        elif item not in recipes:
+            anchors.add(item)
+        elif "食物原料" in itemsCats.get(item, []):
+            anchors.add(item)
+        elif item in manualFoods:
+            anchors.add(item)
+    return anchors
 
 
 def main():
@@ -646,104 +828,91 @@ def main():
     data = loadData()
     anchors = {k: int(v) for k, v in data.get("basePrices", {}).items() if not k.startswith("_")}
     itemsCats, _tagCats = loadCategories(data)
+    foodSet = buildFoodSet(data, tags, recipes)
 
     prices = dict(anchors)
     for item, value in extraAnchors.items():
         prices.setdefault(item, value)
     for item, value in scratchPrices.items():
         prices.setdefault(item, value)
+    for item, value in manualFoods.items():
+        prices[item] = value
     # 花茶的花瓣没有锚点，给个临时价让这道茶能算出来（花本身不进当铺货池）
     for item in expandTag("kaleidoscope_cookery:flower_tea_ingredients", tags):
-        prices.setdefault(item, 2)
+        prices.setdefault(item, 1)
 
-    locked = set(anchors) | set(extraAnchors) | set(scratchPrices)
-    locked.update(expandTag("kaleidoscope_cookery:flower_tea_ingredients", tags))
-    byOutput, rounds = computePrices(prices, recipes, tags, locked)
+    anchorIds = anchorSet(data, anchors, recipes, foodSet, itemsCats)
+    targets, lowRisk, rounds = solve(prices, recipes, tags, anchorIds, foodSet, itemsCats)
+    derived = applyServing(prices)
 
-    # 方块食物：先确认整盘价，再按份数折出「盘装食物」价。
-    # 方块价 = 配方原料总价 × 1.5（和普通熟食同一条公式，1 个方块就是 1 份产出）；
-    # 盘装价 = 方块价 ÷ 份数，四舍五入。这样整盘和拆开卖的价值一致。
-    # 注意要无条件覆盖：配方推导会把「整盘切 4 片」也按 ×1.5 算一遍（apple_pie_slice 47），
-    # 4 片加起来比整盘还贵，玩家买整盘切开卖就能套利。
-    derived = set()
-    for block, source in servingAnchor.items():
-        if prices.get(block, 0) <= 0 and prices.get(source, 0) > 0:
-            prices[block] = prices[source]
-    for block, (serving, count) in servingBlocks.items():
-        whole = prices.get(block, 0)
-        if whole > 0:
-            prices[serving] = max(1, math.floor(whole / count + 0.5))
-            derived.add(serving)
-
-    for item, cats in itemsCats.items():
-        if prices.get(item, 0) > 0:
+    fresh = {}
+    for item in targets:
+        if item in derived:
             continue
-        floor = categoryFloor(cats)
-        if floor:
-            prices[item] = floor
-
-    foods = buildFoodSet(data, tags, recipes)
-    priced = {item: value for item, value in prices.items() if item in foods and value > 0}
-    fresh = {item: value for item, value in priced.items()
-             if (item not in anchors or item in derived) and anchors.get(item) != value}
+        value = prices[item]
+        if value >= 10 ** 6:
+            continue
+        if anchors.get(item) != value:
+            fresh[item] = value
+    for item, block in derived.items():
+        if anchors.get(item) != prices[item]:
+            fresh[item] = prices[item]
 
     print(f"配方 {len(recipes)} 种产物 / {sum(len(v) for v in recipes.values())} 条，收敛 {rounds} 轮")
-    print(f"食物集合 {len(foods)} 件，可定价 {len(priced)} 件（新写 {len(fresh)} 件）")
+    print(f"锚点 {len(anchorIds)} 条，按公式重算 {len(targets)} 条，其中待改 {len(fresh)} 条")
     print("关键项：")
-    for key in ("kaleidoscope_cookery:raw_pork_belly", "kaleidoscope_cookery:cooked_pork_belly",
-                "minecraft:porkchop", "minecraft:cooked_porkchop", "minecraft:bread",
-                "minecraft:cake", "farmersdelight:beef_stew", "farmersdelight:bacon_and_eggs"):
+    for key in ("minecraft:porkchop", "minecraft:cooked_porkchop", "minecraft:bread",
+                "minecraft:cake", "farmersdelight:beef_stew", "farmersdelight:bacon_and_eggs",
+                "kaleidoscope_cookery:raw_noodles", "kaleidoscope_cookery:oolong"):
         print(f"  {prices.get(key, 0):>5}  {key}")
-
-    gaps = sorted(item for item in foods if item not in prices and item in byOutput)
-    print(f"食物里还没价的 {len(gaps)} 件：")
-    for item in gaps:
-        lack = set()
-        for recipe in byOutput[item]:
-            for ingredient in recipe["ingredients"]:
-                if optionPrice(ingredient, prices, tags) is None:
-                    lack.add(ingredient.get("item") or "#" + ingredient.get("tag", ""))
-        print(f"  {item:<58} <- {sorted(lack)[:3]}")
+    if lowRisk:
+        print(f"LOW 风险（成品价 > {riskRatio} 倍原料净成本，需人工确认能否自动化套利）：")
+        for item in sorted(lowRisk, key=lambda k: prices[k]):
+            print(f"  {prices[item]:>4}  {item}")
+    gaps = sorted(item for item in foodSet
+                  if item in recipes and prices.get(item, 0) >= 10 ** 6)
+    if gaps:
+        print(f"算不出价的食物 {len(gaps)} 件：")
+        for item in gaps:
+            lack = set()
+            for recipe in recipes[item]:
+                for ingredient in recipe["ingredients"]:
+                    if optionPrice(ingredient, prices, tags) is None:
+                        lack.add(ingredient.get("item") or "#" + ingredient.get("tag", ""))
+            print(f"  {item:<58} <- {sorted(lack)[:3]}")
 
     if args.dump:
         with io.open(args.dump, "w", encoding="utf-8") as handle:
-            handle.write("id\tprice\tanchor\tkind\n")
-            for item in sorted(priced):
-                kinds = ",".join(sorted({one["kind"] for one in byOutput.get(item, [])}))
-                handle.write(f"{item}\t{priced[item]}\t{anchors.get(item, '')}\t{kinds}\n")
+            handle.write("id\tprice\told\tkind\n")
+            for item in sorted(prices):
+                if item in scratchPrices or prices[item] >= 10 ** 6:
+                    continue
+                if item not in anchors and item not in targets and item not in derived:
+                    continue
+                kinds = ",".join(sorted({one["kind"] for one in recipes.get(item, [])}))
+                handle.write(f"{item}\t{prices[item]}\t{anchors.get(item, '')}\t{kinds}\n")
         print(f"已导出 {args.dump}")
 
     if args.write:
-        data["_comment"] = [
-            "当铺唯一数据文件（2026-11-29 合并，2026-11-30 补齐食物价）。品类 + 价格都在这里，不要再建第二份 JSON。",
-            "",
-            "【品类】categories.items / categories.tags —— 一个物品可以多品类。",
-            "  食物 = 能吃（代码按 isEdible 自动判定，不手写）；食物原料 = 做菜原料；材料 = 非食物。",
-            "  细分：肉 / 水产 / 蛋奶 / 蔬菜 / 谷物 / 水果 / 菌类 / 调料 / 昆虫。",
-            "",
-            "【价格】basePrices —— 采集锚点 + 农夫乐事 / 果园乐事 / 水产乐事 / 森罗物语的完整食物价。",
-            "  锚点：采集 / 掉落 / 种植得到的物品。常见 4~6、少见 8~10、稀有 16~20、珍贵 24 以上。",
-            "  成品：一律按「主链配方原料总价 × 1.5 ÷ 产量」算好写死，所以熟食永远 = 生食 ×1.5。",
-            "  主链优先级：烹饪（锅 / 蒸 / 茶壶 / 晾晒）> 合成 > 分解（切板 / 研磨），",
-            "  这样熟五花肉走「生五花肉 16 → 24」，不会被「熟猪排切 3 份」的切板配方拉低。",
-            "  方块食物（农夫乐事宴席 / 派、果园乐事菠萝饭）：整盘方块按同一条公式算，",
-            "  盘装 / 切片物品 = 方块价 ÷ 份数，份数取自模组源码（FeastBlock#getMaxServings、PieBlock#getMaxBites）。",
-            "  config/fast/pawnshop_prices.json 里的价优先级最高，玩家可自行覆盖。",
-            "  改完执行 /pawnshop reloadprices 或重启生效。",
-        ]
         merged = dict(data.get("basePrices", {}))
         for item, value in fresh.items():
             if item in scratchPrices:
                 continue
-            if item in merged and item not in derived:
-                continue
             merged[item] = value
-        ordered = {key: merged[key] for key in sorted(merged) if isinstance(merged[key], int)}
-        data["basePrices"] = ordered
+        # 值为 0 的（明确的装饰杂物）直接删掉，别留一个「有价但不收」的空条目
+        merged = {k: v for k, v in merged.items() if isinstance(v, int) and v > 0}
+        data["basePrices"] = {k: merged[k] for k in sorted(merged)}
+        # 算不出配方原料的（板条箱取物、果冻块拆包这类）就冻结成锚点，别每次重跑都报警
+        listed = set(data.get("anchorItems") or ())
+        listed.update(manualFoods)
+        for item in gaps:
+            if merged.get(item, 0) > 0:
+                listed.add(item)
+        data["anchorItems"] = sorted(item for item in listed if item in merged)
         with io.open(dataJson, "w", encoding="utf-8", newline="\n") as handle:
             json.dump(data, handle, ensure_ascii=False, indent=2)
             handle.write("\n")
-        print(f"已写入 {len(fresh)} 条新价 -> {dataJson}")
+        print(f"已写入 {len(fresh)} 条 -> {dataJson}")
 
 
 if __name__ == "__main__":

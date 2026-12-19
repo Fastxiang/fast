@@ -65,6 +65,22 @@ public class FastJadeInfo implements IEntityComponentProvider {
             tooltip.add(Component.translatable("jade.fast.defense", format(defense)));
         }
 
+        if (data.getBoolean(FastJadeServerData.KEY_HUSBANDRY)
+                && living instanceof net.minecraft.world.entity.AgeableMob mob) {
+            if (mob.isBaby()) {
+                tooltip.add(Component.translatable("jade.fast.husbandry.baby"));
+            }
+            if (data.getBoolean(FastJadeServerData.KEY_PREGNANT)) {
+                tooltip.add(Component.translatable("jade.fast.husbandry.pregnant"));
+            } else if (data.getBoolean(FastJadeServerData.KEY_COOLDOWN)) {
+                tooltip.add(Component.translatable("jade.fast.husbandry.cooldown"));
+            }
+            if (mob instanceof net.minecraft.world.entity.animal.Sheep) {
+                tooltip.add(Component.translatable("jade.fast.husbandry.shears",
+                        data.getInt(FastJadeServerData.KEY_SHEARS)));
+            }
+        }
+
         double blockChance = valueOf(living, BLOCK_CHANCE);
         if (blockChance != 0) {
             tooltip.add(Component.translatable("jade.fast.block_chance", Math.round(blockChance * 100)));

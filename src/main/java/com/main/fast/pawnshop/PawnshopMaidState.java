@@ -1,5 +1,6 @@
 package com.main.fast.pawnshop;
 
+import com.github.tartaricacid.touhoulittlemaid.api.backpack.IBackpackData;
 import com.github.tartaricacid.touhoulittlemaid.api.backpack.IMaidBackpack;
 import com.github.tartaricacid.touhoulittlemaid.entity.backpack.BackpackManager;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
@@ -26,6 +27,10 @@ import net.minecraftforge.items.ItemStackHandler;
  * <p><b>背包（大/中/小）不是容器里的物品</b>：类型存在 {@code EntityMaid.backpack} 字段 /
  * {@code BACKPACK_TYPE} 同步数据里，{@code MaidInv} 第 5 格只是渲染用的展示物品。
  * 所以类型和展示物品必须单独存；只按第 5 格推断会把背包判成空的。</p>
+ *
+ * <p><b>背包数据要单独存</b>：熔炉背包的输入/燃料/产物、储罐背包的桶与流体都放在
+ * {@code EntityMaid.backpackData}（存档标签 {@code MaidBackpackData}）里，不在四个容器内。
+ * 换背包类型时 {@code setMaidBackpackType} 会直接丢掉旧的数据对象，不存快照就是丢物品。</p>
  */
 public final class PawnshopMaidState {
 
@@ -41,6 +46,14 @@ public final class PawnshopMaidState {
         IMaidBackpack backpack = maid.getMaidBackpackType();
         tag.putString("BackpackType", backpack == null ? "" : backpack.getId().toString());
         tag.put("BackpackShow", maid.getBackpackShowItem().save(new CompoundTag()));
+
+        // 熔炉背包 / 储罐背包的槽位与流体系在 backpackData 上，换背包类型会被整个丢掉
+        IBackpackData backpackData = maid.getBackpackData();
+        if (backpackData != null) {
+            CompoundTag data = new CompoundTag();
+            backpackData.save(data, maid);
+            tag.put("BackpackData", data);
+        }
 
         ListTag armor = new ListTag();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -105,6 +118,14 @@ public final class PawnshopMaidState {
             maid.setBackpackShowItem(ItemStack.of(show));
         } else {
             maid.setBackpackShowItem(maid.getMaidInv().getStackInSlot(MaidBackpackHandler.BACKPACK_ITEM_SLOT));
+        }
+
+        // 背包数据必须在类型恢复之后再 load：setMaidBackpackType 会新建对应类型的数据对象
+        if (tag.contains("BackpackData", Tag.TAG_COMPOUND)) {
+            IBackpackData backpackData = maid.getBackpackData();
+            if (backpackData != null) {
+                backpackData.load(tag.getCompound("BackpackData"), maid);
+            }
         }
 
         ListTag armor = tag.getList("Armor", Tag.TAG_COMPOUND);

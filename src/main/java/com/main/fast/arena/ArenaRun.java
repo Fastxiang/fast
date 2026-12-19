@@ -1,6 +1,7 @@
 package com.main.fast.arena;
 
 import com.main.fast.dungeon.DungeonManager;
+import com.main.fast.dungeon.DungeonDifficulty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,6 +64,7 @@ public final class ArenaRun {
     }
 
     private final String dungeonId;
+    private final DungeonDifficulty difficulty;
     private final UUID owner;
     private final String arenaDimension;
     private final BlockPos arenaCenter;
@@ -81,10 +83,12 @@ public final class ArenaRun {
     private boolean finished;
     private boolean successful;
 
-    ArenaRun(String dungeonId, UUID owner, String arenaDimension, BlockPos arenaCenter, int slot,
+    ArenaRun(String dungeonId, DungeonDifficulty difficulty, UUID owner, String arenaDimension,
+             BlockPos arenaCenter, int slot,
              ResourceKey<Level> originDimension, BlockPos originPos,
              BlockPos arenaSpawn, int arenaRadius) {
         this.dungeonId = dungeonId;
+        this.difficulty = difficulty == null ? DungeonDifficulty.NORMAL : difficulty;
         this.owner = owner;
         this.arenaDimension = arenaDimension;
         this.arenaCenter = arenaCenter;
@@ -105,6 +109,10 @@ public final class ArenaRun {
 
     public String getDungeonId() {
         return dungeonId;
+    }
+
+    public DungeonDifficulty getDifficulty() {
+        return difficulty;
     }
 
     public UUID getOwner() {

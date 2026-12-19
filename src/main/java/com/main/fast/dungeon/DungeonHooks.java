@@ -22,7 +22,7 @@ public final class DungeonHooks {
 
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        // 等待期间（失败 / 通关）：空手潜行右键方块 → 立刻结束等待回去（吃掉这次右键）
+        // 首通竞技场等待期间（失败 / 通关）：空手潜行右键方块 → 立刻结束等待回去（吃掉这次右键）
         if (event.getEntity() instanceof ServerPlayer player && DungeonManager.trySkipWait(player)) {
             event.setCanceled(true);
             return;

@@ -4,7 +4,10 @@
   "compatibilityLevel": "JAVA_17",
   "package": "com.main.fast.mixin",
   "client": [
-    "ScreenShiftDownMixin"
+    "ScreenShiftDownMixin",
+    "pawnshop.JadeMobGrowthMixin",
+    "pawnshop.JadeJunkPackageMixin",
+    "pawnshop.PuffishSkillsScreenMixin"
   ],
   "mixins": [
     "AnvilMenuMixin",
@@ -23,7 +26,27 @@
     "MaidFishingHookMixin",
     "FoodPropertiesEffectsAccessor",
     "SmartSlabSyncMixin",
-    "pawnshop.KaleidoscopeOilJarMixin"
+    "chat.TranslatableLegacyStyleMixin",
+    "pawnshop.KaleidoscopeOilJarMixin",
+    "pawnshop.PuffishAttributeRewardMixin",
+    "pawnshop.PuffishRewardContextMixin",
+    "pawnshop.AgeableMobMixin",
+    "pawnshop.AnimalMobInteractMixin",
+    "pawnshop.SheepMixin",
+    "pawnshop.ServerPlayerSleepMixin",
+    "pawnshop.DerivedLevelDataMixin",
+    "pawnshop.PawnshopWeatherMixin",
+    "pawnshop.PawnshopPrepareWeatherMixin",
+    "create.CreateRecipeApplierMixin",
+    "create.CreateSawBlockEntityMixin",
+    "create.CreateJeiChanceTooltipMixin",
+    "create.JunkPackageTooltipMixin",
+    "saphyra.NamelessCombatMixin",
+    "saphyra.NamelessCombatAccess",
+    "saphyra.MothCombatMixin",
+    "saphyra.PuppetCombatMixin",
+    "saphyra.WitchCombatMixin",
+    "saphyra.PlayerJoinedWorldProcedureMixin"
   ],
   "injectors": {
     "defaultRequire": 1

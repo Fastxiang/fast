@@ -4,6 +4,7 @@ import com.main.fast.pawnshop.trade.PawnshopPrices;
 import com.main.fast.pawnshop.trade.PawnshopCategories;
 import com.main.fast.pawnshop.trade.network.PacketSyncPawnshopPrices;
 import com.main.fast.pawnshop.trade.network.PacketSyncPawnshopCategories;
+import com.main.fast.pawnshop.trade.network.PacketSyncPawnshopEvents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkRegistry;
@@ -132,6 +133,41 @@ public final class PawnshopNetwork {
                 PacketSyncWorksite::decode,
                 PacketSyncWorksite::handle
         );
+        channel.registerMessage(
+                id++,
+                PacketSyncPawnshopEvents.class,
+                PacketSyncPawnshopEvents::encode,
+                PacketSyncPawnshopEvents::decode,
+                PacketSyncPawnshopEvents::handle
+        );
+        channel.registerMessage(
+                id++,
+                PacketOpenGoOut.class,
+                PacketOpenGoOut::encode,
+                PacketOpenGoOut::decode,
+                PacketOpenGoOut::handle
+        );
+        channel.registerMessage(
+                id++,
+                PacketGoOutChoice.class,
+                PacketGoOutChoice::encode,
+                PacketGoOutChoice::decode,
+                PacketGoOutChoice::handle
+        );
+        channel.registerMessage(
+                id++,
+                PacketOpenHouseDeed.class,
+                PacketOpenHouseDeed::encode,
+                PacketOpenHouseDeed::decode,
+                PacketOpenHouseDeed::handle
+        );
+        channel.registerMessage(
+                id++,
+                PacketConfirmHouseDeed.class,
+                PacketConfirmHouseDeed::encode,
+                PacketConfirmHouseDeed::decode,
+                PacketConfirmHouseDeed::handle
+        );
     }
 
     /** 把整张价表推给玩家（进当铺 / 在当铺里重连时）。 */
@@ -146,9 +182,44 @@ public final class PawnshopNetwork {
                 new PacketSyncPawnshopCategories(PawnshopCategories.snapshot(player.level())));
     }
 
+    /** 把当前队伍进行中的随机事件推给玩家（tooltip 的事件价用）。 */
+    public static void sendEvents(ServerPlayer player) {
+        com.main.fast.pawnshop.trade.PawnshopTradeData.Account account =
+                com.main.fast.pawnshop.trade.StarSilver.account(player);
+        channel.send(PacketDistributor.PLAYER.with(() -> player),
+                new PacketSyncPawnshopEvents(com.main.fast.pawnshop.event.PawnshopEvents.active(account)));
+    }
+
+    /** 事件变化后同步给同队所有在线玩家。 */
+    public static void sendEventsToTeam(ServerPlayer player) {
+        java.util.List<com.main.fast.pawnshop.event.PawnshopEvents.Active> events =
+                com.main.fast.pawnshop.event.PawnshopEvents.active(
+                        com.main.fast.pawnshop.trade.StarSilver.account(player));
+        java.util.UUID team = com.main.fast.pawnshop.trade.PawnshopTeams.teamId(player);
+        for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
+            if (com.main.fast.pawnshop.trade.PawnshopTeams.teamId(other).equals(team)) {
+                channel.send(PacketDistributor.PLAYER.with(() -> other),
+                        new PacketSyncPawnshopEvents(events));
+            }
+        }
+    }
+
     /** 让客户端弹出「选择店铺样式」界面（店铺契约）。 */
     public static void sendOpenPicker(ServerPlayer player) {
         channel.send(PacketDistributor.PLAYER.with(() -> player), new PacketOpenShopPicker());
+    }
+
+    /** 让客户端弹出「出门」选项界面。 */
+    public static void sendOpenGoOut(ServerPlayer player) {
+        boolean pond = com.main.fast.pawnshop.saisen.SaisenProjects.isUnlocked(
+                com.main.fast.pawnshop.trade.StarSilver.account(player), "pond");
+        channel.send(PacketDistributor.PLAYER.with(() -> player), new PacketOpenGoOut(pond));
+    }
+
+    /** 让客户端弹出房契结算页面。 */
+    public static void sendOpenHouseDeed(ServerPlayer player, int paid, int extra, int extraCut, int total) {
+        channel.send(PacketDistributor.PLAYER.with(() -> player),
+                new PacketOpenHouseDeed(paid, extra, extraCut, total));
     }
 
     /** 让客户端弹出「选择营生」界面（营生牌）。 */

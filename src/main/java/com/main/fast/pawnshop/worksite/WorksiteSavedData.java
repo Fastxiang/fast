@@ -1,5 +1,6 @@
 package com.main.fast.pawnshop.worksite;
 
+import com.main.fast.pawnshop.PawnshopStorage;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -18,7 +19,8 @@ import java.util.UUID;
 /**
  * 工作区域的存档：谁（哪个队伍）拥有哪些格子。
  *
- * <p>存在主世界 {@code data/fast_pawnshop_worksite.dat}。<b>格子编号全局唯一</b>，
+ * <p>和当铺其它存档一起存在当铺维度的 {@code data/fast_pawnshop_worksite.dat}
+ * （旧版本在主世界的那份会自动迁过来）。<b>格子编号全局唯一</b>，
  * 一个格子只能被一个队伍占 —— 这是「多人服务器不串台、不重叠」的硬保证：
  * 扩建前先查占用表，被别人占了就拒绝，绝不会两块地贴到一起。</p>
  *
@@ -34,8 +36,7 @@ public class WorksiteSavedData extends SavedData {
     private final Map<Long, UUID> owners = new HashMap<>();
 
     public static WorksiteSavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage()
-                .computeIfAbsent(WorksiteSavedData::load, WorksiteSavedData::new, dataName);
+        return PawnshopStorage.get(server, dataName, WorksiteSavedData::load, WorksiteSavedData::new);
     }
 
     public static WorksiteSavedData load(CompoundTag tag) {

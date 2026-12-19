@@ -37,8 +37,48 @@ public final class PawnshopStructure {
         boolean placed = template.placeInWorld(level, pos, pos, settings(Rotation.NONE), level.getRandom(), Block.UPDATE_CLIENTS);
         if (!placed) {
             logger.warn("[fast] 街道 {} 贴失败，模板尺寸 {}", streetIndex, template.getSize());
+            return false;
         }
-        return placed;
+        ensureSteps(level, streetIndex);
+        return true;
+    }
+
+    /** 台阶用的方块。 */
+    private static final BlockState stepState = Blocks.POLISHED_ANDESITE.defaultBlockState();
+
+    /**
+     * 沿街道两条长边外侧补两级台阶。
+     *
+     * <p>街面（人行道）顶面在 {@code y=83}，中间车道在 {@code y=82}，而街外是超平坦地面
+     * （脚底 {@code y=80}）。直接掉下去差 2~3 格跳不回来，所以在内侧补一级
+     * {@code y=81}（顶面 82）、外侧补一级 {@code y=80}（顶面 81）：
+     * 地面 → 81 → 82 → 街面，每一级都只差 1 格，可以走回去。</p>
+     *
+     * <p>只补空气/可替换的位置，已有正确台阶的格子直接跳过，旧存档也能安全补一遍。</p>
+     */
+    public static void ensureSteps(ServerLevel level, int streetIndex) {
+        int start = PawnshopLayout.streetStart(streetIndex);
+        int innerY = PawnshopLayout.streetY + 1;
+        int outerY = PawnshopLayout.streetY;
+        for (int x = start; x < start + PawnshopLayout.streetLength; x++) {
+            // 南侧（z < 0）
+            putStep(level, new BlockPos(x, innerY, -1));
+            putStep(level, new BlockPos(x, outerY, -2));
+            // 北侧（z > 50）
+            putStep(level, new BlockPos(x, innerY, 51));
+            putStep(level, new BlockPos(x, outerY, 52));
+        }
+    }
+
+    private static void putStep(ServerLevel level, BlockPos pos) {
+        BlockState current = level.getBlockState(pos);
+        if (current.is(stepState.getBlock())) {
+            return;
+        }
+        if (!current.isAir() && !current.canBeReplaced()) {
+            return;
+        }
+        level.setBlock(pos, stepState, Block.UPDATE_CLIENTS);
     }
 
     public static boolean placeShop(ServerLevel level, int globalSlot, String styleId) {

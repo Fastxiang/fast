@@ -4,7 +4,7 @@ import com.main.fast.pawnshop.PawnshopLayout;
 import com.main.fast.pawnshop.PawnshopManager;
 import com.main.fast.pawnshop.PawnshopSavedData;
 import com.main.fast.pawnshop.network.PawnshopNetwork;
-import com.main.fast.pawnshop.trade.PawnshopTeams;
+import com.main.fast.pawnshop.trade.PawnshopTeamMerge;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -19,10 +19,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * 店铺契约：在主世界右键，先弹出选店界面，选完样式再送进当铺街。
+ * 店铺契约：双向传送道具，和魂符一样跨维度只保留同一份。
  *
- * <p>没有签约过的玩家走「选样式 → {@link PawnshopManager#choose} 贴楼 → 传送到店门口」；
- * 已经签约过的直接回自己店门口，不重复贴楼。</p>
+ * <p>在主世界右键：没签约过的走「选样式 → {@link PawnshopManager#choose} 贴楼 →
+ * 传送到店门口」，签约过的直接回自己店门口；在当铺维度右键按进店前记下的坐标送回
+ * （和副本一样，不再固定回世界出生点）。</p>
  */
 public class ShopContractItem extends Item {
 
@@ -40,12 +41,13 @@ public class ShopContractItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
         if (level.dimension().equals(PawnshopLayout.dimension)) {
-            serverPlayer.sendSystemMessage(Component.translatable("message.fast.shop_contract.already_in_street"));
+            PawnshopManager.leave(serverPlayer);
             return InteractionResultHolder.sidedSuccess(stack, false);
         }
 
+        PawnshopTeamMerge.reconcile(serverPlayer);
         PawnshopSavedData data = PawnshopSavedData.get(serverPlayer.server);
-        int globalSlot = data.assignSlotForTeam(PawnshopTeams.teamId(serverPlayer), serverPlayer.getUUID());
+        int globalSlot = PawnshopManager.assignSlot(serverPlayer);
         String style = data.styleOf(globalSlot);
         if (style != null && !style.isEmpty()) {
             PawnshopManager.enter(serverPlayer);

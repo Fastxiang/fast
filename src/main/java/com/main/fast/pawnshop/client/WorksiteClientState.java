@@ -28,7 +28,9 @@ public final class WorksiteClientState {
         }
         for (long cell : cells) {
             BlockPos anchor = WorksiteLayout.anchorOf(cell);
-            if (WorksiteLayout.inModule(pos, anchor) && !WorksiteShape.isStructure(pos, anchor)) {
+            // 和服务端 WorksiteAccess 保持一致：整块地都算，不只结构那 12 层。
+            // 用 inModule 会把玩家自己往上盖的楼层判成不可挖，普通工具/空手全部挖不动。
+            if (WorksiteLayout.inFootprint(pos, anchor) && !WorksiteShape.isStructure(pos, anchor)) {
                 return true;
             }
         }

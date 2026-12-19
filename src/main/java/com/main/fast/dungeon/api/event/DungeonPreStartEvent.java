@@ -1,6 +1,7 @@
 package com.main.fast.dungeon.api.event;
 
 import com.main.fast.dungeon.DungeonDefinition;
+import com.main.fast.dungeon.DungeonDifficulty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,14 +20,22 @@ public class DungeonPreStartEvent extends Event {
     private final BlockPos pos;
     private final DungeonDefinition definition;
     private final ItemStack keyStack;
+    private final DungeonDifficulty difficulty;
 
     public DungeonPreStartEvent(ServerPlayer player, ServerLevel level, BlockPos pos,
                                 DungeonDefinition definition, ItemStack keyStack) {
+        this(player, level, pos, definition, keyStack, DungeonDifficulty.NORMAL);
+    }
+
+    public DungeonPreStartEvent(ServerPlayer player, ServerLevel level, BlockPos pos,
+                                DungeonDefinition definition, ItemStack keyStack,
+                                DungeonDifficulty difficulty) {
         this.player = player;
         this.level = level;
         this.pos = pos;
         this.definition = definition;
         this.keyStack = keyStack;
+        this.difficulty = difficulty == null ? DungeonDifficulty.NORMAL : difficulty;
     }
 
     public ServerPlayer getPlayer() {
@@ -51,5 +60,10 @@ public class DungeonPreStartEvent extends Event {
 
     public ItemStack getKeyStack() {
         return keyStack;
+    }
+
+    /** 这把钥匙开启副本时使用的难度 */
+    public DungeonDifficulty getDifficulty() {
+        return difficulty;
     }
 }

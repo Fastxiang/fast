@@ -1,0 +1,54 @@
+﻿node.exe : eval fail D:\Minecraft\异界随行诗\.minecraft\versions\otherworld_traveling_poems\kubejs\startup_scripts\Instance\
+arena.js Java is not defined
+所在位置 行:1 字符: 228
++ ... \node.exe'; & $node 'D:\Minecraft\fast_mod\fast-forge-1.20.1-47.4.0\_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (eval fail D:\Mi... is not defined:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+dungeons: 45
+fast1	小试牛刀	1波	180s	4只
+fast2	渐入佳境	1波	180s	5只
+fast3	初出茅庐	1波	180s	6只
+fast4	新手试炼-物理	2波	180s	23只
+fast5	新手试炼-魔法	2波	180s	23只
+fast6	碎片试炼-血狱	2波	180s	5只
+fast7	碎片试炼-虚空	2波	180s	5只
+fast8	碎片试炼-魔境	2波	180s	5只
+fast9	碎片试炼-炎狱	2波	180s	5只
+fast10	碎片试炼-圣域	2波	180s	5只
+fast11	碎片试炼-冰域	2波	180s	5只
+fast12	碎片试炼-雷域	2波	180s	5只
+fast13	碎片试炼-丛林	2波	180s	5只
+fast14	战争试炼-起源	1波	180s	50只
+fast15	战争试炼-怪奇	1波	180s	50只
+fast16	战争试炼-僵尸召唤者	1波	180s	1只
+fast17	妖精之森	1波	180s	10只
+fast19	Boss战：钢铁守护者	1波	360s	1只
+fast21	远古骑士阵	1波	180s	5只
+fast22	齿轮国度1	1波	180s	10只
+fast23	火炏焱燚	1波	180s	7只
+fast24	妖精之森2	1波	180s	20只
+fast25	唤魔者据点	1波	180s	6只
+fast26	女巫集会	1波	180s	8只
+fast27	掠夺者哨队	1波	180s	12只
+fast28	卫道士突袭	1波	180s	8只
+fast29	唤魔突击队	1波	180s	7只
+fast30	烈焰女巫会	1波	180s	8只
+fast31	妖精掠袭队	1波	180s	14只
+fast32	齿轮掠夺团	1波	180s	11只
+fast33	古堡秘药室	1波	180s	7只
+fast34	烈焰唤魔阵	1波	180s	7只
+fast35	妖精卫队	1波	180s	14只
+fast36	混成掠夺队	1波	180s	11只
+fast37	Boss战：僵尸突变体	1波	360s	1只
+fast38	Boss战：末影人突变体	1波	360s	1只
+fast39	Boss战：骷髅突变体	1波	360s	1只
+fast40	Boss战：苦力怕突变体	1波	360s	1只
+fast41	Boss战：死者之王	1波	360s	1只
+fast42	Boss战：艾莉克斯	1波	360s	1只
+fast43	Boss战：焰魔	1波	360s	1只
+fast44	Boss战：下界合金巨兽	1波	360s	1只
+fast45	Boss战：先驱者	1波	360s	1只
+fast46	Boss战：远古遗魂	1波	360s	1只
+fast47	Boss战：昔日勇者的幻影	1波	360s	1只

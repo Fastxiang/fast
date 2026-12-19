@@ -1,0 +1,1154 @@
+[
+ {
+  "event": "EnderBonusOnDamageConversion",
+  "item": "fast:blood_pact",
+  "itemName": "血契",
+  "fn": "BloodPactEvent",
+  "priority": "10",
+  "file": "server_scripts/ender_chest/ender_items/blood/blood_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "cataclysm:abyssal_sacrifice",
+  "itemName": "cataclysm:abyssal_sacrifice",
+  "fn": "AbyssalSacrificeHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/cataclysm/abyssal_sacrifice.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "cataclysm:desert_eye",
+  "itemName": "cataclysm:desert_eye",
+  "fn": "DesertEyeTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/cataclysm/eyes.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerMouseLeftClick",
+  "item": "fast:glory_shield",
+  "itemName": "荣耀之盾",
+  "fn": "GloryShieldEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:frostbite_charm",
+  "itemName": "霜噬坠饰",
+  "fn": "FrostbiteChararmEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:ember_sigil",
+  "itemName": "燃火徽记",
+  "fn": "EmberSigilEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:divine_ender_orb",
+  "itemName": "圣影灵珠",
+  "fn": "DivineEnderOrbEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:void_gaze",
+  "itemName": "虚空之瞳",
+  "fn": "VoidGazeEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:lightning_echo",
+  "itemName": "雷霆回响",
+  "fn": "LightningEchoEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:crimson_fang",
+  "itemName": "猩红血牙",
+  "fn": "CrimsonFangEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:frenzy_totem",
+  "itemName": "狂战图腾",
+  "fn": "FrenzyTotemEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:virulent_spore_sac",
+  "itemName": "烈毒孢囊",
+  "fn": "VirulentSporeSacEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellOnCast",
+  "item": "fast:mana_return_sigil",
+  "itemName": "法力回流符",
+  "fn": "ManaReturnSigilEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:amplify_core",
+  "itemName": "增幅核心",
+  "fn": "AmplifyCoreEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:blaze_soul",
+  "itemName": "烈焰之魂",
+  "fn": "BlazeSoulEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:icicle_heart",
+  "itemName": "冰棱之心",
+  "fn": "IcicleHeartEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "tconstruct:cheese_ingot",
+  "itemName": "tconstruct:cheese_ingot",
+  "fn": "CheeseEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:summoner_flute",
+  "itemName": "唤灵牧笛",
+  "fn": "SummonerFluteEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:blood_rite_dagger",
+  "itemName": "血祭之匕",
+  "fn": "BloodRriteDaggerEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:stormcaller_hammer",
+  "itemName": "唤雷之锤",
+  "fn": "StormcallerHammerEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:holy_blessing_seal",
+  "itemName": "神恩圣印",
+  "fn": "HolyBlessingSealEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellOnCast",
+  "item": "fast:fireworks_banquet",
+  "itemName": "烟火狂宴",
+  "fn": "FireworksBanquetEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellOnCast",
+  "item": "fast:plague_tyrant",
+  "itemName": "瘟毒暴君",
+  "fn": "PlagueTyrantEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "fast:cinder_dagger",
+  "itemName": "余烬匕首",
+  "fn": "CinderDaggerEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "fast:cinder_glaive",
+  "itemName": "余烬战镰",
+  "fn": "CinderGlaiveEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "fast:ember_bulwark",
+  "itemName": "余烬壁垒",
+  "fn": "EmberBulwarkEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "fast:ember_claws",
+  "itemName": "余烬利爪",
+  "fn": "EmberClawsEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "fast:ember_cuirass",
+  "itemName": "余烬胸甲",
+  "fn": "EmberCuirassEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "fast:ember_oath_sword",
+  "itemName": "余烬誓剑",
+  "fn": "EmberOathSwordEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "fast:emberheart_amulet",
+  "itemName": "余烬之心护符",
+  "fn": "EmberheartAmuletEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:hexbolt_crossbow",
+  "itemName": "六棱驽",
+  "fn": "HexboltCrossbowEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "fast:kings_vow_ring",
+  "itemName": "王者誓戒",
+  "fn": "KingsVowRingEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingAttackByEntity",
+  "item": "fast:pyre_staff",
+  "itemName": "火葬法杖",
+  "fn": "PyreStaffAttackEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:pyre_staff",
+  "itemName": "火葬法杖",
+  "fn": "PyreStaffHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "fast:pyre_staff",
+  "itemName": "火葬法杖",
+  "fn": "PyreStaffTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:runed_spear",
+  "itemName": "符文长矛",
+  "fn": "RunedSpearEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingDamageByEntity",
+  "item": "fast:throne_breaker",
+  "itemName": "破王锤",
+  "fn": "ThroneBreakerEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "fast:widow_scythe",
+  "itemName": "寡妇之镰",
+  "fn": "WidowScytheEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:faith_mending_light",
+  "itemName": "信仰愈合之光",
+  "fn": "FaithMendingLightEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:martyr_covenant",
+  "itemName": "殉道圣契",
+  "fn": "MartyrCovenantEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingSacrificeHealthBefore",
+  "item": "fast:blood_oath_seal",
+  "itemName": "血誓圣印",
+  "fn": "BloodOathSealSacrificeEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnDamageConversion",
+  "item": "fast:blood_oath_seal",
+  "itemName": "血誓圣印",
+  "fn": "BloodOathSealHurtEvent",
+  "priority": "10",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:burning_life_ember",
+  "itemName": "焚命余烬",
+  "fn": "BurningLifeEmberEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "fast:hell_steel_core",
+  "itemName": "狱钢裂核",
+  "fn": "HellSteelCoreHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "fast:ancient_gaze",
+  "itemName": "幽古凝视",
+  "fn": "AncientGazeHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "fast:inverse_bulwark",
+  "itemName": "逆势壁垒",
+  "fn": "InverseBulwarkHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellHeal",
+  "item": "fast:overflow_glow_seal",
+  "itemName": "溢辉圣印",
+  "fn": "OverflowGlowSealEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellHeal",
+  "item": "fast:holy_judgement_light",
+  "itemName": "圣裁之光",
+  "fn": "HolyJudgementLightEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "fast:martyr_stigmata",
+  "itemName": "殉难圣痕",
+  "fn": "MartyrStigmataEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingDamageByEntity",
+  "item": "fast:iron_law_seal",
+  "itemName": "铁律之印",
+  "fn": "IronLawSealEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:life_resonance",
+  "itemName": "生命共振",
+  "fn": "LifeResonanceEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:miasma_core",
+  "itemName": "瘴雾之核",
+  "fn": "MiasmaCoreEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:abandon_guard_blade",
+  "itemName": "弃守之刃",
+  "fn": "AbandonGuardBladeEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnBlockSuccess",
+  "item": "fast:guard_recovery",
+  "itemName": "御守回春",
+  "fn": "GuardRecoveryEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:valor_bulwark",
+  "itemName": "勇武壁垒",
+  "fn": "ValorBulwarkEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/ender_accessories.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:the_dice_of_fate",
+  "itemName": "命运之骰",
+  "fn": "FateDiceEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/fate/fate_items.js"
+ },
+ {
+  "event": "EnderBonusOnDamageConversion",
+  "item": "fast:gambler_zeal",
+  "itemName": "赌徒狂热",
+  "fn": "GamblerZealEvent",
+  "priority": "8",
+  "file": "server_scripts/ender_chest/ender_items/fate/fate_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingRollDiceRoll",
+  "item": "fast:fate_book",
+  "itemName": "命运之书",
+  "fn": "FateBookEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/fate/fate_items.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerMouseLeftClick",
+  "item": "HeroFishingRodItemId",
+  "itemName": "HeroFishingRodItemId",
+  "fn": "HeroFishingRodToggleEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/fishing/fishing_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:blazing_judgement",
+  "itemName": "炽热裁决",
+  "fn": "BlazingJudgementEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/flame/blazing_judgement.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "fast:godspeed_wield",
+  "itemName": "神速掌握",
+  "fn": "GodspeedWieldEvent",
+  "priority": "2",
+  "file": "server_scripts/ender_chest/ender_items/generic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingDamageByEntity",
+  "item": "fast:monster_heart",
+  "itemName": "怪物之心",
+  "fn": "MonsterHeartEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/generic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:monster_heart",
+  "itemName": "怪物之心",
+  "fn": "MonsterHeartHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/generic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:monster_core",
+  "itemName": "怪物之核",
+  "fn": "MonsterCoreEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/generic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:magic_arrow",
+  "itemName": "魔法箭",
+  "fn": "MagicArrowEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/generic_items.js"
+ },
+ {
+  "event": "EnderBonusOnDamageConversion",
+  "item": "fast:the_hero_bow",
+  "itemName": "勇者之弓",
+  "fn": "HeroBowEvent",
+  "priority": "9",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_bow.js"
+ },
+ {
+  "event": "EnderBonusOnEntitySpawnByEntity",
+  "item": "fast:the_hero_bow",
+  "itemName": "勇者之弓",
+  "fn": "HeroBowSpawnArrowEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_bow.js"
+ },
+ {
+  "event": "EnderBonusOnLivingGetProjectile",
+  "item": "fast:the_hero_bow",
+  "itemName": "勇者之弓",
+  "fn": "HeroBowGetProjectileEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_bow.js"
+ },
+ {
+  "event": "EnderBonusOnEntityHurtByGunPre",
+  "item": "fast:the_hero_gun",
+  "itemName": "勇者之枪",
+  "fn": "HeroGunEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_gun.js"
+ },
+ {
+  "event": "EnderBonusOnDamageConversion",
+  "item": "fast:the_hero_gun",
+  "itemName": "勇者之枪",
+  "fn": "HeroGunDamageEvent",
+  "priority": "9",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_gun.js"
+ },
+ {
+  "event": "EnderBonusOnBasicAttackHit",
+  "item": "fast:hero_oath",
+  "itemName": "勇者誓言",
+  "fn": "HeroOathBasicAttackHitEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_oath.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:hero_oath",
+  "itemName": "勇者誓言",
+  "fn": "HeroOathHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_oath.js"
+ },
+ {
+  "event": "EnderBonusOnBlockSuccess",
+  "item": "fast:hero_oath",
+  "itemName": "勇者誓言",
+  "fn": "HeroOathBlockSuccessEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_oath.js"
+ },
+ {
+  "event": "EnderBonusOnBlockSuccess",
+  "item": "fast:the_hero_shield",
+  "itemName": "勇者之盾",
+  "fn": "HeroShieldEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_shield.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerLeftClickTick",
+  "item": "fast:the_hero_staff",
+  "itemName": "勇者之杖",
+  "fn": "HeroStaffLeftClickTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_staff.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerLeftClickTick",
+  "item": "fast:the_hero_sword",
+  "itemName": "勇者之剑",
+  "fn": "HeroSwordLeftClickTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/hero/hero_sword.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellCooldownAddedPre",
+  "item": "fast:arcane_paranoia",
+  "itemName": "奥术偏执",
+  "fn": "ArcaneParanoiaEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/arcane_paranoia.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellOnCast",
+  "item": "fast:blood_brand",
+  "itemName": "血之烙印",
+  "fn": "BloodBrandOnCastEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/magic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:sage_relic",
+  "itemName": "贤者之核",
+  "fn": "SageRelicEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/magic_items.js"
+ },
+ {
+  "event": "EnderBonusOnDamageConversion",
+  "item": "fast:primal_fire",
+  "itemName": "原初之火",
+  "fn": "PrimalFireEvent",
+  "priority": "9",
+  "file": "server_scripts/ender_chest/ender_items/magic/magic_items.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellOnCast",
+  "item": "fast:elemental_symphony",
+  "itemName": "万象急板乐章",
+  "fn": "ElementalSymphonyCastEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/magic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:elemental_symphony",
+  "itemName": "万象急板乐章",
+  "fn": "ElementalSymphonyDamageEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/magic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:frenzied_aria",
+  "itemName": "狂乱咏叹",
+  "fn": "FrenziedAriaHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/spell_choir.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "fast:frenzied_aria",
+  "itemName": "狂乱咏叹",
+  "fn": "FrenziedAriaCritEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/spell_choir.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "fast:gale_anthem",
+  "itemName": "疾风颂歌",
+  "fn": "GaleAnthemTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/spell_choir.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellCastRestrictEvent",
+  "item": "fast:right_seat_solo",
+  "itemName": "右席独奏",
+  "fn": "RightSeatSoloCastRestrictEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/spell_choir.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellCooldownAddedPre",
+  "item": "fast:lingering_bass",
+  "itemName": "迟滞低音",
+  "fn": "LingeringBassCooldownEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic/spell_choir.js"
+ },
+ {
+  "event": "EnderBonusOnLivingSacrificeHealthBefore",
+  "item": "fast:blood_magic_shard",
+  "itemName": "猩红魔法碎片",
+  "fn": "BloodMagicShardEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic_shard/blood_magic_shard.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:ender_magic_shard",
+  "itemName": "末影魔法碎片",
+  "fn": "EnderMagicShardEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic_shard/ender_magic_shard.js"
+ },
+ {
+  "event": "EnderBonusOnEntityRandomTeleportSuccess",
+  "item": "fast:ender_magic_shard",
+  "itemName": "末影魔法碎片",
+  "fn": "EnderMagicShardRandomTeleportEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic_shard/ender_magic_shard.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "fast:evocation_magic_shard",
+  "itemName": "唤魔魔法碎片",
+  "fn": "EvocationMagicShardHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic_shard/evocation_magic_shard.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellOnCast",
+  "item": "fast:fire_magic_shard",
+  "itemName": "火焰魔法碎片",
+  "fn": "FireMagicShardEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic_shard/fire_magic_shard.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellHeal",
+  "item": "fast:holy_magic_shard",
+  "itemName": "神圣魔法碎片",
+  "fn": "HolyMagicShardEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic_shard/holy_magic_shard.js"
+ },
+ {
+  "event": "EnderBonusOnLivingAttackByEntity",
+  "item": "fast:ice_magic_shard",
+  "itemName": "冰霜魔法碎片",
+  "fn": "IceMagicShardEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic_shard/ice_magic_shard.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:lightning_magic_shard",
+  "itemName": "雷霆魔法碎片",
+  "fn": "LightningMagicShardEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic_shard/lightning_magic_shard.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "fast:nature_magic_shard",
+  "itemName": "自然魔法碎片",
+  "fn": "NatureMagicShardTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/magic_shard/nature_magic_shard.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerPickUp",
+  "item": "fast:auto_furnace",
+  "itemName": "自动熔炉",
+  "fn": "AutoFurnaceEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+ },
+ {
+  "event": "EnderBonusOnMaidPickUp",
+  "item": "fast:auto_furnace",
+  "itemName": "自动熔炉",
+  "fn": "AutoFurnaceMaidPickUpEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:water_precision_mechanism",
+  "itemName": "精密构件（水）",
+  "fn": "WaterPrecisionMechanismEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:iron_precision_mechanism",
+  "itemName": "精密构件（铁）",
+  "fn": "IronPrecisionMechanismEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "fast:shimmering_diamond",
+  "itemName": "闪耀钻石",
+  "fn": "ShimmeringDiamondEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "fast:shining_beacon",
+  "itemName": "闪耀信标",
+  "fn": "ShimmeringBeaconEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+ },
+ {
+  "event": "EnderBonusOnEntityHurtByGunPre",
+  "item": "fast:lethal_reticle",
+  "itemName": "碎颅者十字",
+  "fn": "LethalReticleGunEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "fast:gear_shift",
+  "itemName": "迁跃变速机芯",
+  "fn": "GearShiftTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "fast:alien_mesh",
+  "itemName": "异质排斥转子",
+  "fn": "AlienMeshTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "cataclysm:strange_key",
+  "itemName": "cataclysm:strange_key",
+  "fn": "StrangeKeyEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/physical/items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:giant_fount",
+  "itemName": "巨力之源",
+  "fn": "GiantFountEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/physical/items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:berserker_bow",
+  "itemName": "狂战之弓",
+  "fn": "BerserkerBowEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/physical/items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "fast:justice_shield",
+  "itemName": "正义之盾",
+  "fn": "JusticeShieldEvent",
+  "priority": "2",
+  "file": "server_scripts/ender_chest/ender_items/physical/items.js"
+ },
+ {
+  "event": "EnderBonusOnBasicAttackHit",
+  "item": "fast:shadow_dagge",
+  "itemName": "暗影匕首",
+  "fn": "ShadowDaggeEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/physical/items.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "fast:shifting_star",
+  "itemName": "乱序星辰",
+  "fn": "ShiftingStarTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/position/position_items.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellCooldownAddedPre",
+  "item": "fast:thunder_shackle",
+  "itemName": "雷鸣枷锁",
+  "fn": "ThunderShackleCooldownEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/position/position_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingAttackByEntity",
+  "item": "fast:pure_blade",
+  "itemName": "一途之刃",
+  "fn": "PureBladeAttackEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/position/position_items.js"
+ },
+ {
+  "event": "EnderBonusOnDamageConversion",
+  "item": "fast:evoker_touch",
+  "itemName": "唤魔之触",
+  "fn": "EvokerTouchConversionEvent",
+  "priority": "9",
+  "file": "server_scripts/ender_chest/ender_items/position/position_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:pyro_infusion",
+  "itemName": "炎附之刃",
+  "fn": "PyroInfusionHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/position/position_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:evocation_pact",
+  "itemName": "唤魔血契",
+  "fn": "EvocationPactHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/position/position_items.js"
+ },
+ {
+  "event": "EnderBonusOnDamageConversion",
+  "item": "fast:frost_etching",
+  "itemName": "霜蚀符文",
+  "fn": "FrostEtchingConversionEvent",
+  "priority": "9",
+  "file": "server_scripts/ender_chest/ender_items/position/position_items.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "fast:deceiver_mask",
+  "itemName": "欺诈假面",
+  "fn": "DeceiverMaskTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/scam/deceiver_mask.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:sword_soul",
+  "itemName": "剑灵",
+  "fn": "SwordSoulEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/sword_soul/sword_soul_items.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "tarotcards:the_moon",
+  "itemName": "tarotcards:the_moon",
+  "fn": "MoonTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "minecraft:heart_of_the_sea",
+  "itemName": "minecraft:heart_of_the_sea",
+  "fn": "SeaHeartTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnCriticalSuccess",
+  "item": "tarotcards:the_chariot",
+  "itemName": "tarotcards:the_chariot",
+  "fn": "ChariotEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellOnCast",
+  "item": "tarotcards:judgement",
+  "itemName": "tarotcards:judgement",
+  "fn": "TrialEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnLivingDamageByEntity",
+  "item": "tarotcards:the_fool",
+  "itemName": "tarotcards:the_fool",
+  "fn": "FoolEvent",
+  "priority": "10",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "tarotcards:justice",
+  "itemName": "tarotcards:justice",
+  "fn": "JusticeEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellHeal",
+  "item": "tarotcards:the_hierophant",
+  "itemName": "tarotcards:the_hierophant",
+  "fn": "HierophantEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellPreCast",
+  "item": "tarotcards:the_devil",
+  "itemName": "tarotcards:the_devil",
+  "fn": "DevilEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "tarotcards:the_empress",
+  "itemName": "tarotcards:the_empress",
+  "fn": "EmpressEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "tarotcards:the_hermit",
+  "itemName": "tarotcards:the_hermit",
+  "fn": "HermitEvent",
+  "priority": "10",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnLivingRollDiceRoll",
+  "item": "tarotcards:wheel_of_fortune",
+  "itemName": "tarotcards:wheel_of_fortune",
+  "fn": "WheelOfFortuneEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellCooldownAddedPre",
+  "item": "tarotcards:temperance",
+  "itemName": "tarotcards:temperance",
+  "fn": "TemperanceEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "tarotcards:the_tower",
+  "itemName": "tarotcards:the_tower",
+  "fn": "TowerHurtEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnLivingDamageByEntity",
+  "item": "tarotcards:the_tower",
+  "itemName": "tarotcards:the_tower",
+  "fn": "TowerEvent",
+  "priority": "12",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerSpellOnCast",
+  "item": "tarotcards:the_tower",
+  "itemName": "tarotcards:the_tower",
+  "fn": "TowerOnCastEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnEntityTick",
+  "item": "tarotcards:the_emperor",
+  "itemName": "tarotcards:the_emperor",
+  "fn": "EmperorDecreeTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:common_stone_iron",
+  "itemName": "普通的石头(铁)",
+  "fn": "CommonStoneIronEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tinker/common_stone.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByOthers",
+  "item": "fast:common_stone_gold",
+  "itemName": "普通的石头(金)",
+  "fn": "CommonStoneGoldEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tinker/common_stone.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:common_stone_brass",
+  "itemName": "普通的石头(黄铜)",
+  "fn": "CommonStoneBrassEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tinker/common_stone.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:common_stone_manyullyn",
+  "itemName": "普通的石头(马玉灵)",
+  "fn": "CommonStoneManyullynEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/tinker/common_stone.js"
+ },
+ {
+  "event": "EnderBonusOnPlayerLeftClickTick",
+  "item": "fast:greatsword_armament",
+  "itemName": "大剑武装",
+  "fn": "GreatswordArmamentLeftClickTickEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/war/greatsword_armament.js"
+ },
+ {
+  "event": "EnderBonusOnInstanceCompleted",
+  "item": "fast:war_sword",
+  "itemName": "战争之剑",
+  "fn": "WarInstanceCompletedEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/war/war_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:wind_hunt_warsoul",
+  "itemName": "风狩战魂",
+  "fn": "WindHuntWarsoulEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/war/war_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:renzy_cleave_warsoul",
+  "itemName": "狂断战魂",
+  "fn": "RenzycleaveWarsoulEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/war/war_items.js"
+ },
+ {
+  "event": "EnderBonusOnLivingHurtByEntity",
+  "item": "fast:riftfire_warsoul",
+  "itemName": "裂火战魂",
+  "fn": "RiftfireWarsoulEvent",
+  "priority": "1",
+  "file": "server_scripts/ender_chest/ender_items/war/war_items.js"
+ }
+]

@@ -1,10 +1,14 @@
 package com.main.fast.pawnshop.npc;
 
+import com.main.fast.pawnshop.PawnshopReset;
 import com.main.fast.pawnshop.trade.PawnshopLedger;
 import com.main.fast.pawnshop.trade.PawnshopTradeData;
 import com.main.fast.pawnshop.trade.StarSilver;
+import com.main.fast.registry.FastItems;
+import com.main.fast.shop.api.FastShop;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +38,8 @@ public final class LandlordNpc implements SpecialNpc {
 
     /** 每次结算后房租的涨幅（百分比，照深空当铺普通难度）。 */
     public static final int rentGrowthPercent = 105;
+    /** 买下店铺的价格。 */
+    public static final int housePrice = 26000;
 
     /** 房东用的原版皮肤下标（见 {@code PawnshopCustomerSkins}）。 */
     private static final int skin = 0;
@@ -56,6 +62,10 @@ public final class LandlordNpc implements SpecialNpc {
         PawnshopTradeData.Account account = StarSilver.account(player);
         PawnshopLedger.ensure(player, account);
         List<Component> lines = new ArrayList<>();
+        if (account.houseOwned) {
+            lines.add(Component.translatable("npc.fast.landlord.line.bought"));
+            return lines;
+        }
         int week = Math.max(1, account.week);
 
         if (account.rentDue <= 0) {
@@ -82,26 +92,37 @@ public final class LandlordNpc implements SpecialNpc {
     public List<SpecialNpcOption> options(ServerPlayer player, SpecialNpcHost self) {
         PawnshopTradeData.Account account = StarSilver.account(player);
         PawnshopLedger.ensure(player, account);
-        if (account.rentDue <= 0) {
+        if (account.houseOwned) {
             return List.of(SpecialNpcOption.of("leave", Component.translatable("npc.fast.option.leave")));
         }
-        return List.of(
-                new SpecialNpcOption("pay",
-                        Component.translatable("npc.fast.landlord.option.pay", StarSilver.format(account.rentDue)),
-                        account.wallet >= account.rentDue
-                                ? Component.empty()
-                                : Component.translatable("npc.fast.hint.not_enough"),
-                        account.wallet >= account.rentDue),
-                new SpecialNpcOption("grace",
-                        Component.translatable("npc.fast.landlord.option.grace"),
-                        account.rentGrace > 0
-                                ? Component.translatable("npc.fast.landlord.hint.grace_ok")
-                                : Component.translatable("npc.fast.landlord.hint.no_grace"),
-                        account.rentGrace > 0),
-                new SpecialNpcOption("refuse",
-                        Component.translatable("npc.fast.landlord.option.refuse"),
-                        Component.translatable("npc.fast.landlord.hint.refuse"), true)
-        );
+        // 钱够 2W6 时多一个「买下房子」：买完房东就不再来了
+        List<SpecialNpcOption> options = new ArrayList<>();
+        if (account.wallet >= housePrice) {
+            options.add(new SpecialNpcOption("buy_house",
+                    Component.translatable("npc.fast.landlord.option.buy_house",
+                            StarSilver.format(housePrice)),
+                    Component.translatable("npc.fast.landlord.hint.buy_house"), true));
+        }
+        if (account.rentDue <= 0) {
+            options.add(SpecialNpcOption.of("leave", Component.translatable("npc.fast.option.leave")));
+            return options;
+        }
+        options.add(new SpecialNpcOption("pay",
+                Component.translatable("npc.fast.landlord.option.pay", StarSilver.format(account.rentDue)),
+                account.wallet >= account.rentDue
+                        ? Component.empty()
+                        : Component.translatable("npc.fast.hint.not_enough"),
+                account.wallet >= account.rentDue));
+        options.add(new SpecialNpcOption("grace",
+                Component.translatable("npc.fast.landlord.option.grace"),
+                account.rentGrace > 0
+                        ? Component.translatable("npc.fast.landlord.hint.grace_ok")
+                        : Component.translatable("npc.fast.landlord.hint.no_grace"),
+                account.rentGrace > 0));
+        options.add(new SpecialNpcOption("refuse",
+                Component.translatable("npc.fast.landlord.option.refuse"),
+                Component.translatable("npc.fast.landlord.hint.refuse"), true));
+        return options;
     }
 
     @Override
@@ -111,6 +132,33 @@ public final class LandlordNpc implements SpecialNpc {
         int due = account.rentDue;
 
         switch (optionId) {
+            case "buy_house" -> {
+                if (account.houseOwned) {
+                    self.leave();
+                    return;
+                }
+                if (account.wallet < housePrice) {
+                    player.sendSystemMessage(Component.translatable(
+                            "message.fast.landlord.not_enough", StarSilver.format(housePrice)));
+                    return;
+                }
+                if (!StarSilver.take(player, housePrice)) {
+                    player.sendSystemMessage(Component.translatable(
+                            "message.fast.landlord.not_enough", StarSilver.format(housePrice)));
+                    return;
+                }
+                account.houseOwned = true;
+                account.housePaid = housePrice;
+                account.rentDue = 0;
+                account.debt = 0;
+                PawnshopTradeData.get(player.server).markDirty();
+                ItemStack deed = new ItemStack(FastItems.HOUSE_DEED.get());
+                if (!player.getInventory().add(deed)) {
+                    player.drop(deed, false);
+                }
+                player.sendSystemMessage(Component.translatable("npc.fast.landlord.line.bought"));
+                self.leave();
+            }
             case "pay" -> {
                 if (due <= 0) {
                     player.sendSystemMessage(Component.translatable("message.fast.landlord.cleared"));
@@ -125,6 +173,7 @@ public final class LandlordNpc implements SpecialNpc {
                 account.rentDue = 0;
                 account.lastRent = due;
                 account.rentPaidWeek = account.week;
+                account.rentPaidTotal += due;
                 PawnshopTradeData.get(player.server).markDirty();
                 player.sendSystemMessage(Component.translatable(
                         "message.fast.landlord.paid", StarSilver.format(due)));
@@ -146,13 +195,19 @@ public final class LandlordNpc implements SpecialNpc {
                     self.leave();
                     return;
                 }
-                account.debt += due;
+                // 拒付不再扣声望：房东直接收回店铺，按「交过的租子 ÷ 2 + 星银的 10%」折算
+                int paid = account.rentPaidTotal;
+                int extra = account.wallet;
+                int total = paid / 2 + extra * 10 / 100;
                 account.rentDue = 0;
-                account.reputation = Math.max(0, account.reputation - 2);
+                account.debt = 0;
                 PawnshopTradeData.get(player.server).markDirty();
+                FastShop.addMoney(player, total);
                 player.sendSystemMessage(Component.translatable(
-                        "message.fast.landlord.refused", StarSilver.format(due)));
+                        "message.fast.landlord.refused_settle", total));
                 self.leave();
+                PawnshopReset.resetTeam(player);
+                return;
             }
             default -> self.leave();
         }

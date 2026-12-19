@@ -30,11 +30,19 @@ public final class SpecialNpcRegistry {
         return npcId == null || npcId.isEmpty() ? null : all.get(npcId);
     }
 
+    /** 已注册的 NPC 编号（调试命令补全用）。 */
+    public static java.util.Set<String> ids() {
+        return java.util.Set.copyOf(all.keySet());
+    }
+
     /** 内置 NPC 全在这里登记（在 {@code Fast} 的初始化里调一次）。 */
     public static void bootstrap() {
         register(LandlordNpc.INSTANCE);
         register(MarisaNpc.INSTANCE);
         register(ShrineMaidenNpc.INSTANCE);
         register(ForemanNpc.INSTANCE);
+        register(NitoriNpc.INSTANCE);
+        register(FishingMerchantNpc.INSTANCE);
+        register(AcquirerNpc.INSTANCE);
     }
 }

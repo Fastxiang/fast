@@ -8,10 +8,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 /**
- * 博丽灵梦：博丽神社的巫女。第一次见面必定上门，之后看钱包（500 以上）每周掷一次骰子。
+ * 博丽灵梦：博丽神社的巫女，每个经营周的第 3 天固定上门（第 3、10、17… 天）。
  *
  * <p>她带的是<b>赛钱箱</b>：往箱子里投香火钱，就能解锁开局没选的营生（职业）。
  * 「职业只是开局解锁」—— 开局营生牌换来的那一项仍然照旧，赛钱箱负责补齐其它路线，
@@ -21,8 +20,8 @@ import java.util.Set;
  * 二创里的「贪财赛钱箱型」更是她的招牌。深空当铺的王尔德人脉网也是「花钱解锁本职业之外的路线」，
  * 这里把这套机制搬到赛钱箱上。</p>
  *
- * <p>她不再固定哪天来了：第一次见面必定上门（顺手把赛钱箱交给你，摆进店里就能用）；
- * 之后要钱包里有 500 以上才参与每周一次的掷骰。</p>
+ * <p>她每周第 3 天固定上门：第一次见面顺手把赛钱箱交给你，摆进店里就能用；
+ * 之后照常每周来，随时可以再聊。</p>
  */
 public final class ShrineMaidenNpc implements SpecialNpc {
 
@@ -63,20 +62,24 @@ public final class ShrineMaidenNpc implements SpecialNpc {
     @Override
     public List<Component> lines(ServerPlayer player, SpecialNpcHost self) {
         PawnshopTradeData.Account account = StarSilver.account(player);
-        Set<String> bought = com.main.fast.pawnshop.saisen.SaisenProjects.bought(account);
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("npc.fast.reimu.line.intro"));
         lines.add(Component.translatable("npc.fast.reimu.line.box_1"));
         lines.add(Component.translatable("npc.fast.reimu.line.box_2"));
-        if ("chef".equals(account.profession)) {
-            lines.add(Component.translatable("npc.fast.reimu.line.chef"));
-        } else if (!bought.isEmpty()) {
-            lines.add(Component.translatable("npc.fast.reimu.line.bought", bought.size()));
-        } else {
-            lines.add(Component.translatable("npc.fast.reimu.line.empty"));
-        }
         lines.add(Component.translatable("npc.fast.reimu.line.wallet", StarSilver.format(account.wallet)));
         return lines;
+    }
+
+    @Override
+    public boolean repeatVisit(ServerPlayer player, SpecialNpcHost self) {
+        // 见过面之后就不再把整套开场白重念一遍
+        return StarSilver.account(player).reimuMet;
+    }
+
+    @Override
+    public List<Component> repeatLines(ServerPlayer player, SpecialNpcHost self) {
+        int helped = com.main.fast.pawnshop.saisen.SaisenProjects.purchased(StarSilver.account(player)).size();
+        return List.of(Component.translatable("npc.fast.reimu.line.repeat", helped));
     }
 
     @Override
@@ -96,6 +99,7 @@ public final class ShrineMaidenNpc implements SpecialNpc {
     @Override
     public void onChoose(ServerPlayer player, SpecialNpcHost self, String optionId) {
         if ("saisen".equals(optionId)) {
+            com.mojang.logging.LogUtils.getLogger().info("[fast] reimu sendSaisen");
             PawnshopNetwork.sendSaisen(player);
             return;
         }

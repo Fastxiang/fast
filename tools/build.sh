@@ -82,6 +82,15 @@ clean_locks() {
     rm -f .gradle/file-access.bin .gradle/file-access*.bin .gradle/journal-1.lock
     rm -f .gradle/executionHistory/executionHistory.lock
     rm -f .gradle/buildOutputCleanup/buildOutputCleanup.lock
+    # 构建被中断（Ctrl+C / 工具 kill）时，这两块会被写坏，下次启动直接卡在
+    # "Starting a Gradle Daemon" 不动。删掉重来只多花十几秒，比卡十分钟强。
+    rm -rf .gradle/8.8 .gradle/daemon-reg .gradle/daemon-reg-test
+    rm -rf .gradle/sandbox-gh/daemon
+    # 注意：**不要删** .gradle/sandbox-gh/caches/8.8。
+    # 里面有 ForgeGradle 的 artifact transform 缓存（deobf 产物），删掉之后每次构建都要
+    # 重新 deobf 所有 mod jar，而这一步需要原始 artifact；离线构建会直接失败，
+    # 联网构建又会长时间卡在依赖解析（表现为「卡构建」）。
+    rm -f .gradle/sandbox-gh/caches/*/*.lock .gradle/sandbox-gh/caches/*/*/*.lock
 }
 
 build_once() {

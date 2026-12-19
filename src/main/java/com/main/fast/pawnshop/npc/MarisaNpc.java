@@ -87,6 +87,26 @@ public final class MarisaNpc implements SpecialNpc {
     }
 
     @Override
+    public void onOpen(ServerPlayer player, SpecialNpcHost self) {
+        PawnshopTradeData.Account account = StarSilver.account(player);
+        if (!account.marisaMet) {
+            account.marisaMet = true;
+            PawnshopTradeData.get(player.server).markDirty();
+        }
+    }
+
+    @Override
+    public boolean repeatVisit(ServerPlayer player, SpecialNpcHost self) {
+        // 聊过一次之后，以后每次搭话都只回一句短的
+        return StarSilver.account(player).marisaMet;
+    }
+
+    @Override
+    public List<Component> repeatLines(ServerPlayer player, SpecialNpcHost self) {
+        return List.of(Component.translatable("npc.fast.marisa.line.repeat"));
+    }
+
+    @Override
     public List<SpecialNpcOption> options(ServerPlayer player, SpecialNpcHost self) {
         PawnshopTradeData.Account account = StarSilver.account(player);
         boolean canBuy = account.wallet >= bundlePrice;
@@ -123,8 +143,6 @@ public final class MarisaNpc implements SpecialNpc {
             }
             case "nextweek" -> {
                 schedule(account, player, account.businessDay + 7);
-                player.sendSystemMessage(Component.translatable(
-                        "message.fast.marisa.next_week_ok", account.marisaNextDay));
                 self.leave();
             }
             default -> {

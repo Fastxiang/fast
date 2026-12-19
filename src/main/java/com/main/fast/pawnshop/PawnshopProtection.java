@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.entity.EntityMobGriefingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -87,6 +89,24 @@ public final class PawnshopProtection {
             return;
         }
         event.setCanceled(true);
+    }
+
+    /**
+     * 自己的地里，任何工具或空手都能正常收获（掉落）。
+     *
+     * <p>原版对「工具不对」的方块只给挖掘速度惩罚、不给掉落；这里把收获判定放行，
+     * 退筑魔镐就只是「挖得快 + 精准采集」的便利工具，而不是唯一能挖出东西的手段。</p>
+     */
+    @SubscribeEvent
+    public static void onHarvestCheck(PlayerEvent.HarvestCheck event) {
+        Player player = event.getEntity();
+        if (!inPawnshop(player.level())) {
+            return;
+        }
+        HitResult hit = player.pick(6.0D, 1.0F, false);
+        if (hit instanceof BlockHitResult blockHit && canEdit(player, blockHit.getBlockPos())) {
+            event.setCanHarvest(true);
+        }
     }
 
     @SubscribeEvent
@@ -171,6 +191,7 @@ public final class PawnshopProtection {
         event.getAffectedBlocks().removeIf(pos ->
                 PawnshopLayout.isFloor(pos)
                         || com.main.fast.pawnshop.worksite.WorksiteAccess.inAnyWorksite(event.getLevel(), pos)
+                        || com.main.fast.pawnshop.fishing.PawnshopFishingPond.inFootprint(pos)
                         || !belongsToAnySlot(data, pos));
     }
 

@@ -1,0 +1,13 @@
+{
+  "type": "fast:junk_splashing",
+  "ingredients": [
+    {
+      "item": "fast:dusty_ore"
+    }
+  ],
+  "results": [
+    {
+      "item": "minecraft:coal"
+    }
+  ]
+}

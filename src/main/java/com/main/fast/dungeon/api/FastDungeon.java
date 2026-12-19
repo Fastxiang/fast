@@ -1,12 +1,15 @@
 package com.main.fast.dungeon.api;
 
 import com.main.fast.dungeon.DungeonDefinition;
+import com.main.fast.dungeon.DungeonDifficulty;
 import com.main.fast.dungeon.DungeonInstance;
+import com.main.fast.dungeon.DungeonKeys;
 import com.main.fast.dungeon.DungeonManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -82,6 +85,43 @@ public final class FastDungeon {
     /** 该副本的首通额外钱币（只有首通给，固定数额，不吃掉落加成） */
     public static int getFirstClearBonusCoins(String dungeonId) {
         return DungeonManager.getFirstClearBonusCoins(dungeonId);
+    }
+
+    /** 该副本在指定难度下的首通额外钱币（难度倍率只乘首通那笔） */
+    public static int getFirstClearBonusCoins(String dungeonId, int difficulty) {
+        return DungeonManager.getFirstClearBonusCoins(dungeonId, DungeonDifficulty.byId(difficulty));
+    }
+
+    // ---------------- 难度 ----------------
+
+    /** 钥匙物品上存的难度编号（0 普通 / 1 困难 / 2 地狱），没设置按普通 */
+    public static int getKeyDifficulty(ItemStack stack) {
+        return DungeonKeys.getDifficulty(stack).getId();
+    }
+
+    /** 难度编号 -> 翻译键（difficulty.fast.normal / hard / hell） */
+    public static String getDifficultyTranslationKey(int difficulty) {
+        return DungeonDifficulty.byId(difficulty).getTranslationKey();
+    }
+
+    /** 难度奖励基础乘区：普通 1.0、困难 1.5、地狱 2.25（与掉落加成属性相乘） */
+    public static double getDifficultyRewardMultiplier(int difficulty) {
+        return DungeonDifficulty.byId(difficulty).getRewardMultiplier();
+    }
+
+    /** 难度首通金币倍率：普通 1.0、困难 1.25、地狱 1.5625 */
+    public static double getDifficultyFirstClearMultiplier(int difficulty) {
+        return DungeonDifficulty.byId(difficulty).getFirstClearMultiplier();
+    }
+
+    /** 首通记录里存的那个 key（普通=副本 id，困难/地狱=id#hard / id#hell） */
+    public static String getDifficultyStorageId(String dungeonId, int difficulty) {
+        return DungeonDifficulty.storageId(dungeonId, DungeonDifficulty.byId(difficulty));
+    }
+
+    /** 左键手里的副本钥匙：循环切换难度（不是钥匙返回 false） */
+    public static boolean cycleKeyDifficulty(ServerPlayer player) {
+        return DungeonKeys.cycleDifficulty(player);
     }
 
     // ---------------- 运行时 ----------------

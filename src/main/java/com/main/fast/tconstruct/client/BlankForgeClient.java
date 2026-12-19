@@ -209,7 +209,7 @@ public final class BlankForgeClient {
         }
     }
 
-    /** 起一锤：动画 + 发包。入神期间动作时长砍半，姿势时间轴跟着压缩（服务端冷却同步砍半）。 */
+    /** 起一锤：只起动画。入神期间动作时长砍半，姿势时间轴跟着压缩（服务端冷却同步砍半）。 */
     private static void strikeAt(BlockPos pos, ClientLevel level, LocalPlayer player) {
         if (action != null) {
             return;
@@ -218,12 +218,24 @@ public final class BlankForgeClient {
         boolean insight = !onAnvil.isEmpty() && FastBlank.inInsight(onAnvil, level.getGameTime());
         action = new Action(pos.immutable(), level.getGameTime(), true, ItemStack.EMPTY, insight ? 10 : 20);
         attachLayer(player);
-        // 结果只有服务端知道，它会写进 BE 再同步回来；tick 里看 strikeTime 变没变
-        ForgeAnvilBlockEntity anvil = BlankForge.anvilAt(level, pos);
-        pendingStrike = pos.immutable();
+    }
+
+    /**
+     * 锤子落到胚上的那一帧才发包结算。
+     *
+     * <p>服务端收到后才摇结果、改 BE，并播放落锤音效/粒子 —— 所以声音和效果都卡在「砸中」这一刻，
+     * 而不是起手的瞬间。客户端只负责在 tick 里看 {@code strikeTime} 有没有变。</p>
+     */
+    private static void strikeImpact(Action current, ClientLevel level) {
+        if (current.sent) {
+            return;
+        }
+        current.sent = true;
+        ForgeAnvilBlockEntity anvil = BlankForge.anvilAt(level, current.pos);
+        pendingStrike = current.pos;
         pendingBaseStrike = anvil == null ? -1L : anvil.strikeTime();
         pendingAt = level.getGameTime();
-        BlankActionPacket.send(BlankActionPacket.strike, pos, (byte) 0);
+        BlankActionPacket.send(BlankActionPacket.strike, current.pos, (byte) 0);
     }
 
     /** 摆/敲的那一瞬间就把动画层挂上，别等下一个 tick，否则第一帧手会闪一下。 */
@@ -320,9 +332,10 @@ public final class BlankForgeClient {
         if (!current.contact && age >= (current.strike ? strikeContact : placeContact)) {
             current.contact = true;
             if (current.strike) {
-                // 只补火星。音效统一由服务端 playSound(null, ...) 发给所有人（奥术铁砧就是这么写的），
+                // 砸中的这一拍：补火星 + 发包。音效、粒子、结果结算都由服务端在这一刻执行，
                 // 本地再播一次会双响，而且服务端那份的时机和状态变更是一致的。
                 spark(level, current.pos, false);
+                strikeImpact(current, level);
             }
         }
         if (age >= current.duration()) {
@@ -611,6 +624,8 @@ public final class BlankForgeClient {
         /** 这一次动作实际占多少 tick（入神时敲击只占 10，姿势时间轴整体加速一倍）。 */
         final int length;
         boolean contact;
+        /** 敲击是否已经砸中并发包（只在 contact 那一拍发一次）。 */
+        boolean sent;
 
         Action(BlockPos pos, long start, boolean strike, ItemStack snapshot, int length) {
             this.pos = pos;

@@ -1,0 +1,17 @@
+{
+  "gui_light": "front",
+  "ambientocclusion": false,
+  "textures": {
+    "blade": "fast:item/aincrad_twin_blades",
+    "particle": "#blade"
+  },
+  "display": {
+    "gui": {"rotation": [8, -16, -38], "translation": [-3.8, -4.9, 0], "scale": [0.34, 0.34, 0.34]},
+    "ground": {"translation": [0, 1.5, 0], "scale": [0.32, 0.32, 0.32]},
+    "fixed": {"rotation": [0, 180, 34], "translation": [-3, -4.4, 0], "scale": [0.32, 0.32, 0.32]},
+    "firstperson_righthand": {"rotation": [0, -20, -20], "scale": [0.42, 0.42, 0.42]},
+    "firstperson_lefthand": {"rotation": [0, 20, 20], "scale": [0.42, 0.42, 0.42]},
+    "thirdperson_righthand": {"scale": [0.52, 0.52, 0.52]},
+    "thirdperson_lefthand": {"scale": [0.52, 0.52, 0.52]}
+  }
+}

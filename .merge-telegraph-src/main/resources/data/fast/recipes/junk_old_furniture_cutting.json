@@ -1,0 +1,15 @@
+{
+  "type": "fast:junk_cutting",
+  "processingTime": 200,
+  "ingredients": [
+    {
+      "item": "fast:old_furniture"
+    }
+  ],
+  "results": [
+    {
+      "item": "minecraft:oak_planks",
+      "count": 4
+    }
+  ]
+}

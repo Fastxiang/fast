@@ -23,10 +23,12 @@ import java.util.Map;
  * <p>唯一的默认价来源是 {@code data/fast/pawnshop/data.json#basePrices}；玩家想改某样东西的价，
  * 在 {@code config/fast/pawnshop_prices.json} 里加一条覆盖即可（见 {@link PawnshopPriceTable}）。</p>
  *
- * <p>2026-11-29 全表整体 ×2 过一轮（原料锚点一起翻倍）。在基准价之上再叠一层推导：</p>
+ * <p>2026-12-14 整体重定价（上一版是这一版的 ×2）。档位：基础材料 1~20、常见食材 3~24、
+ * 加工材料 8~80、普通食品 12~100、工业组件 8~250、稀有收藏 200~3000。
+ * 在基准价之上再叠一层推导：</p>
  * <ol>
  *   <li><b>正推食物</b>：表里没有的菜（森罗物语的锅、果园乐事的果酱…），
- *       用食材总价 × 1.5 算出来，多配方取最便宜的一条。</li>
+ *       用食材净价 ÷ 产量 × 1.25 算出来，多配方取最便宜的一条，普通食品封顶 100。</li>
  * </ol>
  */
 public final class PawnshopPrices {
@@ -41,8 +43,33 @@ public final class PawnshopPrices {
     private static final int tinkerMetalMinTier = 1;
     private static final int tinkerMetalMaxTier = 2;
 
+    /** 精妙存储的堆叠升级 T1 / 磁铁升级固定价。 */
+    private static final int storageUpgradePrice = 100;
+    /** 精妙存储的铁 / 金 / 钻石箱子固定价。 */
+    private static final int storageIronChestPrice = 100;
+    private static final int storageGoldChestPrice = 300;
+    private static final int storageDiamondChestPrice = 500;
+
     private static Map<Item, Integer> cache;
     private static List<ItemStack> pool;
+
+    /**
+     * 固定价：渔具商的鱼竿 / 浮标这类没有价表、也没有可推导配方的外来物品。
+     *
+     * <p>不依赖注册表初始化，只按 id 记；查价时命中就直接返回。</p>
+     */
+    private static final Map<ResourceLocation, Integer> fixedPrices = new HashMap<>();
+
+    static {
+        fixedPrices.put(new ResourceLocation("aquaculture", "iron_fishing_rod"), 100);
+        fixedPrices.put(new ResourceLocation("aquaculture", "neptunium_fishing_rod"), 300);
+        fixedPrices.put(new ResourceLocation("fast", "the_hero_fishing_rod"), 600);
+        fixedPrices.put(new ResourceLocation("stardew_fishing", "cork_bobber"), 80);
+        fixedPrices.put(new ResourceLocation("stardew_fishing", "trap_bobber"), 100);
+        fixedPrices.put(new ResourceLocation("stardew_fishing", "sonar_bobber"), 150);
+        fixedPrices.put(new ResourceLocation("stardew_fishing", "treasure_bobber"), 200);
+        fixedPrices.put(new ResourceLocation("stardew_fishing", "quality_bobber"), 250);
+    }
 
     private PawnshopPrices() {
     }
@@ -51,6 +78,10 @@ public final class PawnshopPrices {
     public static int priceOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return 0;
+        }
+        Integer fixed = fixedPrices.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+        if (fixed != null) {
+            return fixed;
         }
         // 武器/工具：价格 = 攻击力 × 1，实时算（锻造等级、材料词条都会改攻击力，价格得跟着）
         int weapon = com.main.fast.combat.WeaponPricing.priceOf(stack);
@@ -122,6 +153,9 @@ public final class PawnshopPrices {
             PawnshopCategories.applyIngredientBasePrices(prices);
         }
 
+        // 4) 精妙存储：箱子按配方原料总价，堆叠升级 T1 / 磁铁升级固定价
+        priceSophisticatedStorage(prices);
+
         cache = prices;
         pool = buildPool(prices);
     }
@@ -134,8 +168,8 @@ public final class PawnshopPrices {
      * 只认 tier 1~2、且做头部有攻击力的。价格 = 头部攻击力 × {@value #tinkerMetalPricePerAttack}，
      * 夹在 {@value #tinkerMetalMinPrice} ~ {@value #tinkerMetalMaxPrice}。</p>
      *
-     * <p>粗矿覆盖表里的旧价（铁粗矿原来 16，明显低于「二阶段 35~80」）；
-     * 锭只在表里没价时才写 —— 有些矿没有粗矿形态，矿物商人就直接卖锭。</p>
+     * <p>粗矿和锭都只在表里没价时才写 —— {@code data.json} 的锚点（粗铁 8、粗铜 4、铁锭 8）
+     * 是 2026-12-14 重定价时人工定的，不能被这里的公式顶掉。</p>
      */
     private static void priceTinkerMetals(Map<Item, Integer> prices) {
         int priced = 0;
@@ -147,11 +181,7 @@ public final class PawnshopPrices {
             }
             int price = Math.max(tinkerMetalMinPrice, Math.min(tinkerMetalMaxPrice,
                     Math.round(headAttack(materialId(metal)) * tinkerMetalPricePerAttack)));
-            if (PawnshopCategories.isRawOre(stack)) {
-                prices.put(item, price);
-            } else {
-                prices.putIfAbsent(item, price);
-            }
+            prices.putIfAbsent(item, price);
             priced++;
         }
         if (priced == 0) {
@@ -318,8 +348,9 @@ public final class PawnshopPrices {
     /**
      * 读 {@code data/fast/pawnshop/data.json} 的 {@code basePrices}：采集物锚点 + 完整食物价。
      *
-     * <p>2026-11-30 起成品价也全部写在这里（农夫乐事 / 果园乐事 / 水产乐事 / 森罗物语），
-     * 都是按「原料总价 × 1.5」算好写死的；下面的 {@link #priceCraftedFood} 只给表里漏掉的产物兜底。</p>
+     * <p>2026-12-14 起成品价也全部写在这里（农夫乐事 / 果园乐事 / 水产乐事 / 森罗物语），
+     * 都是按「原料净价 ÷ 产量 × 1.25」算好写死的；下面的 {@link #priceCraftedFood}
+     * 只给表里漏掉的产物兜底。</p>
      *
      * <p>全部 {@code putIfAbsent}：{@code config/fast/pawnshop_prices.json} 里玩家改过的价优先。</p>
      */
@@ -370,6 +401,14 @@ public final class PawnshopPrices {
             if (price == null || price <= 0) {
                 continue;
             }
+            // 旧货不进随机货池：普通卖家不配货、普通买家不主动买，只由清仓客人整批卖
+            if (item instanceof com.main.fast.pawnshop.junk.JunkItem) {
+                continue;
+            }
+            // 收藏品同理：只能从旧货 / 清仓 / 夜钓里低概率拿到，不能被普通卖家随机带货
+            if (item instanceof com.main.fast.pawnshop.collectible.CollectibleItem) {
+                continue;
+            }
             if (new ItemStack(item).getMaxStackSize() <= 1) {
                 continue;
             }
@@ -379,10 +418,14 @@ public final class PawnshopPrices {
     }
 
     /**
-     * 兜底定价：<b>成品价 = 原料总价 × 1.5 ÷ 该配方产量</b>。
+     * 兜底定价：<b>成品单价 = round(原料净价 ÷ 产量 × 1.25)</b>，且不低于最贵单个原料。
      *
-     * <p>2026-11-30 起主线的食物价都已写在 {@code data.json#basePrices}，这里只处理表里没有的
-     * 产物（新装模组、玩家自己加的配方），所以正常存档里它基本不会改写任何价。</p>
+     * <p>2026-12-14 重定价后主线的食物价都已写在 {@code data.json#basePrices}，这里只处理
+     * 表里没有的产物（新装模组、玩家自己加的配方），所以正常存档里它基本不会改写任何价。
+     * {@code tools/pawnshop_pricechart.py} 是同一套规则的离线版，两边要一起改。</p>
+     *
+     * <p>12（食物原料 8）只是建议下限：原料太便宜时 12 会超过 2.5 倍成本，那种菜按 2.5 倍定价，
+     * 由脚本标 LOW 等人工确认能不能被自动化套利 —— 不能为了凑 12 去抬猪排、鱼的锚点。</p>
      *
      * <p>每条配方各自算单位成本再取最小 —— 总成本最低的配方和产量最高的配方往往不是同一条，
      * 混着用会把「1 生五花肉 → 1 熟五花肉」和「1 熟猪排 → 3 熟五花肉」算成 6 块。</p>
@@ -414,8 +457,10 @@ public final class PawnshopPrices {
                     continue;
                 }
                 float bestUnit = Float.MAX_VALUE;
+                int worstIngredient = 0;
                 for (Recipe<?> recipe : entry.getValue()) {
                     int cost = 0;
+                    int worst = 0;
                     boolean complete = true;
                     for (Ingredient ingredient : recipe.getIngredients()) {
                         int cheapest = Integer.MAX_VALUE;
@@ -430,6 +475,7 @@ public final class PawnshopPrices {
                             break;
                         }
                         cost += cheapest;
+                        worst = Math.max(worst, cheapest);
                     }
                     if (!complete || cost <= 0) {
                         continue;
@@ -437,10 +483,15 @@ public final class PawnshopPrices {
                     // 单位成本必须和「这条配方自己的产量」绑定：
                     // 之前拿全部配方里最低的总成本，却套第一条配方的产量，熟五花肉才会算出 6。
                     int yield = Math.max(1, recipe.getResultItem(registries).getCount());
-                    bestUnit = Math.min(bestUnit, (float) cost / yield);
+                    float unit = (float) cost / yield;
+                    if (unit < bestUnit) {
+                        bestUnit = unit;
+                        worstIngredient = worst;
+                    }
                 }
                 if (bestUnit != Float.MAX_VALUE) {
-                    prices.put(entry.getKey(), Math.max(1, Math.round(bestUnit * 1.5F)));
+                    boolean ingredient = PawnshopCategories.isIngredient(null, new ItemStack(entry.getKey()));
+                    prices.put(entry.getKey(), foodPrice(bestUnit, worstIngredient, ingredient));
                     changed = true;
                 }
             }
@@ -453,6 +504,21 @@ public final class PawnshopPrices {
                         byOutput.size(), rounds + 1);
     }
 
+    /**
+     * 成品单价：原料净成本 × 1.25，不低于最贵单个原料。
+     *
+     * <p>12（食物原料 8）只是建议下限，原料太便宜时它可能超过 2.5 倍成本，那种情况按 2.5 倍定价
+     * —— 宁可低，也不让「1 个土豆做成菜卖 12」变成刷钱路子。普通食品封顶 100，
+     * 稀有菜必须在 {@code data.json} 里单独锚定。</p>
+     */
+    private static int foodPrice(float unitCost, int worstIngredient, boolean ingredient) {
+        float base = Math.max(unitCost * 1.25F, worstIngredient);
+        float cap = unitCost * 2.5F;
+        float floor = Math.min(ingredient ? 8.0F : 12.0F, cap);
+        float value = Math.min(Math.max(base, floor), 100.0F);
+        return Math.max(1, Math.round(value));
+    }
+
     /** 产物是不是食物或食物原料（工具、方块不参与定价）。 */
     private static boolean isFoodItem(Item item) {
         ItemStack stack = new ItemStack(item);
@@ -461,5 +527,60 @@ public final class PawnshopPrices {
         }
         return PawnshopCategories.isIngredient(null, stack)
                 || PawnshopCategories.categoriesOf(null, stack).contains(PawnshopCategories.food);
+    }
+
+    /**
+     * 精妙存储的箱子与升级定价。
+     *
+     * <p>普通箱子按配方原料总价：木板 ×8 + 拉杆（圆石 + 木棍）；铁 / 金 / 钻石箱子按
+     * 玩家定价固定 {@value #storageIronChestPrice} / {@value #storageGoldChestPrice} /
+     * {@value #storageDiamondChestPrice}。堆叠升级 T1 与磁铁升级固定 {@value #storageUpgradePrice}。</p>
+     */
+    private static void priceSophisticatedStorage(Map<Item, Integer> prices) {
+        int plank = materialPrice(prices, "minecraft:oak_planks");
+        if (plank <= 0) {
+            plank = Math.max(1, materialPrice(prices, "minecraft:oak_log") / 4);
+        }
+        int lever = Math.max(1, materialPrice(prices, "minecraft:cobblestone"))
+                + Math.max(1, materialPrice(prices, "minecraft:stick"));
+        int chest = 8 * plank + lever;
+
+        int priced = 0;
+        priced += putStoragePrice(prices, "sophisticatedstorage:chest", chest);
+        priced += putStoragePrice(prices, "sophisticatedstorage:iron_chest", storageIronChestPrice);
+        priced += putStoragePrice(prices, "sophisticatedstorage:gold_chest", storageGoldChestPrice);
+        priced += putStoragePrice(prices, "sophisticatedstorage:diamond_chest", storageDiamondChestPrice);
+        priced += putStoragePrice(prices, "sophisticatedstorage:stack_upgrade_tier_1", storageUpgradePrice);
+        priced += putStoragePrice(prices, "sophisticatedstorage:magnet_upgrade", storageUpgradePrice);
+        if (priced > 0) {
+            LOGGER.info("[pawnshop/price] 精妙存储定价 {} 件：箱子 {} / 铁 {} / 金 {} / 钻石 {}，升级 {}",
+                    priced, chest, storageIronChestPrice, storageGoldChestPrice,
+                    storageDiamondChestPrice, storageUpgradePrice);
+        }
+    }
+
+    /** 价表里某样材料的单价，没有价就返回 0。 */
+    private static int materialPrice(Map<Item, Integer> prices, String id) {
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        if (key == null) {
+            return 0;
+        }
+        Item item = BuiltInRegistries.ITEM.get(key);
+        Integer price = prices.get(item);
+        return price == null ? 0 : price;
+    }
+
+    /** 写入价格（模组没装、物品不存在时跳过）；玩家在配置里写过的价优先。 */
+    private static int putStoragePrice(Map<Item, Integer> prices, String id, int price) {
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        if (key == null) {
+            return 0;
+        }
+        Item item = BuiltInRegistries.ITEM.get(key);
+        if (item == null || item == net.minecraft.world.item.Items.AIR) {
+            return 0;
+        }
+        prices.putIfAbsent(item, Math.max(1, price));
+        return 1;
     }
 }

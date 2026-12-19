@@ -22,9 +22,9 @@ public final class DungeonInstance {
         PREPARING,
         /** 战斗中 */
         ACTIVE,
-        /** 生命耗尽，等待 60 秒后送回（期间可空手潜行右键手动结束） */
+        /** 生命耗尽，首通竞技场等待 60 秒后送回（期间可空手潜行右键手动结束） */
         FAILING,
-        /** 已通关，等待 60 秒后送回（期间可空手潜行右键手动结束；奖励包裹回外面再结算） */
+        /** 已通关，等待 60 秒后送回（首通竞技场，可空手潜行右键手动结束；奖励包裹回外面再结算） */
         COMPLETED_WAITING,
         /** 已结束 */
         FINISHED
@@ -37,6 +37,7 @@ public final class DungeonInstance {
     private final UUID ownerUuid;
     private final int xpMultiplier;
     private final int maxTime;
+    private final DungeonDifficulty difficulty;
 
     private State state = State.PREPARING;
     private int prepareTicks = DungeonManager.PREPARE_TICKS;
@@ -62,12 +63,18 @@ public final class DungeonInstance {
 
     DungeonInstance(String key, DungeonDefinition definition, ServerLevel level, BlockPos pos,
                     UUID ownerUuid, int xpMultiplier) {
+        this(key, definition, level, pos, ownerUuid, xpMultiplier, DungeonDifficulty.NORMAL);
+    }
+
+    DungeonInstance(String key, DungeonDefinition definition, ServerLevel level, BlockPos pos,
+                    UUID ownerUuid, int xpMultiplier, DungeonDifficulty difficulty) {
         this.key = key;
         this.definition = definition;
         this.level = level;
         this.pos = pos.immutable();
         this.ownerUuid = ownerUuid;
         this.xpMultiplier = Math.max(1, xpMultiplier);
+        this.difficulty = difficulty == null ? DungeonDifficulty.NORMAL : difficulty;
         this.maxTime = definition.getTime();
         this.remainingSeconds = definition.getTime();
     }
@@ -113,6 +120,11 @@ public final class DungeonInstance {
 
     public int getXpMultiplier() {
         return xpMultiplier;
+    }
+
+    /** 开启这把副本时钥匙上的难度 */
+    public DungeonDifficulty getDifficulty() {
+        return difficulty;
     }
 
     public int getMaxTime() {

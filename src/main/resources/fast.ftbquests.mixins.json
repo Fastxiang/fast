@@ -1,0 +1,21 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_17",
+  "package": "com.main.fast.mixin.ftbquests",
+  "refmap": "fast.mixin-refmap.json",
+  "client": [
+    "client.ClientQuestFileMixin",
+    "client.ChapterGroupClientMixin"
+  ],
+  "mixins": [
+    "BaseQuestFileMixin",
+    "TeamDataMixin",
+    "FTBQuestsInventoryListenerMixin",
+    "ServerQuestFileMixin",
+    "CreateObjectMessageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

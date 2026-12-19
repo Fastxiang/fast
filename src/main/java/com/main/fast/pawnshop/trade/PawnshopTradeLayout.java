@@ -44,19 +44,24 @@ public final class PawnshopTradeLayout {
         return paged(pages) ? 72 : 52;
     }
 
-    /** 其他内容行：批发折扣 / 不合规提示 / 操作提示。 */
-    public static int lineInfo(int pages) {
+    /** 价格修正行：总共下面逐条列出加减，例如「-15% (收购价)」。 */
+    public static int lineModifier(int pages) {
         return paged(pages) ? 84 : 64;
     }
 
-    /** 三个按钮（确认 / 批发 / 下一位）。 */
-    public static int buttonY(int pages) {
+    /** 其他内容行：批发折扣 / 不合规提示 / 操作提示。 */
+    public static int lineInfo(int pages) {
         return paged(pages) ? 96 : 76;
+    }
+
+    /** 三个按钮（确认 / 批发 / 送客）。 */
+    public static int buttonY(int pages) {
+        return paged(pages) ? 108 : 88;
     }
 
     /** 三行玩家背包（原版间距：标签在 bagY - 11）。 */
     public static int bagY(int pages) {
-        return paged(pages) ? 136 : 116;
+        return paged(pages) ? 148 : 128;
     }
 
     /** 快捷栏（背包末行 + 4，和原版一致）。 */

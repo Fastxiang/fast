@@ -49,15 +49,14 @@ public class ShopHammerItem extends Item {
 
     /** 第一次进店时发一把（和接客铃一样是必带品，只发一次）。 */
     public static void giveHammer(net.minecraft.server.level.ServerPlayer player) {
-        if (player.getPersistentData().getBoolean("FastShopHammer")) {
+        if (com.main.fast.pawnshop.PawnshopPlayerState.flag(player, "FastShopHammer")) {
             return;
         }
-        player.getPersistentData().putBoolean("FastShopHammer", true);
+        com.main.fast.pawnshop.PawnshopPlayerState.setFlag(player, "FastShopHammer");
         ItemStack stack = new ItemStack(com.main.fast.registry.FastItems.SHOP_HAMMER.get());
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
-        player.sendSystemMessage(Component.translatable("message.fast.shop_hammer.given"));
     }
 
     // ------------------------------------------------------------------

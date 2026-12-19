@@ -77,6 +77,10 @@ public class DisplayRackBlockEntity extends BlockEntity {
             return;
         }
         inventory.setStackInSlot(slot, stack);
+        // 收藏套装是「摆出来的」：柜子内容一变就重算一次，拿走一件立即失效
+        if (level != null && !level.isClientSide) {
+            com.main.fast.pawnshop.collectible.PawnshopCollectibles.onRackChanged(this);
+        }
     }
 
     public IItemHandler handler() {

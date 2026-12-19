@@ -103,18 +103,90 @@ public final class PawnshopPricing {
     /** 从「交易对面是谁」拼出上下文。 */
     public static PriceContext contextOf(@Nullable Player player, @Nullable PawnshopTrader trader,
                                          PriceSide side) {
+        return contextOf(player, trader, trader == null ? "" : trader.category(), side);
+    }
+
+    /**
+     * 清仓客人的整批报价：<b>基础价合计 × 清仓倍率</b>。
+     *
+     * <p>只读 {@link PawnshopPrices#priceOf}（旧货用的是它自己的基础参考价），
+     * <b>不调用 {@code JunkPools#roll}</b> —— 旧货开箱后能出什么、值多少，成箱之前谁都不知道，
+     * 报价绝不能提前读那些随机产物。</p>
+     *
+     * <p>也不叠 {@link #rules()} 里的场合规则：清仓倍率本身就是这位客人一口价，
+     * 再乘一层会让需求表里的 0.55~1.50 区间失真。</p>
+     *
+     * @param ratePercent 报价倍率百分数（55 = 0.55 倍）
+     */
+    public static int liquidationQuote(List<ItemStack> stacks, int ratePercent) {
+        if (stacks == null || stacks.isEmpty()) {
+            return 0;
+        }
+        int base = 0;
+        for (ItemStack stack : stacks) {
+            if (stack != null && !stack.isEmpty()) {
+                base += PawnshopPrices.priceOf(stack) * Math.max(0, stack.getCount());
+            }
+        }
+        if (base <= 0) {
+            return 0;
+        }
+        return Math.max(1, Math.round(base * Math.max(1, ratePercent) / 100.0F));
+    }
+
+    /**
+     * 同上，但品类由调用方指定。
+     *
+     * <p>客户端的 NPC 实体拿不到 {@code category}（这个字段没同步），交易界面必须用
+     * {@code ContainerData} 里同步过的品类来拼上下文，否则「任意」类收购商的折扣规则不命中，
+     * 界面上就不会显示「-15% (收购价)」。</p>
+     */
+    public static PriceContext contextOf(@Nullable Player player, @Nullable PawnshopTrader trader,
+                                         String category, PriceSide side) {
         if (trader == null) {
-            return new PriceContext(player, null, "", "", side);
+            return new PriceContext(player, null, "", category, side);
         }
         String npcId = trader.entity() instanceof PawnshopGuest guest ? guest.specialId() : "";
-        return new PriceContext(player, trader.entity(), npcId, trader.category(), side);
+        return new PriceContext(player, trader.entity(), npcId, category, side);
     }
 
     /** 内置规则（在 {@code Fast} 初始化里调一次）。 */
     public static void bootstrap() {
         // 收购商（友商）：什么都收，但只肯给市场价的 85% —— 给交不上房租的人一条砸锅卖铁的活路
-        register(PriceRule.simple("acquirer_discount", 0.85F,
+        register(PriceRule.simple("acquirer_discount", "gui.fast.pawnshop.price.acquirer", 0.85F,
                 (context, stack) -> context.selling()
                         && PawnshopCategories.any.equals(context.category())));
+    }
+
+    /**
+     * UI 展示用的一条价格修正：名字 + 倍率。
+     *
+     * <p>界面按 {@link #adjustments} 逐条渲染「-15% (收购价)」这种模块，不再只给一个净幅度。</p>
+     */
+    public record PriceAdjustment(String label, float multiplier) {
+        /** 千分数：-150 = 压价 15%。 */
+        public int permille() {
+            return Math.round((multiplier - 1.0F) * 1000.0F);
+        }
+    }
+
+    /** 当前上下文里每条生效规则的展示条目（只保留真正有涨跌的）。 */
+    public static List<PriceAdjustment> adjustments(PriceContext context, ItemStack stack) {
+        List<PriceAdjustment> list = new ArrayList<>();
+        if (stack == null || stack.isEmpty()) {
+            return list;
+        }
+        for (PriceRule rule : rules.values()) {
+            // 随机事件这类改由 tooltip 展示的规则，不列进收购价那一栏
+            if (!rule.showInAdjustments() || !rule.applies(context, stack)) {
+                continue;
+            }
+            float multiplier = rule.multiplier(context, stack);
+            int permille = Math.round((multiplier - 1.0F) * 1000.0F);
+            if (permille != 0) {
+                list.add(new PriceAdjustment(rule.label().getString(), multiplier));
+            }
+        }
+        return list;
     }
 }

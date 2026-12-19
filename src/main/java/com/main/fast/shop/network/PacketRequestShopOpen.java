@@ -29,6 +29,12 @@ public class PacketRequestShopOpen {
             var player = ctx.get().getSender();
             if (player == null) return;
 
+            // 当铺维度内禁止打开主世界商店，客户端按键之外的请求也一并拦掉
+            if (player.level().dimension().equals(com.main.fast.pawnshop.PawnshopLayout.dimension)) {
+                ctx.get().setPacketHandled(true);
+                return;
+            }
+
             // 1️⃣ 先同步商店数据
             ServerShopService.syncShopToClient(player, msg.shopId);
 

@@ -183,36 +183,6 @@ public final class PawnshopGoods {
         return pool;
     }
 
-    /**
-     * 机械商的货池：安山岩、三种原矿（粗铁 / 粗锌 / 粗铜）加机械动力的基础材料。
-     *
-     * <p>只认这几样，不从材料池里乱抽 —— 他是「材料商人的分支」，卖的就该是机械那套。</p>
-     */
-    public static List<ItemStack> createPool(Level level) {
-        java.util.Set<String> ids = java.util.Set.of(
-                "minecraft:andesite",
-                "minecraft:raw_iron",
-                "create:raw_zinc",
-                "minecraft:raw_copper",
-                "create:shaft",
-                "create:cogwheel",
-                "create:large_cogwheel",
-                "create:andesite_alloy"
-        );
-        List<ItemStack> pool = new ArrayList<>();
-        for (ItemStack candidate : PawnshopPrices.pool()) {
-            if (PawnshopPrices.priceOf(candidate) <= 0) {
-                continue;
-            }
-            net.minecraft.resources.ResourceLocation id =
-                    net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(candidate.getItem());
-            if (ids.contains(id.toString())) {
-                pool.add(candidate);
-            }
-        }
-        return pool;
-    }
-
     /** 伐木工人的货池：价表里所有带 {@code #minecraft:logs} 标签的原木。 */
     public static List<ItemStack> lumberPool(Level level) {
         List<ItemStack> pool = new ArrayList<>();
@@ -246,6 +216,29 @@ public final class PawnshopGoods {
                 if (PawnshopCategories.inGroup(level, group, stack)) {
                     value += PawnshopPrices.priceOf(stack) * stack.getCount();
                 }
+            }
+        }
+        return value;
+    }
+
+    /**
+     * 展示柜里<b>全部品类</b>的累计价值（不分品类）。
+     *
+     * <p>清仓客人的规模看的是「这家店整体做多大」，不是某一类货摆了多少，
+     * 所以单独给一个不分组的版本，避免按品类累加时把「食物 + 食物原料」这类双标签货算两遍。</p>
+     */
+    public static int displayTotalValue(Level level, int globalSlot) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel) || globalSlot < 0) {
+            return 0;
+        }
+        int value = 0;
+        for (DisplayRackBlockEntity rack : PawnshopSigns.racks(serverLevel, globalSlot)) {
+            for (int slot = 0; slot < DisplayRackBlockEntity.SLOTS; slot++) {
+                ItemStack stack = rack.getStack(slot);
+                if (stack.isEmpty() || stack.is(FastItems.CHEF_SIGN.get())) {
+                    continue;
+                }
+                value += PawnshopPrices.priceOf(stack) * stack.getCount();
             }
         }
         return value;

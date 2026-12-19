@@ -1,10 +1,14 @@
 package com.main.fast.compat.jei;
 
 import com.main.fast.compat.jei.api.FastJei;
+import com.main.fast.compat.jei.junk.JunkJeiCategory;
+import com.main.fast.compat.jei.junk.JunkJeiRecipe;
+import com.main.fast.compat.jei.junk.JunkJeiRecipes;
 import com.main.fast.compat.jei.trait.TraitCastingJeiCategory;
 import com.main.fast.compat.jei.trait.TraitCastingJeiRecipe;
 import com.main.fast.compat.jei.wishing.WishingJeiCategory;
 import com.main.fast.compat.jei.wishing.WishingJeiRecipe;
+import com.main.fast.registry.FastItems;
 import com.mojang.logging.LogUtils;
 import io.github.poisonsheep.wishingfountain.compat.jei.WFRecipeWrapper;
 import mezz.jei.api.IModPlugin;
@@ -68,6 +72,7 @@ public class FastJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new FastJeiCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new WishingJeiCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new TraitCastingJeiCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new JunkJeiCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -92,11 +97,20 @@ public class FastJeiPlugin implements IModPlugin {
         if (!castings.isEmpty()) {
             registration.addRecipes(TraitCastingJeiCategory.TYPE, castings);
         }
+
+        List<JunkJeiRecipe> junk = JunkJeiRecipes.buildAll();
+        LOGGER.info("[Fast/JEI] 「旧货处理台」注册 {} 条", junk.size());
+
+        if (!junk.isEmpty()) {
+            registration.addRecipes(JunkJeiCategory.TYPE, junk);
+        }
     }
 
     @Override
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(Items.ENDER_CHEST), FastJeiCategory.TYPE);
+
+        registration.addRecipeCatalyst(new ItemStack(FastItems.JUNK_STATION.get()), JunkJeiCategory.TYPE);
 
         // 许愿泉本体 / 匠魂浇筑台：玩法目录里直接点名这两个方块
         Item fountain = BuiltInRegistries.ITEM.get(new ResourceLocation("wishing_fountain", "wishing_fountain"));

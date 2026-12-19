@@ -1,0 +1,2586 @@
+[
+ {
+  "id": "cataclysm:flame_eye",
+  "name": "cataclysm:flame_eye",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/cataclysm/eyes.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:fire_damage_bonus",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:fire_damage_bonus', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => { let str = entity.getAttribute('fast:str').getValue() return str * 0.01 ",
+    "attrName": "火焰伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "irons_spellbooks:cooldown_upgrade_orb",
+  "name": "irons_spellbooks:cooldown_upgrade_orb",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/generic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "irons_spellbooks:cooldown_reduction",
+    "value": 0.05,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:cooldown_reduction', value: 0.05, op: 'multiply_base' }",
+    "attrName": "冷却缩减"
+   }
+  ]
+ },
+ {
+  "id": "minecraft:dragon_egg",
+  "name": "minecraft:dragon_egg",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/dragon_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:dodge_chance",
+    "value": 0.2,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: \"fast:dodge_chance\", value: 0.20, op: \"addition\" }",
+    "attrName": "闪避率"
+   }
+  ]
+ },
+ {
+  "id": "tarotcards:death",
+  "name": "塔罗牌：死神",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": 300.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: 300, op: 'addition' }",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "fast:hate_value",
+    "value": 0.5,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:hate_value', value: 0.5, op: 'multiply_base' }",
+    "attrName": "仇恨值"
+   },
+   {
+    "attr": "fast:dungeon_loot_bonus",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:dungeon_loot_bonus', value: 1.0, op: 'addition' }",
+    "attrName": "副本掉落奖励"
+   }
+  ]
+ },
+ {
+  "id": "tarotcards:strength",
+  "name": "tarotcards:strength",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:physical_damage_bonus",
+    "value": 0.5,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:physical_damage_bonus', value: 0.5, op: 'addition' }",
+    "attrName": "物理伤害加成"
+   },
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": -0.5,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_damage_bonus', value: -0.5, op: 'addition' }",
+    "attrName": "魔法伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "tarotcards:tarot_deck",
+  "name": "塔罗牌牌组",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:all_attributes",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:all_attributes', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.TarotDeckValid ? 100 : 0, }",
+    "attrName": "全属性"
+   }
+  ]
+ },
+ {
+  "id": "tarotcards:the_devil",
+  "name": "tarotcards:the_devil",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_physical_damage",
+    "value": 0.5,
+    "op": "multiply_total",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:basic_physical_damage', value: 0.5, op: 'multiply_total' }",
+    "attrName": "基础物理伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_magic_damage",
+    "value": 0.5,
+    "op": "multiply_total",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:basic_magic_damage', value: 0.5, op: 'multiply_total' }",
+    "attrName": "基础魔法伤害"
+   }
+  ]
+ },
+ {
+  "id": "tarotcards:the_high_priestess",
+  "name": "tarotcards:the_high_priestess",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:crit_chance",
+    "value": 0.5,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_chance', value: 0.5, op: 'addition' }",
+    "attrName": "暴击率"
+   },
+   {
+    "attr": "fast:crit_damage",
+    "value": -0.7,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_damage', value: -0.7, op: 'addition' }",
+    "attrName": "暴击伤害"
+   }
+  ]
+ },
+ {
+  "id": "tarotcards:the_magician",
+  "name": "tarotcards:the_magician",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+  ],
+  "entries": [
+   {
+    "attr": "irons_spellbooks:max_mana",
+    "value": 1000.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:max_mana', value: 1000, op: 'addition' }",
+    "attrName": "最大法力"
+   }
+  ]
+ },
+ {
+  "id": "tarotcards:the_star",
+  "name": "tarotcards:the_star",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:dodge_chance",
+    "value": 0.2,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:dodge_chance', value: 0.2, op: 'addition' }",
+    "attrName": "闪避率"
+   }
+  ]
+ },
+ {
+  "id": "tarotcards:the_tower",
+  "name": "tarotcards:the_tower",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": null,
+    "op": "multiply_base",
+    "dynamic": true,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', op: 'multiply_base', calculate: (entity, entry, multiplier, customData) => { let nbt = entry.nbt let defaultCost = -0.3 if (!nbt) return defaultCost if (nbt ",
+    "attrName": "攻击伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": null,
+    "op": "multiply_base",
+    "dynamic": true,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', op: 'multiply_base', calculate: (entity, entry, multiplier, customData) => { let nbt = entry.nbt let defaultCost = -0.3 if (!nbt) return defaultC",
+    "attrName": "魔法攻击"
+   },
+   {
+    "attr": "irons_spellbooks:cast_time_reduction",
+    "value": null,
+    "op": "multiply_base",
+    "dynamic": true,
+    "raw": "{ attr: 'irons_spellbooks:cast_time_reduction', op: 'multiply_base', calculate: (entity, entry, multiplier, customData) => { let nbt = entry.nbt let defaultCost = -1 if (!nbt) return defaultCost if (n",
+    "attrName": "法术吟唱速度"
+   }
+  ]
+ },
+ {
+  "id": "tarotcards:the_world",
+  "name": "tarotcards:the_world",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/tarotcards/tarotcards.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:all_attributes",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:all_attributes', op: 'addition', calculate: (entity, entry, multiplier, customData) => { let worldCost = getEnderBonusCostFromCustomData(customData, \"world\") switch (worldCost) { case 1:",
+    "attrName": "全属性"
+   },
+   {
+    "attr": "fast:all_attributes",
+    "value": 5.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: \"fast:all_attributes\", value: 5, op: \"addition\" }",
+    "attrName": "全属性"
+   }
+  ]
+ },
+ {
+  "id": "fast:tri_essence_orb",
+  "name": "三元灵珠",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:all_attributes",
+    "value": 3.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:all_attributes', value: 3, op: 'addition' }",
+    "attrName": "全属性"
+   }
+  ]
+ },
+ {
+  "id": "fast:shifting_star",
+  "name": "乱序星辰",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:all_attributes",
+    "value": 30.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:all_attributes', value: 30, op: 'addition' }",
+    "attrName": "全属性"
+   }
+  ]
+ },
+ {
+  "id": "fast:cinder_dagger",
+  "name": "余烬匕首",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:crit_chance",
+    "value": 0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_chance', value: 0.10, op: 'addition' }",
+    "attrName": "暴击率"
+   }
+  ]
+ },
+ {
+  "id": "fast:cinder_glaive",
+  "name": "余烬战镰",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:attack_mana_restore",
+    "value": -20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:attack_mana_restore', value: -20, op: 'addition' }",
+    "attrName": "攻击回复法力"
+   }
+  ]
+ },
+ {
+  "id": "fast:crown_of_greed",
+  "name": "僭主之冠",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => (customData.GreedCrownCount || 0) * 80 * multiplier, }",
+    "attrName": "攻击伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => (customData.GreedCrownCount || 0) * 80 * multiplier,",
+    "attrName": "魔法攻击"
+   },
+   {
+    "attr": "fast:crit_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:crit_damage', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => (customData.GreedCrownCount || 0) * 0.2 * multiplier, }",
+    "attrName": "暴击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:hexbolt_crossbow",
+  "name": "六棱驽",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:agi",
+    "value": 6.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:agi', value: 6, op: 'addition' }",
+    "attrName": "敏捷"
+   },
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 6.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: 6, op: 'addition' }",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:ice_fairy_nine",
+  "name": "冰精九号",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:int",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ // 智力「固定为999」：补差值。不能并入加法池，必须在旧修饰符移除之后再读当前值 attr: 'fast:int', op: 'addition', calculate: (entity, entry, multiplier, customData) => { if (!customData.IceFairyNineValid) return 0 let inst = entity.get",
+    "attrName": "智力"
+   },
+   {
+    "attr": "fast:vit",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:vit', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.IceFairyNineValid ? -99 : 0, }",
+    "attrName": "体质"
+   },
+   {
+    "attr": "fast:defense",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:defense', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.IceFairyNineValid ? -99 : 0, }",
+    "attrName": "防御"
+   },
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'minecraft:generic.max_health', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.IceFairyNineValid ? 99 : 0, }",
+    "attrName": "最大生命值"
+   }
+  ]
+ },
+ {
+  "id": "fast:ice_magic_shard",
+  "name": "冰霜魔法碎片",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/magic_shard/ice_magic_shard.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:ice_damage_bonus",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:ice_damage_bonus', value: 1, op: 'addition' }",
+    "attrName": "冰霜伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "fast:cooling_rune",
+  "name": "凝时符",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "irons_spellbooks:cooldown_reduction",
+    "value": 0.1,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:cooldown_reduction', value: 0.10, op: 'multiply_base' }",
+    "attrName": "冷却缩减"
+   }
+  ]
+ },
+ {
+  "id": "fast:sharp_claw_charm",
+  "name": "利爪护符",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 30.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: 30, op: 'addition' }",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:sword_soul",
+  "name": "剑灵",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/sword_soul/sword_soul_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:str",
+    "value": 3.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:str', op: 'addition', value: 3 }",
+    "attrName": "力量"
+   },
+   {
+    "attr": "fast:agi",
+    "value": 3.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:agi', op: 'addition', value: 3 }",
+    "attrName": "敏捷"
+   }
+  ]
+ },
+ {
+  "id": "fast:the_hero_sword",
+  "name": "勇者之剑",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/hero/hero_sword.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:str",
+    "value": 5.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:str', op: 'addition', value: 5 }",
+    "attrName": "力量"
+   }
+  ]
+ },
+ {
+  "id": "fast:the_hero_bow",
+  "name": "勇者之弓",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/hero/hero_bow.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:agi",
+    "value": 5.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:agi', op: 'addition', value: 5 }",
+    "attrName": "敏捷"
+   }
+  ]
+ },
+ {
+  "id": "fast:the_hero_staff",
+  "name": "勇者之杖",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/hero/hero_staff.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:int",
+    "value": 5.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:int', op: 'addition', value: 5 }",
+    "attrName": "智力"
+   },
+   {
+    "attr": "irons_spellbooks:mana_regen",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:mana_regen', value: 1, op: 'addition' }",
+    "attrName": "irons_spellbooks:mana_regen"
+   }
+  ]
+ },
+ {
+  "id": "fast:the_hero_gun",
+  "name": "勇者之枪",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/hero/hero_gun.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:agi",
+    "value": 5.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:agi', op: 'addition', value: 5 }",
+    "attrName": "敏捷"
+   }
+  ]
+ },
+ {
+  "id": "fast:the_hero_shield",
+  "name": "勇者之盾",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/hero/hero_shield.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:vit",
+    "value": 5.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:vit', op: 'addition', value: 5 }",
+    "attrName": "体质"
+   },
+   {
+    "attr": "fast:block_chance",
+    "value": 0.2,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:block_chance', op: 'addition', value: 0.2 }",
+    "attrName": "格挡率"
+   },
+   {
+    "attr": "fast:block_value",
+    "value": 30.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:block_value', op: 'addition', value: 30 }",
+    "attrName": "格挡值"
+   },
+   {
+    "attr": "fast:hate_value",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:hate_value', op: 'addition', value: 1 }",
+    "attrName": "仇恨值"
+   }
+  ]
+ },
+ {
+  "id": "fast:decade_covenant",
+  "name": "十贤之约",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "irons_spellbooks:cooldown_reduction",
+    "value": null,
+    "op": "multiply_base",
+    "dynamic": true,
+    "raw": "{ attr: 'irons_spellbooks:cooldown_reduction', op: 'multiply_base', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.DecadeCovenantValid ? 0.5 * multiplier : 0, ",
+    "attrName": "冷却缩减"
+   }
+  ]
+ },
+ {
+  "id": "fast:fate_gem_vitality",
+  "name": "命运之石：体质",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/maid/knights_vow.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:vit",
+    "value": -2.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:vit', op: 'addition', value: -2 }",
+    "attrName": "体质"
+   }
+  ]
+ },
+ {
+  "id": "fast:fate_gem_strength",
+  "name": "命运之石：力量",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/maid/knights_vow.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:str",
+    "value": -2.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:str', op: 'addition', value: -2 }",
+    "attrName": "力量"
+   }
+  ]
+ },
+ {
+  "id": "fast:fate_gem_agility",
+  "name": "命运之石：敏捷",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/maid/knights_vow.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:agi",
+    "value": -2.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:agi', op: 'addition', value: -2 }",
+    "attrName": "敏捷"
+   }
+  ]
+ },
+ {
+  "id": "fast:fate_gem_intelligence",
+  "name": "命运之石：智力",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/maid/knights_vow.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:int",
+    "value": -2.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:int', op: 'addition', value: -2 }",
+    "attrName": "智力"
+   }
+  ]
+ },
+ {
+  "id": "fast:the_dice_of_fate",
+  "name": "命运之骰",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/fate/fate_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:str",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:str', op: 'addition', value: 1 }",
+    "attrName": "力量"
+   },
+   {
+    "attr": "fast:agi",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:agi', op: 'addition', value: 1 }",
+    "attrName": "敏捷"
+   },
+   {
+    "attr": "fast:int",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:int', op: 'addition', value: 1 }",
+    "attrName": "智力"
+   },
+   {
+    "attr": "fast:vit",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:vit', op: 'addition', value: 1 }",
+    "attrName": "体质"
+   }
+  ]
+ },
+ {
+  "id": "fast:crackling_hammer",
+  "name": "哔哩啪啦锤",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/generic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:crit_chance",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_chance', value: 1.0, op: 'addition' }",
+    "attrName": "暴击率"
+   },
+   {
+    "attr": "fast:crit_damage",
+    "value": -1.5,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_damage', value: -1.5, op: 'addition' }",
+    "attrName": "暴击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:taunt_horn",
+  "name": "嘲讽号角",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:hate_value",
+    "value": 1.8,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:hate_value', value: 1.80, op: 'multiply_base' }",
+    "attrName": "仇恨值"
+   }
+  ]
+ },
+ {
+  "id": "fast:lifedrinker_tome",
+  "name": "噬命魔典",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": 20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: 20, op: 'addition' }",
+    "attrName": "魔法攻击"
+   },
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": -20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: -20, op: 'addition' }",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "irons_spellbooks:max_mana",
+    "value": -300.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:max_mana', value: -300, op: 'addition' }",
+    "attrName": "最大法力"
+   }
+  ]
+ },
+ {
+  "id": "fast:equilibrium_emblem",
+  "name": "均衡徽记",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:physical_damage_bonus",
+    "value": 0.05,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:physical_damage_bonus', value: 0.05, op: 'addition' }",
+    "attrName": "物理伤害加成"
+   },
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": 0.05,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_damage_bonus', value: 0.05, op: 'addition' }",
+    "attrName": "魔法伤害加成"
+   },
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": 40.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: 40, op: 'addition' }",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "fast:defense",
+    "value": 6.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:defense', value: 6, op: 'addition' }",
+    "attrName": "防御"
+   }
+  ]
+ },
+ {
+  "id": "fast:lone_bulwark",
+  "name": "孤高壁垒",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'minecraft:generic.max_health', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.LoneBulwarkValid ? 500 * multiplier : 0, }",
+    "attrName": "最大生命值"
+   }
+  ]
+ },
+ {
+  "id": "fast:guardian_heart",
+  "name": "守护者之心",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/generic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:defense",
+    "value": 25.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:defense', value: 25, op: 'addition' }",
+    "attrName": "防御"
+   },
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": -0.2,
+    "op": "multiply_total",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: -0.20, op: 'multiply_total' }",
+    "attrName": "最大生命值"
+   }
+  ]
+ },
+ {
+  "id": "fast:gatekeeper_idol",
+  "name": "守门石像",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:defense",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:defense', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.GatekeeperIdolValid ? 20 * multiplier : 0, }",
+    "attrName": "防御"
+   },
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'minecraft:generic.max_health', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.GatekeeperIdolValid ? 100 * multiplier : 0, }",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "fast:vit",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:vit', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.GatekeeperIdolValid ? 10 * multiplier : 0, }",
+    "attrName": "体质"
+   }
+  ]
+ },
+ {
+  "id": "fast:treasure_hoarder",
+  "name": "宝藏囤积者",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/fishing/fishing_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "stardew_fishing:golden_chest_bonus",
+    "value": 0.01,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'stardew_fishing:golden_chest_bonus', op: 'addition', value: 0.01 }",
+    "attrName": "金宝藏几率"
+   }
+  ]
+ },
+ {
+  "id": "fast:treasure_bait",
+  "name": "宝藏诱饵",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/fishing/fishing_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "stardew_fishing:treasure_chance_bonus",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'stardew_fishing:treasure_chance_bonus', op: 'addition', value: 1 }",
+    "attrName": "发现宝藏几率"
+   }
+  ]
+ },
+ {
+  "id": "fast:precision_sight",
+  "name": "宿命寻隙镜",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:crit_chance",
+    "value": 0.2,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_chance', value: 0.2, op: 'addition' }",
+    "attrName": "暴击率"
+   }
+  ]
+ },
+ {
+  "id": "fast:widow_scythe",
+  "name": "寡妇之镰",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:crit_chance",
+    "value": 0.15,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_chance', value: 0.15, op: 'addition' }",
+    "attrName": "暴击率"
+   }
+  ]
+ },
+ {
+  "id": "fast:giant_heart",
+  "name": "巨人之心",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": 100.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: 100, op: 'addition' }",
+    "attrName": "最大生命值"
+   }
+  ]
+ },
+ {
+  "id": "fast:ancient_gaze",
+  "name": "幽古凝视",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:defense",
+    "value": 50.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:defense', value: 50, op: 'addition' }",
+    "attrName": "防御"
+   }
+  ]
+ },
+ {
+  "id": "fast:forsake_loot_seal",
+  "name": "弃财战印",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/generic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 40.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: 40, op: 'addition' }",
+    "attrName": "攻击伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": 40.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: 40, op: 'addition' }",
+    "attrName": "魔法攻击"
+   },
+   {
+    "attr": "fast:dungeon_loot_bonus",
+    "value": -0.3,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:dungeon_loot_bonus', value: -0.3, op: 'addition' }",
+    "attrName": "副本掉落奖励"
+   }
+  ]
+ },
+ {
+  "id": "fast:war_sword",
+  "name": "战争之剑",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', op: 'addition', calculate: (entity, entry, multiplier, customData) => { let warCost = getEnderBonusCostFromCustomData(customData, \"war\") let count = warCost ",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:war_heart",
+  "name": "战争之心",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'minecraft:generic.max_health', op: 'addition', calculate: (entity, entry, multiplier, customData) => { let warCost = getEnderBonusCostFromCustomData(customData, \"war\") let count = warCost * 6",
+    "attrName": "最大生命值"
+   }
+  ]
+ },
+ {
+  "id": "fast:war_flag",
+  "name": "战争旗帜",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": 100.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: \"minecraft:generic.max_health\", value: 100, op: \"addition\" }",
+    "attrName": "最大生命值"
+   }
+  ]
+ },
+ {
+  "id": "fast:war_shard",
+  "name": "战争碎片",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'minecraft:generic.max_health', op: 'addition', calculate: (entity, entry, multiplier, customData) => { let itemCount = entry.count let warCost = getEnderBonusCostFromCustomData(customData, \"w",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', op: 'addition', calculate: (entity, entry, multiplier, customData) => { let itemCount = entry.count let warCost = getEnderBonusCostFromCustomData(customData,",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:war_intent_sigil",
+  "name": "战意刻印",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:physical_damage_bonus",
+    "value": 0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:physical_damage_bonus', value: 0.10, op: 'addition' }",
+    "attrName": "物理伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "fast:scavenger_sigil",
+  "name": "拾遗刻印",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/generic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:dungeon_loot_bonus",
+    "value": 0.2,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:dungeon_loot_bonus', value: 0.2, op: 'addition' }",
+    "attrName": "副本掉落奖励"
+   }
+  ]
+ },
+ {
+  "id": "fast:defiant_banner",
+  "name": "挑衅战旗",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:hate_value",
+    "value": 0.6,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:hate_value', value: 0.60, op: 'multiply_base' }",
+    "attrName": "仇恨值"
+   }
+  ]
+ },
+ {
+  "id": "fast:traceless_cloak",
+  "name": "无踪披风",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:hate_value",
+    "value": -0.6,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:hate_value', value: -0.60, op: 'multiply_base' }",
+    "attrName": "仇恨值"
+   }
+  ]
+ },
+ {
+  "id": "fast:lucid_rose",
+  "name": "明晰-蔷薇",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/generic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:physical_pierce",
+    "value": 0.7,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:physical_pierce', value: 0.7, ignoreInvert: true, op: 'addition' }",
+    "attrName": "物理贯穿"
+   },
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": -200.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: -200, ignoreInvert: true, op: 'addition' }",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:common_weapon",
+  "name": "普通的武器",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 30.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: \"minecraft:generic.attack_damage\", value: 30, op: \"addition\" }",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:deceiver_mask",
+  "name": "欺诈假面",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/scam/deceiver_mask.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:str",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:str', op: 'addition', value: 1 }",
+    "attrName": "力量"
+   },
+   {
+    "attr": "fast:agi",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:agi', op: 'addition', value: 1 }",
+    "attrName": "敏捷"
+   },
+   {
+    "attr": "fast:int",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:int', op: 'addition', value: 1 }",
+    "attrName": "智力"
+   },
+   {
+    "attr": "fast:vit",
+    "value": 1.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:vit', op: 'addition', value: 1 }",
+    "attrName": "体质"
+   }
+  ]
+ },
+ {
+  "id": "fast:justice_staff",
+  "name": "正义之杖",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/physical/items.js"
+  ],
+  "entries": [
+   {
+    "attr": "forge:entity_reach",
+    "value": 12.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'forge:entity_reach', value: 12, ignoreInvert: true, op: 'addition' }",
+    "attrName": "攻击实体距离"
+   }
+  ]
+ },
+ {
+  "id": "fast:abyss_reservoir",
+  "name": "深渊魔库",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "irons_spellbooks:mana_regen",
+    "value": -20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:mana_regen', value: -20, op: 'addition' }",
+    "attrName": "irons_spellbooks:mana_regen"
+   },
+   {
+    "attr": "irons_spellbooks:max_mana",
+    "value": 500.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:max_mana', value: 500, op: 'addition' }",
+    "attrName": "最大法力"
+   }
+  ]
+ },
+ {
+  "id": "fast:spring_pendant",
+  "name": "清泉吊坠",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "irons_spellbooks:mana_regen",
+    "value": 4.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:mana_regen', value: 4, op: 'addition' }",
+    "attrName": "irons_spellbooks:mana_regen"
+   },
+   {
+    "attr": "irons_spellbooks:max_mana",
+    "value": 200.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:max_mana', value: 200, op: 'addition' }",
+    "attrName": "最大法力"
+   }
+  ]
+ },
+ {
+  "id": "fast:ashen_crown",
+  "name": "灰烬王冠",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:all_attributes",
+    "value": 5.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:all_attributes', value: 5, op: 'addition' }",
+    "attrName": "全属性"
+   },
+   {
+    "attr": "fast:crit_chance",
+    "value": 0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_chance', value: 0.10, op: 'addition' }",
+    "attrName": "暴击率"
+   },
+   {
+    "attr": "fast:crit_damage",
+    "value": 0.5,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_damage', value: 0.50, op: 'addition' }",
+    "attrName": "暴击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:ashstride_boots",
+  "name": "灰烬踏靴",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.movement_speed",
+    "value": 1.0,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.movement_speed', value: 1, op: 'multiply_base' }",
+    "attrName": "移动速度"
+   }
+  ]
+ },
+ {
+  "id": "fast:ember_core_crystal",
+  "name": "炎髓水晶",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:fire_damage_bonus",
+    "value": 0.3,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:fire_damage_bonus', value: 0.30, op: 'addition' }",
+    "attrName": "火焰伤害加成"
+   },
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": -0.15,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_damage_bonus', value: -0.15, op: 'addition' }",
+    "attrName": "魔法伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "fast:burning_life_ember",
+  "name": "焚命余烬",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": -0.5,
+    "op": "multiply_total",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: -0.5, op: 'multiply_total' }",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "fast:block_chance",
+    "value": 0.3,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:block_chance', value: 0.30, op: 'addition' }",
+    "attrName": "格挡率"
+   },
+   {
+    "attr": "fast:block_value",
+    "value": 200.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:block_value', value: 200, op: 'addition' }",
+    "attrName": "格挡值"
+   }
+  ]
+ },
+ {
+  "id": "fast:overload_coil",
+  "name": "焦灼过载核心",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_physical_damage",
+    "value": 0.4,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:basic_physical_damage', value: 0.4, op: 'addition' }",
+    "attrName": "基础物理伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_magic_damage",
+    "value": 0.4,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:basic_magic_damage', value: 0.4, op: 'addition' }",
+    "attrName": "基础魔法伤害"
+   },
+   {
+    "attr": "fast:attack_mana_restore",
+    "value": -5.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:attack_mana_restore', value: -5, op: 'addition' }",
+    "attrName": "攻击回复法力"
+   }
+  ]
+ },
+ {
+  "id": "fast:molten_greaves",
+  "name": "熔火护腿",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:defense",
+    "value": 20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:defense', value: 20, op: 'addition' }",
+    "attrName": "防御"
+   },
+   {
+    "attr": "fast:block_value",
+    "value": 50.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:block_value', value: 50, op: 'addition' }",
+    "attrName": "格挡值"
+   }
+  ]
+ },
+ {
+  "id": "fast:zealot_page",
+  "name": "狂信残页",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": -20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: -20, op: 'addition' }",
+    "attrName": "魔法攻击"
+   },
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": 0.2,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_damage_bonus', value: 0.20, op: 'addition' }",
+    "attrName": "魔法伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "fast:berserker_emblem",
+  "name": "狂战士战徽",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:physical_damage_bonus",
+    "value": 0.05,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:physical_damage_bonus', value: 0.05, op: 'addition' }",
+    "attrName": "物理伤害加成"
+   },
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": -0.15,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_damage_bonus', value: -0.15, op: 'addition' }",
+    "attrName": "魔法伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "fast:renzy_cleave_warsoul",
+  "name": "狂断战魂",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: \"minecraft:generic.attack_damage\", op: \"addition\", calculate: (entity, entry, multiplier, customData) => { let str = entity.getAttribute('fast:str').getValue() if (str >= 75) return 70 return ",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:mad_blood_core",
+  "name": "狂血之核",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:attack_mana_restore",
+    "value": -20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:attack_mana_restore', value: -20, op: 'addition' }",
+    "attrName": "攻击回复法力"
+   },
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": 200.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: 200, op: 'addition' }",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "fast:physical_damage_bonus",
+    "value": 0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:physical_damage_bonus', value: 0.10, op: 'addition' }",
+    "attrName": "物理伤害加成"
+   },
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": 0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_damage_bonus', value: 0.10, op: 'addition' }",
+    "attrName": "魔法伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "fast:hell_steel_core",
+  "name": "狱钢裂核",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 70.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: 70, op: 'addition' }",
+    "attrName": "攻击伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": 70.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: 70, op: 'addition' }",
+    "attrName": "魔法攻击"
+   }
+  ]
+ },
+ {
+  "id": "fast:kings_vow_ring",
+  "name": "王者誓戒",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": -15.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: -15, op: 'addition' }",
+    "attrName": "攻击伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": -15.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: -15, op: 'addition' }",
+    "attrName": "魔法攻击"
+   }
+  ]
+ },
+ {
+  "id": "fast:broken_weapon",
+  "name": "破损的武器",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 10.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: \"minecraft:generic.attack_damage\", value: 10, op: \"addition\" }",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:throne_breaker",
+  "name": "破王锤",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 1000.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: 1000, op: 'addition' }",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:sundering_blade",
+  "name": "破阵利刃",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: 20, op: 'addition' }",
+    "attrName": "攻击伤害"
+   },
+   {
+    "attr": "fast:defense",
+    "value": -2.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:defense', value: -2, op: 'addition' }",
+    "attrName": "防御"
+   }
+  ]
+ },
+ {
+  "id": "fast:spellbreaker_awl",
+  "name": "破魔锥",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:magic_pierce",
+    "value": 0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_pierce', value: 0.10, op: 'addition' }",
+    "attrName": "魔法贯穿"
+   }
+  ]
+ },
+ {
+  "id": "fast:whetstone",
+  "name": "磨刀石",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_physical_damage",
+    "value": 0.2,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:basic_physical_damage', value: 0.20, op: 'addition' }",
+    "attrName": "基础物理伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:godspeed_wield",
+  "name": "神速掌握",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/generic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "irons_spellbooks:cast_time_reduction",
+    "value": 0.5,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: \"irons_spellbooks:cast_time_reduction\", value: 0.5, op: \"multiply_base\" }",
+    "attrName": "法术吟唱速度"
+   },
+   {
+    "attr": "minecraft:generic.attack_speed",
+    "value": 1.5,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: \"minecraft:generic.attack_speed\", value: 1.5, op: \"multiply_base\" }",
+    "attrName": "攻击速度"
+   },
+   {
+    "attr": "minecraft:generic.movement_speed",
+    "value": 1.0,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: \"minecraft:generic.movement_speed\", value: 1.0, op: \"multiply_base\" }",
+    "attrName": "移动速度"
+   },
+   {
+    "attr": "fast:dodge_chance",
+    "value": 0.2,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: \"fast:dodge_chance\", value: 0.2, op: \"addition\" }",
+    "attrName": "闪避率"
+   },
+   {
+    "attr": "fast:defense",
+    "value": -100.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:defense', value: -100, ignoreInvert: true, op: 'addition' }",
+    "attrName": "防御"
+   }
+  ]
+ },
+ {
+  "id": "fast:mana_flywheel",
+  "name": "秘法惯性飞轮",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:attack_mana_restore",
+    "value": 15.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:attack_mana_restore', value: 15, op: 'addition' }",
+    "attrName": "攻击回复法力"
+   }
+  ]
+ },
+ {
+  "id": "fast:arcane_crystal",
+  "name": "秘法结晶",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": 30.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: 30, op: 'addition' }",
+    "attrName": "魔法攻击"
+   }
+  ]
+ },
+ {
+  "id": "fast:arcane_column",
+  "name": "秘法长列",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:int",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:int', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => (customData.ArcaneColumnCount || 0) * 10 * multiplier, }",
+    "attrName": "智力"
+   }
+  ]
+ },
+ {
+  "id": "fast:arcane_intent_sigil",
+  "name": "秘能刻印",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": 0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_damage_bonus', value: 0.10, op: 'addition' }",
+    "attrName": "魔法伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "fast:piercing_spike",
+  "name": "穿甲刺",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:physical_pierce",
+    "value": 0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:physical_pierce', value: 0.10, op: 'addition' }",
+    "attrName": "物理贯穿"
+   }
+  ]
+ },
+ {
+  "id": "fast:usurper_blade",
+  "name": "篡位之刃",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 120.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: 120, op: 'addition' }",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:gear_linkage",
+  "name": "精密谐振齿组",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:crit_chance",
+    "value": 0.03,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:crit_chance', value: 0.03, op: 'addition' }",
+    "attrName": "暴击率"
+   },
+   {
+    "attr": "fast:crit_chance",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:crit_chance', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => (customData.GearLinkageRight || 0) * 0.04 * multiplier, }",
+    "attrName": "暴击率"
+   }
+  ]
+ },
+ {
+  "id": "fast:refined_weapon",
+  "name": "精致的武器",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 70.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: \"minecraft:generic.attack_damage\", value: 70, op: \"addition\" }",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:verdant_spirit_ring",
+  "name": "翠意灵环",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => { let natureCost = getEnderBonusCostFromCustomData(c",
+    "attrName": "魔法攻击"
+   }
+  ]
+ },
+ {
+  "id": "fast:energy_core",
+  "name": "能源核心",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/mechanic/mechanic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:crit_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:crit_damage', op: 'addition', calculate: (entity, entry, multiplier, customData) => { let mechanicCount = customData.mechanicTag || 0 return 0.05 * mechanicCount * multiplier }, calculat",
+    "attrName": "暴击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:ascetic_beads",
+  "name": "苦行者念珠",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": -50.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: -50, op: 'addition' }",
+    "attrName": "攻击伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": -10.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: -10, op: 'addition' }",
+    "attrName": "魔法攻击"
+   },
+   {
+    "attr": "irons_spellbooks:max_mana",
+    "value": 1000.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:max_mana', value: 1000, op: 'addition' }",
+    "attrName": "最大法力"
+   },
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": 50.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: 50, op: 'addition' }",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "minecraft:generic.movement_speed",
+    "value": 0.1,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.movement_speed', value: 0.10, op: 'multiply_base' }",
+    "attrName": "移动速度"
+   }
+  ]
+ },
+ {
+  "id": "fast:void_prism",
+  "name": "虚空棱镜",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:ender_damage_bonus",
+    "value": 0.3,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:ender_damage_bonus', value: 0.30, op: 'addition' }",
+    "attrName": "末影伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "fast:blood_pact_bulwark",
+  "name": "血契壁垒",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": 80.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: 80, op: 'addition' }",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "fast:physical_damage_bonus",
+    "value": -0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:physical_damage_bonus', value: -0.1, op: 'addition' }",
+    "attrName": "物理伤害加成"
+   },
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": -0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_damage_bonus', value: -0.1, op: 'addition' }",
+    "attrName": "魔法伤害加成"
+   }
+  ]
+ },
+ {
+  "id": "fast:twin_balance",
+  "name": "裁决双生秤",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:crit_chance",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:crit_chance', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => (customData.TwinBalanceLeft || 0) * 0.03 * multiplier, }",
+    "attrName": "暴击率"
+   },
+   {
+    "attr": "fast:crit_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:crit_damage', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => (customData.TwinBalanceRight || 0) * 0.07 * multiplier, }",
+    "attrName": "暴击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:riftfire_warsoul",
+  "name": "裂火战魂",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: \"minecraft:generic.attack_damage\", op: \"addition\", calculate: (entity, entry, multiplier, customData) => { let agi = entity.getAttribute('fast:agi').getValue() if (agi >= 75) return 70 return ",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:oath_bulwark",
+  "name": "誓约壁垒",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:defense",
+    "value": -15.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:defense', value: -15, op: 'addition' }",
+    "attrName": "防御"
+   },
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": -100.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: -100, op: 'addition' }",
+    "attrName": "最大生命值"
+   },
+   {
+    "attr": "fast:block_chance",
+    "value": 0.4,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:block_chance', value: 0.40, op: 'addition' }",
+    "attrName": "格挡率"
+   }
+  ]
+ },
+ {
+  "id": "fast:cursed_greatshield",
+  "name": "诅咒重盾",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:str",
+    "value": -6.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:str', value: -6, op: 'addition' }",
+    "attrName": "力量"
+   },
+   {
+    "attr": "fast:agi",
+    "value": -6.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:agi', value: -6, op: 'addition' }",
+    "attrName": "敏捷"
+   },
+   {
+    "attr": "fast:int",
+    "value": -6.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:int', value: -6, op: 'addition' }",
+    "attrName": "智力"
+   },
+   {
+    "attr": "fast:vit",
+    "value": -6.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:vit', value: -6, op: 'addition' }",
+    "attrName": "体质"
+   },
+   {
+    "attr": "fast:tec",
+    "value": -6.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:tec', value: -6, op: 'addition' }",
+    "attrName": "技巧"
+   },
+   {
+    "attr": "fast:defense",
+    "value": 6.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:defense', value: 6, op: 'addition' }",
+    "attrName": "防御"
+   }
+  ]
+ },
+ {
+  "id": "fast:burden_stone",
+  "name": "负重之石",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": -50.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: -50, op: 'addition' }",
+    "attrName": "魔法攻击"
+   },
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": -50.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: -50, op: 'addition' }",
+    "attrName": "攻击伤害"
+   },
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": 200.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.max_health', value: 200, op: 'addition' }",
+    "attrName": "最大生命值"
+   }
+  ]
+ },
+ {
+  "id": "fast:faded_codex",
+  "name": "返璞归真古卷",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/magic/magic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_physical_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:basic_physical_damage', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => (customData.EnderBonusSkillLevelFixedCount ",
+    "attrName": "基础物理伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_magic_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:basic_magic_damage', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => (customData.EnderBonusSkillLevelFixedCount || ",
+    "attrName": "基础魔法伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:inverse_bulwark",
+  "name": "逆势壁垒",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:defense",
+    "value": -1.2,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:defense', value: -1.2, op: 'multiply_base' }",
+    "attrName": "防御"
+   }
+  ]
+ },
+ {
+  "id": "fast:swift_quill",
+  "name": "速咏羽笔",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "irons_spellbooks:cast_time_reduction",
+    "value": 0.1,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'irons_spellbooks:cast_time_reduction', value: 0.10, op: 'multiply_base' }",
+    "attrName": "法术吟唱速度"
+   }
+  ]
+ },
+ {
+  "id": "fast:concealing_cloak",
+  "name": "隐匿披风",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:hate_value",
+    "value": -0.2,
+    "op": "multiply_base",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:hate_value', value: -0.20, op: 'multiply_base' }",
+    "attrName": "仇恨值"
+   }
+  ]
+ },
+ {
+  "id": "fast:thunder_shackle",
+  "name": "雷鸣枷锁",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": 25.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: 25, op: 'addition' }",
+    "attrName": "魔法攻击"
+   }
+  ]
+ },
+ {
+  "id": "fast:frost_etching",
+  "name": "霜蚀符文",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": -50.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'minecraft:generic.attack_damage', value: -50, op: 'addition' }",
+    "attrName": "攻击伤害"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": 50.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: 50, op: 'addition' }",
+    "attrName": "魔法攻击"
+   }
+  ]
+ },
+ {
+  "id": "fast:frost_grimoire",
+  "name": "霜语法典",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:attack_mana_restore",
+    "value": 25.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:attack_mana_restore', value: 25, op: 'addition' }",
+    "attrName": "攻击回复法力"
+   },
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": -20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', value: -20, op: 'addition' }",
+    "attrName": "魔法攻击"
+   }
+  ]
+ },
+ {
+  "id": "fast:wind_hunt_warsoul",
+  "name": "风狩战魂",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/war/war_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: \"minecraft:generic.attack_damage\", op: \"addition\", calculate: (entity, entry, multiplier, customData) => { let agi = entity.getAttribute('fast:agi').getValue() if (agi >= 75) return 70 return ",
+    "attrName": "攻击伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:windwalker_feather",
+  "name": "风行者之羽",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:physical_damage_bonus",
+    "value": -0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:physical_damage_bonus', value: -0.10, op: 'addition' }",
+    "attrName": "物理伤害加成"
+   },
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": -0.1,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:magic_damage_bonus', value: -0.10, op: 'addition' }",
+    "attrName": "魔法伤害加成"
+   },
+   {
+    "attr": "fast:dodge_chance",
+    "value": 0.25,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:dodge_chance', value: 0.25, op: 'addition' }",
+    "attrName": "闪避率"
+   }
+  ]
+ },
+ {
+  "id": "fast:first_seat_focus",
+  "name": "首位法印",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/position/position_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": null,
+    "op": "addition",
+    "dynamic": true,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:magic_attack', op: 'addition', calculateToBase: true, calculate: (entity, entry, multiplier, customData) => customData.FirstSeatFocusValid ? 100 * multiplier : ",
+    "attrName": "魔法攻击"
+   }
+  ]
+ },
+ {
+  "id": "fast:knights_vow",
+  "name": "骑士之约",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/maid/knights_vow.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:str",
+    "value": null,
+    "op": "multiply_total",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:str', op: 'multiply_total', calculate: (entity, entry, multiplier, customData) => { let str = entity.getAttribute(`fast:str`).getValue(); if (!customData.KnightsVow) customData.KnightsVo",
+    "attrName": "力量"
+   },
+   {
+    "attr": "fast:agi",
+    "value": null,
+    "op": "multiply_total",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:agi', op: 'multiply_total', calculate: (entity, entry, multiplier, customData) => { let agi = entity.getAttribute(`fast:agi`).getValue(); if (!customData.KnightsVow) customData.KnightsVo",
+    "attrName": "敏捷"
+   },
+   {
+    "attr": "fast:int",
+    "value": null,
+    "op": "multiply_total",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:int', op: 'multiply_total', calculate: (entity, entry, multiplier, customData) => { let int = entity.getAttribute(`fast:int`).getValue(); if (!customData.KnightsVow) customData.KnightsVo",
+    "attrName": "智力"
+   },
+   {
+    "attr": "fast:vit",
+    "value": null,
+    "op": "multiply_total",
+    "dynamic": true,
+    "raw": "{ attr: 'fast:vit', op: 'multiply_total', calculate: (entity, entry, multiplier, customData) => { let vit = entity.getAttribute(`fast:vit`).getValue(); if (!customData.KnightsVow) customData.KnightsVo",
+    "attrName": "体质"
+   }
+  ]
+ },
+ {
+  "id": "fast:magic_sword",
+  "name": "魔法之剑",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/magic/magic_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast:attack_mana_restore",
+    "value": 35.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast:attack_mana_restore', op: 'addition', value: 35 }",
+    "attrName": "攻击回复法力"
+   }
+  ]
+ },
+ {
+  "id": "fast:spell_rune_stone",
+  "name": "魔纹咒石",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/ender_accessories.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_magic_damage",
+    "value": 0.2,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: 'fast_irons_spellbooks_addition:basic_magic_damage', value: 0.20, op: 'addition' }",
+    "attrName": "基础魔法伤害"
+   }
+  ]
+ },
+ {
+  "id": "fast:dragon_bone",
+  "name": "龙之骨",
+  "files": [
+   "startup_scripts/ender_chest/ender_items/dragon_items.js"
+  ],
+  "entries": [
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": -20.0,
+    "op": "addition",
+    "dynamic": false,
+    "raw": "{ attr: \"fast_irons_spellbooks_addition:magic_attack\", value: -20, op: \"addition\" }",
+    "attrName": "魔法攻击"
+   }
+  ]
+ }
+]

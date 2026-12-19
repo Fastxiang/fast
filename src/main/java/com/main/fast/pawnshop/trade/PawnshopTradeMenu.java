@@ -30,7 +30,7 @@ import java.util.List;
  * {@link PawnshopTradeLayout#height(int)} 统一算，两边不会错位。</p>
  *
  * <p>操作：卖家模式下点货架 = 买那一叠；「批发」= 整架货按这位客人的随机折扣全收。
- * 买家模式下把货拖到货架再点「确认卖出」。两种模式都用「下一位」送客 ——
+ * 买家模式下把货拖到货架再点「确认卖出」。两种模式都用「送客」结束交易 ——
  * 客人预算花光或货被买光都不会自己走。</p>
  */
 public class PawnshopTradeMenu extends AbstractContainerMenu {
@@ -40,12 +40,14 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
 
     /** 不在当前页的槽位挪到屏幕外：位置是客户端自己摆的，服务端只认下标。 */
     private static final int hiddenSlot = -10000;
-    /** 客户端点「下一位」时用的伪槽位号，服务端只认这一个值。 */
+    /** 客户端点「送客」时用的伪槽位号，服务端只认这一个值。 */
     public static final int skipSlot = -1000;
     /** 客户端点「确认卖出」时的伪槽位号：服务端把买家货架上的货整批结算。 */
     public static final int sellSlot = -1001;
     /** 客户端点「批发」按钮时的伪槽位号：整架货 67 折全收。 */
     public static final int wholesaleSlot = -1002;
+    /** 客户端点「整批买下」时的伪槽位号：清仓客人一次结清整批货。 */
+    public static final int liquidationSlot = -1003;
 
     /** 数据槽下标。 */
     public static final int dataKind = 0;
@@ -57,7 +59,13 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
     public static final int dataCategory = 6;
     /** 9 个货架格的单价，紧接着标签下标往后排（按买家上架区的容量留满 45 格）。 */
     public static final int dataPriceBase = 7;
-    public static final int dataCount = dataPriceBase + buyerShelfSize;
+    /** 清仓客人的整批报价；不是清仓客人时为 0。 */
+    public static final int dataLiquidationQuote = dataPriceBase + buyerShelfSize;
+    /** 清仓客人的身份下标（决定台词）。 */
+    public static final int dataLiquidationIdentity = dataLiquidationQuote + 1;
+    /** 清仓客人的报价倾向下标（决定台词语气）。 */
+    public static final int dataLiquidationMood = dataLiquidationIdentity + 1;
+    public static final int dataCount = dataLiquidationMood + 1;
 
     private final PawnshopTrader trader;
     private final Player owner;
@@ -67,22 +75,29 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
 
     public static PawnshopTradeMenu fromNetwork(int id, Inventory inventory, FriendlyByteBuf buffer) {
         Entity entity = inventory.player.level().getEntity(buffer.readVarInt());
-        // 货架格数要和服务端一致：kind 是普通字段，客户端实体上没有，只能随开界面的包带过来
+        // 货架格数要和服务端一致：kind / 货架数量都是普通字段，客户端实体上没有，只能随开界面的包带过来
         int kind = buffer.readVarInt();
+        int shelfItems = buffer.readVarInt();
         return new PawnshopTradeMenu(id, inventory,
-                entity instanceof PawnshopTrader trader ? trader : null, kind);
+                entity instanceof PawnshopTrader trader ? trader : null, kind, shelfItems);
     }
 
     public PawnshopTradeMenu(int id, Inventory inventory, PawnshopTrader trader) {
-        this(id, inventory, trader, trader == null ? 0 : trader.kind());
+        this(id, inventory, trader, trader == null ? 0 : trader.kind(),
+                trader == null ? 0 : trader.shelf().size());
     }
 
     public PawnshopTradeMenu(int id, Inventory inventory, PawnshopTrader trader, int kind) {
+        this(id, inventory, trader, kind, trader == null ? 0 : trader.shelf().size());
+    }
+
+    public PawnshopTradeMenu(int id, Inventory inventory, PawnshopTrader trader, int kind, int shelfItems) {
         super(FastMenus.PAWNSHOP_TRADE.get(), id);
         this.trader = trader;
         this.owner = inventory.player;
+        // 买家固定 5 页；卖家按实际带货量按整页扩容，超过 9 格才出现翻页
         this.shelfSlots = kind == PawnshopTrader.BUYER
-                ? buyerShelfSize : PawnshopTradeLayout.slotsPerPage;
+                ? buyerShelfSize : shelfSlotsFor(shelfItems);
         this.shelf = new SimpleContainer(shelfSlots);
 
         if (trader != null) {
@@ -142,15 +157,39 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
         return trader;
     }
 
-    /** 货架总格数：卖家一页，买家五页。 */
+    /** 货架总格数：卖家按带货量按页扩容，买家五页。 */
     public int shelfSlots() {
         return shelfSlots;
+    }
+
+    /** 卖家货架格数：至少一页，超过一页时按 9 的倍数扩。 */
+    private static int shelfSlotsFor(int shelfItems) {
+        int pages = Math.max(1,
+                (Math.max(shelfItems, 0) + PawnshopTradeLayout.slotsPerPage - 1)
+                        / PawnshopTradeLayout.slotsPerPage);
+        return pages * PawnshopTradeLayout.slotsPerPage;
     }
 
     /** 货架页数：一页 9 格。 */
     public int pageCount() {
         return Math.max(1,
                 (shelfSlots + PawnshopTradeLayout.slotsPerPage - 1) / PawnshopTradeLayout.slotsPerPage);
+    }
+
+    /**
+     * 货架上实际有内容的页数（至少 1）。
+     *
+     * <p>买家上架区固定留 5 页，但只有真的摆到第 10 格以后才存在第二页；
+     * 没有下一页时界面不显示翻页键，滚轮也不响应。</p>
+     */
+    public int usedPages() {
+        int last = -1;
+        for (int i = 0; i < shelf.getContainerSize(); i++) {
+            if (!shelf.getItem(i).isEmpty()) {
+                last = i;
+            }
+        }
+        return last < 0 ? 1 : last / PawnshopTradeLayout.slotsPerPage + 1;
     }
 
     /**
@@ -229,6 +268,21 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
         return index >= 0 && index < groups.size() ? groups.get(index) : "";
     }
 
+    /** 清仓客人的整批报价；不是清仓客人返回 0。 */
+    public int liquidationQuote() {
+        return data[dataLiquidationQuote];
+    }
+
+    /** 清仓客人的身份下标（对话用）。 */
+    public int liquidationIdentity() {
+        return data[dataLiquidationIdentity];
+    }
+
+    /** 清仓客人的报价倾向下标（对话用）。 */
+    public int liquidationMood() {
+        return data[dataLiquidationMood];
+    }
+
     // ------------------------------------------------------------------
     // 成交
     // ------------------------------------------------------------------
@@ -236,7 +290,7 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
     @Override
     public void clicked(int slotIndex, int button, ClickType type, Player player) {
         if (player instanceof ServerPlayer serverPlayer && trader != null) {
-            // 「下一位」：只送客，不召唤 —— 下一位要玩家自己按接客铃才会进门
+            // 「送客」：只送客，不召唤 —— 下一位要玩家自己按接客铃才会进门
             if (slotIndex == skipSlot) {
                 trader.leave();
                 serverPlayer.closeContainer();
@@ -247,6 +301,16 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
             if (slotIndex == sellSlot) {
                 sellShelf(serverPlayer);
                 return;
+            }
+            // 清仓客人：只认「整批买下」，批发价 / 单件购买 / 货架格一律不认
+            if (trader.kind() == PawnshopTrader.LIQUIDATION) {
+                if (slotIndex == liquidationSlot) {
+                    buyLiquidation(serverPlayer);
+                }
+                // 货架格和伪槽位到此为止；背包格照常交给原版（玩家还要整理背包）
+                if (slotIndex < shelfSlots) {
+                    return;
+                }
             }
             // 「批发」按钮：整架货按批发价全收
             if (slotIndex == wholesaleSlot) {
@@ -285,7 +349,56 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
         trader.setStock(List.of());
         PawnshopLedger.record(player, price, null);
         syncShelf();
-        // 货架空了也不送客 —— 由玩家点「下一位」决定什么时候走
+        // 货架空了也不送客 —— 由玩家点「送客」决定什么时候走
+    }
+
+    /**
+     * 清仓客人：整批一次结清。
+     *
+     * <p>流程固定为「查锁 → 抢锁 → 扣款（失败解锁） → 发货」，全在服务端主线程里跑，
+     * 两位玩家同时点也只有一个能成：第二个人读到的已经是 {@code claimed=true}。</p>
+     *
+     * <p>扣款走队伍账户（{@link StarSilver}），报价是生成时定死的整数 —— 既不会按当前价格
+     * 重算，也不会因为界面重开而变化。</p>
+     */
+    private void buyLiquidation(ServerPlayer player) {
+        LiquidationState state = trader.liquidation();
+        if (state.claimed()) {
+            // 别人已经买走了：顺手把这个窗口的货架也清掉，别留着幽灵货
+            syncShelf();
+            player.sendSystemMessage(Component.translatable(
+                    "message.fast.pawnshop.liquidation.gone"));
+            return;
+        }
+        List<ItemStack> batch = trader.shelf();
+        int quote = state.quote();
+        if (batch.isEmpty() || quote <= 0) {
+            return;
+        }
+        if (!batch.stream().anyMatch(stack -> !stack.isEmpty())) {
+            return;
+        }
+
+        // 先抢锁：抢不到就不会走到扣款那一步
+        state.setClaimed(true);
+        if (!StarSilver.take(player, quote)) {
+            state.setClaimed(false);
+            player.sendSystemMessage(Component.translatable(
+                    "message.fast.pawnshop.trade.buy_no_money", StarSilver.format(quote)));
+            return;
+        }
+
+        trader.setStock(List.of());
+        for (ItemStack stack : batch) {
+            if (!stack.isEmpty()) {
+                give(player, stack.copy());
+            }
+        }
+        PawnshopLedger.record(player, quote, null);
+        syncShelf();
+        player.sendSystemMessage(Component.translatable(
+                "message.fast.pawnshop.liquidation.bought", StarSilver.format(quote)));
+        // 买完也不送客 —— 什么时候走由玩家点「送客」决定
     }
 
     /** 买这一格的一叠，按原价。 */
@@ -326,7 +439,9 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
             return;
         }
 
-        int budget = Math.max(0, trader.budget());
+        // 收购商（友商）不设预算：负数字段 = 无限收
+        boolean unlimited = trader.budget() < 0;
+        int budget = unlimited ? Integer.MAX_VALUE : Math.max(0, trader.budget());
         int sold = 0;
         int earnedTotal = 0;
 
@@ -348,7 +463,7 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
                         "message.fast.pawnshop.trade.no_price", stack.getHoverName()));
                 continue;
             }
-            int affordable = budget / unit;
+            int affordable = unlimited ? stack.getCount() : budget / unit;
             if (affordable <= 0) {
                 player.sendSystemMessage(Component.translatable(
                         "message.fast.pawnshop.trade.budget_short", stack.getHoverName()));
@@ -361,14 +476,16 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
             stack.shrink(count);
             shelf.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
 
-            budget -= earned;
+            if (!unlimited) {
+                budget -= earned;
+            }
             sold += count;
             earnedTotal += earned;
             StarSilver.add(player, earned);
             PawnshopLedger.record(player, earned, soldStack);
         }
 
-        trader.setBudget(Math.max(0, budget));
+        trader.setBudget(unlimited ? -1 : Math.max(0, budget));
         refreshData();
         broadcastChanges();
 
@@ -378,7 +495,7 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
         } else {
             player.sendSystemMessage(Component.translatable("message.fast.pawnshop.trade.nothing"));
         }
-        // 预算花光也不送客 —— 玩家点「下一位」才走
+        // 预算花光也不送客 —— 玩家点「送客」才走
     }
 
     /** 关界面时把买家货架上没卖掉的货退回背包，别让物品卡在容器里丢掉。 */
@@ -421,14 +538,19 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
         if (trader == null) {
             return;
         }
+        // 清仓客人：市值 / 批发价 / 单价一律不同步，界面上只剩一个整批报价
+        boolean liquidation = trader.kind() == PawnshopTrader.LIQUIDATION;
         data[dataKind] = trader.kind();
         data[dataBudget] = trader.budget();
         data[dataWallet] = owner instanceof ServerPlayer serverPlayer ? StarSilver.wallet(serverPlayer) : 0;
-        data[dataBundle] = trader.bundlePrice();
-        data[dataWholesale] = trader.wholesalePrice();
+        data[dataBundle] = liquidation ? 0 : trader.bundlePrice();
+        data[dataWholesale] = liquidation ? 0 : trader.wholesalePrice();
         data[dataCustomersLeft] = owner instanceof ServerPlayer serverPlayer
                 ? PawnshopLedger.customersLeft(serverPlayer) : 0;
         data[dataCategory] = PawnshopCategories.synced().indexOf(trader.category());
+        data[dataLiquidationQuote] = liquidation ? trader.liquidationQuote() : 0;
+        data[dataLiquidationIdentity] = liquidation ? trader.liquidation().identityIndex() : 0;
+        data[dataLiquidationMood] = liquidation ? trader.liquidation().moodIndex() : 0;
         // 价表按买家上架区的最大容量留满，客户端/服务端的 dataCount 才固定不变
         boolean buyerMode = trader.kind() == PawnshopTrader.BUYER;
         List<ItemStack> stock = buyerMode ? List.of() : trader.shelf();
@@ -436,11 +558,12 @@ public class PawnshopTradeMenu extends AbstractContainerMenu {
             ItemStack stack = buyerMode
                     ? shelf.getItem(i)
                     : (i < stock.size() ? stock.get(i) : ItemStack.EMPTY);
-            data[dataPriceBase + i] = com.main.fast.pawnshop.pricing.PawnshopPricing.unitPrice(
-                    owner, trader, stack,
-                    trader.kind() == PawnshopTrader.BUYER
-                            ? com.main.fast.pawnshop.pricing.PriceSide.SELL
-                            : com.main.fast.pawnshop.pricing.PriceSide.BUY);
+            data[dataPriceBase + i] = liquidation ? 0
+                    : com.main.fast.pawnshop.pricing.PawnshopPricing.unitPrice(
+                            owner, trader, stack,
+                            trader.kind() == PawnshopTrader.BUYER
+                                    ? com.main.fast.pawnshop.pricing.PriceSide.SELL
+                                    : com.main.fast.pawnshop.pricing.PriceSide.BUY);
         }
     }
 

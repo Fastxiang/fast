@@ -1,0 +1,6 @@
+{
+  "parent": "fast:item/twin_blade_base",
+  "loader": "fast:twin_blade",
+  "twin": true,
+  "style": "Elucidator"
+}

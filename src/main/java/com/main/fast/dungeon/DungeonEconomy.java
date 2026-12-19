@@ -92,9 +92,17 @@ final class DungeonEconomy {
 
     /** 首通额外钱币（只有首通才给，固定数额，不吃掉落加成） */
     static int firstClearBonus(String dungeonId) {
+        return firstClearBonus(dungeonId, DungeonDifficulty.NORMAL);
+    }
+
+    /** 首通额外钱币（按难度倍率缩放：困难 ×1.25、地狱 ×1.5625，向下取整） */
+    static int firstClearBonus(String dungeonId, DungeonDifficulty difficulty) {
         int chapter = chapterOf(dungeonId);
         if (chapter <= 0) return 0;
-        return isBoss(dungeonId) ? bossFirstCoins[chapter] : normalFirstCoins[chapter];
+        int base = isBoss(dungeonId) ? bossFirstCoins[chapter] : normalFirstCoins[chapter];
+        double multiplier = (difficulty == null ? DungeonDifficulty.NORMAL : difficulty)
+                .getFirstClearMultiplier();
+        return (int) Math.floor(base * multiplier);
     }
 
     /** 基础钱币（每次通关都给，吃掉落加成） */
@@ -114,7 +122,8 @@ final class DungeonEconomy {
         if (owner == null) return false;
         MinecraftServer server = owner.getServer();
         if (server == null) return false;
-        return !ArenaProgress.get(server).isCleared(owner.getUUID(), instance.getType());
+        return !ArenaProgress.get(server).isCleared(owner.getUUID(),
+                instance.getDifficulty().storageId(instance.getType()));
     }
 
     /** 开启者的副本掉落加成（100% = 1.0；拿不到人时按 1.0） */
@@ -127,6 +136,15 @@ final class DungeonEconomy {
     }
 
     /**
+     * 这次副本的总奖励倍率 = 开启者的掉落加成属性 × 难度奖励基础乘区。
+     *
+     * <p>难度奖励百分比是基础乘区：普通 1.0、困难 1.5、地狱 2.25。</p>
+     */
+    static double rewardBonus(DungeonInstance instance) {
+        return lootBonus(instance) * instance.getDifficulty().getRewardMultiplier();
+    }
+
+    /**
      * 这次通关实际给多少钱币：基础钱币吃加成，首通时再额外加一笔固定的首通奖励。
      *
      * <pre>
@@ -135,9 +153,9 @@ final class DungeonEconomy {
      * </pre>
      */
     static int coinReward(DungeonInstance instance) {
-        int coins = (int) Math.floor(baseCoins(instance.getType()) * lootBonus(instance));
+        int coins = (int) Math.floor(baseCoins(instance.getType()) * rewardBonus(instance));
         if (isFirstClear(instance)) {
-            coins += firstClearBonus(instance.getType());
+            coins += firstClearBonus(instance.getType(), instance.getDifficulty());
         }
         return coins;
     }

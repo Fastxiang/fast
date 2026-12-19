@@ -1,0 +1,14 @@
+﻿125
+{
+
+  "rarity.common.name": "����",
+
+  "rarity.uncommon.name": "�ټ�",
+
+  "rarity.rare.name": "ϡ��",
+
+  "rarity.epic.name": "ʷʫ"
+
+}
+keys 4
+[]

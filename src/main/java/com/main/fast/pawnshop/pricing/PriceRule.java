@@ -15,8 +15,22 @@ public interface PriceRule {
     /** 唯一 id（重复注册会覆盖，方便热调）。 */
     String id();
 
+    /** 界面上显示的名字（默认用 id）；内置规则会换成「收购价」这类中文名。 */
+    default net.minecraft.network.chat.Component label() {
+        return net.minecraft.network.chat.Component.literal(id());
+    }
+
     /** 这条规则对这件货、这场交易生不生效。 */
     default boolean applies(PriceContext context, ItemStack stack) {
+        return true;
+    }
+
+    /**
+     * 是否在交易界面的「价格修正行」列出。
+     *
+     * <p>随机事件这类需要改由物品 tooltip 展示的规则返回 {@code false}，不写进收购价那一栏。</p>
+     */
+    default boolean showInAdjustments() {
         return true;
     }
 
@@ -34,11 +48,24 @@ public interface PriceRule {
      */
     static PriceRule simple(String id, float multiplier,
                             BiPredicate<PriceContext, ItemStack> filter) {
+        return simple(id, null, multiplier, filter);
+    }
+
+    /** 同上，但给界面指定一个翻译键当名字（如收购商的「收购价」）。 */
+    static PriceRule simple(String id, String labelKey, float multiplier,
+                            BiPredicate<PriceContext, ItemStack> filter) {
         final BiPredicate<PriceContext, ItemStack> guard = filter;
         return new PriceRule() {
             @Override
             public String id() {
                 return id;
+            }
+
+            @Override
+            public net.minecraft.network.chat.Component label() {
+                return labelKey == null
+                        ? net.minecraft.network.chat.Component.literal(id)
+                        : net.minecraft.network.chat.Component.translatable(labelKey);
             }
 
             @Override

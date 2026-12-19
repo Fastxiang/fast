@@ -72,6 +72,8 @@ public final class PawnshopCategories {
      * 原矿不管手写表怎么写，都<b>强制</b>算「材料 + 矿物」，见 {@link #isRawOre}。</p>
      */
     public static final String mineral = "矿物";
+    /** 存储：精妙存储的箱子与升级，和材料分开走。 */
+    public static final String storage = "存储";
 
     // ---- 食材细分 ----
     /** 陆生动物肉。 */
@@ -92,6 +94,8 @@ public final class PawnshopCategories {
 
     // ---- 装备（只用于 tooltip 显示，不参与买卖分派） ----
     public static final String weapon = "武器";
+    /** 机械动力那一套：齿轮、传动件、机械材料（荷取的货都算这一类）。 */
+    public static final String mechanical = "机械";
     public static final String tool = "工具";
     public static final String armor = "饰品";
     /** 盾牌：原版盾和匠魂盾都归这一类（不是饰品、也不是武器）。 */
@@ -112,6 +116,22 @@ public final class PawnshopCategories {
     public static final String misc = "杂货";
 
     /**
+     * 旧货：清仓客人整批卖的那种未处理货。
+     *
+     * <p>单独一类，<b>不写进 {@link #tradeable()}</b> —— 普通买家不主动买；
+     * 也不参与任何卖家配货池（{@code PawnshopPrices#pool()} 已经把它们排掉）。
+     * 只有收购商用 {@link #any} 收，价格走 {@code PawnshopPrices#priceOf} 的基础参考价。</p>
+     */
+    public static final String junk = "旧货";
+
+    /**
+     * 收藏：固定 id 的收藏品与「部分看起来像收藏品的末影饰品」。
+     *
+     * <p>只用来标记和定价，不进普通买卖分派 —— 玩家想变现只能卖给什么都收的收购商。</p>
+     */
+    public static final String collectible = "收藏";
+
+    /**
      * 品类的显示名（翻译键）。品类常量本身是数据 id（写进 data.json、跨端同步），不能直接改，
      * 所以显示时经这里换成翻译键；未知品类原样显示。
      */
@@ -129,6 +149,7 @@ public final class PawnshopCategories {
             case foodMaterial -> "pawnshop.category.food_material";
             case material -> "pawnshop.category.material";
             case mineral -> "pawnshop.category.mineral";
+            case storage -> "pawnshop.category.storage";
             case meat -> "pawnshop.category.meat";
             case seafood -> "pawnshop.category.seafood";
             case eggDairy -> "pawnshop.category.egg_dairy";
@@ -140,9 +161,11 @@ public final class PawnshopCategories {
             case insect -> "pawnshop.category.insect";
             case weapon -> "pawnshop.category.weapon";
             case tool -> "pawnshop.category.tool";
+            case mechanical -> "pawnshop.category.mechanical";
             case armor -> "pawnshop.category.armor";
             case cooked -> "pawnshop.category.cooked";
             case any -> "pawnshop.category.any";
+            case junk -> "pawnshop.category.junk";
             case misc -> "pawnshop.category.misc";
             default -> null;
         };
@@ -154,7 +177,7 @@ public final class PawnshopCategories {
      * <p>「食物原料」不在这里 —— 普通买家只收能吃的食物和材料，原料由厨师牌卖家供货，
      * 没有对应买家（玩家筛出来的面粉、稻米穗自己留着做菜）。</p>
      */
-    private static final List<String> tradeable = List.of(food, material);
+    private static final List<String> tradeable = List.of(food, material, weapon, storage);
 
     /**
      * 会随交易界面同步的品类（{@link #tradeable} + {@link #any}）。
@@ -166,7 +189,7 @@ public final class PawnshopCategories {
     private static final net.minecraft.tags.TagKey<Item> forgeShields =
             net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("forge", "tools/shields"));
 
-    private static final List<String> synced = List.of(food, material, weapon, shield, any);
+    private static final List<String> synced = List.of(food, material, weapon, shield, any, storage);
 
     /** 动物性食材：命中任意一个就算「肉类原料」。 */
     private static final List<String> animalCategories = List.of(meat, seafood, eggDairy, insect);
@@ -266,6 +289,19 @@ public final class PawnshopCategories {
 
         Set<String> categories = new LinkedHashSet<>(manualFor(stack));
 
+        // 旧货只有「旧货」一类：不参与原矿 / 匠魂 / 工具 / 食物判定，
+        // 免得带 forge 标签的旧货被矿物商人当成原矿、或者被厨师当成食材
+        if (stack.getItem() instanceof com.main.fast.pawnshop.junk.JunkItem) {
+            categories.add(junk);
+            return List.copyOf(categories);
+        }
+
+        // 收藏品只有「收藏」一类：可卖可摆，但普通买家不会把它当材料/食物收
+        if (com.main.fast.pawnshop.collectible.PawnshopCollectibles.isCollectible(stack)) {
+            categories.add(collectible);
+            return List.copyOf(categories);
+        }
+
         // 原矿必定算「材料 + 矿物」：不看手写表，模组新加的粗矿也自动跟上
         if (isRawOre(stack)) {
             categories.add(material);
@@ -277,6 +313,10 @@ public final class PawnshopCategories {
         }
 
         Item item = stack.getItem();
+        // 精妙存储的箱子与堆叠升级单独归「存储」，不进材料池
+        if (isStorageItem(item)) {
+            categories.add(storage);
+        }
         if (item instanceof SwordItem) {
             categories.add(weapon);
         } else if (item instanceof AxeItem) {
@@ -337,6 +377,19 @@ public final class PawnshopCategories {
             return categories.contains(food);
         }
         return categories.contains(group);
+    }
+
+    /** 精妙存储的箱子与升级：统一归「存储」大类。 */
+    private static final Set<String> storageItemIds = Set.of(
+            "sophisticatedstorage:chest",
+            "sophisticatedstorage:iron_chest",
+            "sophisticatedstorage:gold_chest",
+            "sophisticatedstorage:diamond_chest",
+            "sophisticatedstorage:stack_upgrade_tier_1");
+
+    private static boolean isStorageItem(Item item) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        return id != null && storageItemIds.contains(id.toString());
     }
 
     /** 是不是做好的菜（烹饪配方的产物）。 */

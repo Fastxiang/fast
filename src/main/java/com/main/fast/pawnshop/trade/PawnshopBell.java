@@ -20,13 +20,14 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.List;
-
 /**
  * 接客铃：机械动力的桌面铃（{@code create:desk_bell}），由玩家自己摆，右键开张。
  *
  * <p>模组不再自动往柜台上放铃，只在玩家第一次进店时把铃塞进背包（没装 Create 就发原版钟）。
  * 判定只看「当铺维度 + 在自己槽位内 + 方块是铃」，摆在店里哪儿都认。</p>
+ *
+ * <p>按一下就是「下一位」：店里还站着客人就先自动送客（和交易界面的「送客」同一个动作），
+ * 再请名单上的下一位进门，不用玩家先进界面把人赶走。</p>
  */
 @Mod.EventBusSubscriber(modid = Fast.MODID)
 public final class PawnshopBell {
@@ -55,10 +56,10 @@ public final class PawnshopBell {
 
     /** 第一次进店时发一只；之后不再补（丢了可以 /pawnshop bell 再拿）。 */
     public static void giveBell(ServerPlayer player) {
-        if (player.getPersistentData().getBoolean("FastPawnshopBell")) {
+        if (com.main.fast.pawnshop.PawnshopPlayerState.flag(player, "FastPawnshopBell")) {
             return;
         }
-        player.getPersistentData().putBoolean("FastPawnshopBell", true);
+        com.main.fast.pawnshop.PawnshopPlayerState.setFlag(player, "FastPawnshopBell");
         giveBellStack(player);
     }
 
@@ -67,7 +68,6 @@ public final class PawnshopBell {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
-        player.sendSystemMessage(Component.translatable("message.fast.pawnshop.bell_given"));
     }
 
     /** 是不是接客铃（Create 桌面铃或原版钟）。 */
@@ -102,11 +102,25 @@ public final class PawnshopBell {
         event.setCanceled(true);
         level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 0.7F, 1.1F);
 
-        // 顾客现在站在店门前的街上，离柜台有十几格，按队伍 + 距离找
-        List<PawnshopTrader> waiting = PawnshopCustomerSpawner.waiting(level, player);
-        if (!waiting.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("message.fast.pawnshop.bell_busy"));
+        // 讲台已经打烊、还没睡觉过天：不能再叫新客人
+        PawnshopTradeData.Account account = StarSilver.account(player);
+        PawnshopLedger.ensure(player, account);
+        if (account.closedToday) {
+            player.sendSystemMessage(Component.translatable("message.fast.pawnshop.bell_closed"));
             return;
+        }
+
+        // 按铃就是「下一位」：店里还站着客人就先自动送客，再叫下一位进门
+        for (PawnshopTrader trader : PawnshopCustomerSpawner.waiting(level, player)) {
+            trader.leave();
+        }
+
+        // 睡醒后的新一天：第一次按铃才算开业。展示柜买家名单在这一刻定死，
+        // 开业前摆进柜子的东西都算数，开业后再改要等次日。
+        if (!account.openedToday) {
+            account.openedToday = true;
+            PawnshopTradeData.get(player.server).markDirty();
+            PawnshopRoster.extras(player);
         }
 
         PawnshopCustomerSpawner.summon(player, pos);

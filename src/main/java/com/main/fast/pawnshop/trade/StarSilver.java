@@ -28,7 +28,8 @@ public final class StarSilver {
     public static PawnshopTradeData.Account account(ServerPlayer player) {
         UUID team = teamId(player);
         int members = PawnshopTeams.memberCount(player);
-        return PawnshopTradeData.get(player.server).account(team, members);
+        // 队伍还没有账本时继承队长的（营业日/星银等以队长为准）
+        return PawnshopTradeData.get(player.server).account(team, members, PawnshopTeams.owner(player));
     }
 
     public static int wallet(ServerPlayer player) {
@@ -63,9 +64,9 @@ public final class StarSilver {
         return scale(PawnshopTeams.memberCount(player));
     }
 
-    /** 每周租金（基础 200 × 人数）。 */
+    /** 每周租金（基础 500 × 人数）。 */
     public static int rent(ServerPlayer player) {
-        return 200 * scale(player);
+        return 500 * scale(player);
     }
 
     /** 每周需求额（基础 500 成交额 × 人数）。 */

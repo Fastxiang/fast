@@ -40,12 +40,20 @@ public final class PawnshopGenerator {
             int streetIndex = Math.floorDiv(player.getBlockX(), PawnshopLayout.streetLength);
             for (int offset = -lookAhead; offset <= lookAhead; offset++) {
                 int index = streetIndex + offset;
-                if (index < 0 || data.isGenerated(index)) {
+                if (index < 0 || data.isStepped(index)) {
                     continue;
                 }
-                if (PawnshopStructure.placeStreet(level, index)) {
+                if (!data.isGenerated(index)) {
+                    // 一次只贴一段，避免传送瞬间卡顿；失败就留到下一轮再试
+                    if (!PawnshopStructure.placeStreet(level, index)) {
+                        break;
+                    }
                     data.markGenerated(index);
+                } else {
+                    // 旧存档里已经铺过的街区：补一次两侧台阶，掉下去还能走回街上
+                    PawnshopStructure.ensureSteps(level, index);
                 }
+                data.markStepped(index);
                 break;
             }
         }

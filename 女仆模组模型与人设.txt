@@ -1,0 +1,450 @@
+女仆模组（Touhou Little Maid / 东方小女仆）模型与东方角色人设清单
+
+来源：touhoulittlemaid-1.5.3-forge+mc1.20.1.jar 内置模型包（tlm_custom_pack）
+说明：中文名与「人设」均取自模组内置模型包自带的文本；同一角色的换装/差分模型会归到同一人设下。
+
+============================================================
+【模型包】东方 Project 模型（touhou_little_maid）  共 154 个模型
+============================================================
+  touhou_little_maid:hakurei_reimu    博丽灵梦
+  touhou_little_maid:hakurei_reimu_2    博丽灵梦
+  touhou_little_maid:hakurei_reimu_type_b    博丽灵梦
+  touhou_little_maid:kirisame_marisa    雾雨魔理沙
+  touhou_little_maid:kirisame_marisa_2    雾雨魔理沙
+  touhou_little_maid:rumia    露米娅
+  touhou_little_maid:daiyousei    大妖精
+  touhou_little_maid:cirno    琪露诺
+  touhou_little_maid:cirno_maid    琪露诺
+  touhou_little_maid:cirno_tan    琪露诺
+  touhou_little_maid:cirno_slim    琪露诺
+  touhou_little_maid:hong_meiling    红美铃
+  touhou_little_maid:koakuma    小恶魔
+  touhou_little_maid:patchouli_knowledge    帕秋莉·诺蕾姬
+  touhou_little_maid:patchouli_knowledge_2    帕秋莉·诺蕾姬
+  touhou_little_maid:izayoi_sakuya    十六夜咲夜
+  touhou_little_maid:remilia_scarlet    蕾米莉亚·斯卡蕾特
+  touhou_little_maid:remilia_scarlet_2    蕾米莉亚·斯卡蕾特
+  touhou_little_maid:flandre_scarlet    芙兰朵露·斯卡蕾特
+  touhou_little_maid:letty_whiterock    蕾蒂·霍瓦特洛克
+  touhou_little_maid:chen    橙
+  touhou_little_maid:alice_margatroid    爱丽丝·玛格特洛依德
+  touhou_little_maid:shanghai_doll    上海人形
+  touhou_little_maid:hourai_doll    蓬莱人形
+  touhou_little_maid:goliath_doll    歌利亚人偶
+  touhou_little_maid:lily_white    莉莉霍瓦特
+  touhou_little_maid:lily_black    莉莉霍瓦特（黑）
+  touhou_little_maid:lunasa_prismriver    露娜萨·普莉兹姆利巴
+  touhou_little_maid:merlin_prismriver    梅露兰·普莉兹姆利巴
+  touhou_little_maid:lyrica_prismriver    莉莉卡·普莉兹姆利巴
+  touhou_little_maid:konpaku_youmu    魂魄妖梦
+  touhou_little_maid:saigyouji_yuyuko    西行寺幽幽子
+  touhou_little_maid:yakumo_ran    八云蓝
+  touhou_little_maid:yukari_yakumo    八云紫
+  touhou_little_maid:ibuki_suika    伊吹萃香
+  touhou_little_maid:wriggle_nightbug    莉格露·奈特巴格
+  touhou_little_maid:mystia_lorelei    米斯蒂娅·萝蕾拉
+  touhou_little_maid:keine_kamishirasawa    上白泽慧音
+  touhou_little_maid:keine_kamishirasawa_2    上白泽慧音
+  touhou_little_maid:tewi_inaba    因幡帝
+  touhou_little_maid:reisen_udongein_inaba    铃仙·优昙华院·因幡
+  touhou_little_maid:yagokoro_eirin    八意永琳
+  touhou_little_maid:houraisan_kaguya    蓬莱山辉夜
+  touhou_little_maid:fujiwara_no_mokou    藤原妹红
+  touhou_little_maid:syameimaru_aya    射命丸文
+  touhou_little_maid:medicine_melancholy    梅蒂欣·梅兰可莉
+  touhou_little_maid:kazami_yuka    风见幽香
+  touhou_little_maid:onozuka_komachi    小野塚小町
+  touhou_little_maid:shikieiki_yamaxanadu    四季映姬·亚玛萨那度
+  touhou_little_maid:aki_sizuha    秋静叶
+  touhou_little_maid:minoriko_aki    秋穰子
+  touhou_little_maid:kagiyama_hina    键山雏
+  touhou_little_maid:kawasiro_nitori    河城荷取
+  touhou_little_maid:inubashiri_momizi    犬走椛
+  touhou_little_maid:kochiya_sanae    东风谷早苗
+  touhou_little_maid:yasaka_kanako    八坂神奈子
+  touhou_little_maid:moriya_suwako    洩矢诹访子
+  touhou_little_maid:nagae_iku    永江衣玖
+  touhou_little_maid:hinanawi_tenshi    比那名居天子
+  touhou_little_maid:kisume    琪斯美
+  touhou_little_maid:kurodani_yamame    黑谷山女
+  touhou_little_maid:mizuhashi_parsee    水桥帕露西
+  touhou_little_maid:hoshiguma_yugi    星熊勇仪
+  touhou_little_maid:komeiji_satori    古明地觉
+  touhou_little_maid:kaenbyou_rin    火焰猫燐
+  touhou_little_maid:reiuji_utsuho    灵乌路空
+  touhou_little_maid:komeiji_koishi    古明地恋
+  touhou_little_maid:komeiji_koishi_2    古明地恋
+  touhou_little_maid:nazrin    娜兹玲
+  touhou_little_maid:tatara_kogasa    多多良小伞
+  touhou_little_maid:kumoi_ichirin    云居一轮
+  touhou_little_maid:murasa_minamitsu    村纱水蜜
+  touhou_little_maid:toramaru_shou    寅丸星
+  touhou_little_maid:hijiri_byakuren    圣白莲
+  touhou_little_maid:houjuu_nue    封兽鵺
+  touhou_little_maid:himekaidou_hatate    姬海棠果
+  touhou_little_maid:kasodani_kyouko    幽谷响子
+  touhou_little_maid:miyako_yoshika    宫古芳香
+  touhou_little_maid:kaku_seiga    霍青娥
+  touhou_little_maid:mononobe_no_futo    物部布都
+  touhou_little_maid:toyosatomimi_no_miko    丰聪耳神子
+  touhou_little_maid:soga_no_toziko    苏我屠自古
+  touhou_little_maid:hata_no_kokoro    秦心
+  touhou_little_maid:hutatsuiwa_mamizou    二岩猯藏
+  touhou_little_maid:wakasagihime    若鹭姬
+  touhou_little_maid:sekibanki    赤蛮奇
+  touhou_little_maid:imaizumi_kagerou    今泉影狼
+  touhou_little_maid:tsukumo_yatsuhashi    九十九八桥
+  touhou_little_maid:tsukumo_benben    九十九弁弁
+  touhou_little_maid:kijin_seija    鬼人正邪
+  touhou_little_maid:sukuna_shinmyoumaru    少名针妙丸
+  touhou_little_maid:horikawa_raiko    堀川雷鼓
+  touhou_little_maid:usami_sumireko    宇佐见堇子
+  touhou_little_maid:seiran    清兰
+  touhou_little_maid:ringo    铃瑚
+  touhou_little_maid:doremy_sweet    哆来咪·苏伊特
+  touhou_little_maid:kisin_sagume    稀神探女
+  touhou_little_maid:clownpiece    克劳恩皮丝
+  touhou_little_maid:junko    纯狐
+  touhou_little_maid:hecatia_lapislazuli    赫卡提亚·拉碧斯拉祖利
+  touhou_little_maid:yorigami_jyoon    依神女苑
+  touhou_little_maid:yorigami_shion    依神紫苑
+  touhou_little_maid:eternity_larva    爱塔妮缇拉尔瓦
+  touhou_little_maid:sakata_nemuno    坂田合欢
+  touhou_little_maid:komano_aunn    高丽野阿吽
+  touhou_little_maid:yatadera_narumi    矢田寺成美
+  touhou_little_maid:nishida_satono    尔子田里乃
+  touhou_little_maid:teireid_mai    丁礼田舞
+  touhou_little_maid:matara_okina    摩多罗隐岐奈
+  touhou_little_maid:ebisu_eika    戎璎花
+  touhou_little_maid:ushizaki_urumi    牛崎润美
+  touhou_little_maid:niwatari_kutaka    庭渡久侘歌
+  touhou_little_maid:kitcho_yachie    吉吊八千慧
+  touhou_little_maid:joutougu_mayumi    杖刀偶磨弓
+  touhou_little_maid:haniyasushin_keiki    埴安神袿姬
+  touhou_little_maid:kurokoma_saki    骊驹早鬼
+  touhou_little_maid:toutetsu_yuma    饕餮尤魔
+  touhou_little_maid:goutokuzi_mike    豪德寺三花
+  touhou_little_maid:yamashiro_takane    山城高岭
+  touhou_little_maid:komakusa_sannyo    驹草山如
+  touhou_little_maid:tamatsukuri_misumaru    玉造魅须丸
+  touhou_little_maid:kudamaki_tsukasa    菅牧典
+  touhou_little_maid:iizunamaru_megumu    饭纲丸龙
+  touhou_little_maid:tenkyu_chimata    天弓千亦
+  touhou_little_maid:himemushi_momoyo    姬虫百百世
+  touhou_little_maid:son_biten    孙美天
+  touhou_little_maid:mitsugashira_enoko    三头慧之子
+  touhou_little_maid:tenkajin_chiyari    天火人血枪
+  touhou_little_maid:yomotsu_hisami    豫母都日狭美
+  touhou_little_maid:nippaku_zanmu    日白残无
+  touhou_little_maid:ubame_chirizuka    尘塚姥芽
+  touhou_little_maid:chimi_houjuu    封兽魑魅
+  touhou_little_maid:nareko_michigami    道神驯子
+  touhou_little_maid:yuiman_asama    维缦·浅间
+  touhou_little_maid:ariya_iwanaga    磐永阿梨夜
+  touhou_little_maid:watari_nina    渡里贝子
+  touhou_little_maid:morichika_rinnosuke    森近霖之助
+  touhou_little_maid:tokiko    朱鹭子
+  touhou_little_maid:sunny_milk    桑尼米尔克
+  touhou_little_maid:luna_child    露娜切露德
+  touhou_little_maid:star_sapphire    斯塔萨菲雅
+  touhou_little_maid:watatsuki_no_toyohime    绵月丰姬
+  touhou_little_maid:watatsuki_no_yorihime    绵月依姬
+  touhou_little_maid:reisen    铃仙二号
+  touhou_little_maid:hieda_no_akyuu    稗田阿求
+  touhou_little_maid:ibaraki_kasen    茨木华扇
+  touhou_little_maid:ibaraki_kasen_2    茨木华扇
+  touhou_little_maid:motoori_kosuzu    本居小铃
+  touhou_little_maid:miyadeguchi_mizuchi    宫出口瑞灵
+  touhou_little_maid:miyoi_okunoda    奥野田美宵
+  touhou_little_maid:usami_renko    宇佐见莲子
+  touhou_little_maid:maribel_hearn    玛艾露贝莉·赫恩
+  touhou_little_maid:satsuki_rin    冴月麟
+  touhou_little_maid:moesumika    touhou_little_maid:moesumika
+
+============================================================
+【模型包】东方 Project 模型（touhou_little_maid_old）  共 34 个模型
+============================================================
+  touhou_little_maid_old:reimu_hakurei    博丽灵梦
+  touhou_little_maid_old:singyoku2    神玉（第二形态）
+  touhou_little_maid_old:singyoku3    神玉（第三形态）
+  touhou_little_maid_old:mima    魅魔
+  touhou_little_maid_old:kikuri    菊理
+  touhou_little_maid_old:konngara    矜羯罗
+  touhou_little_maid_old:yuugen_magan    幽幻魔眼
+  touhou_little_maid_old:elis    依莉斯
+  touhou_little_maid_old:sariel    萨丽爱尔
+  touhou_little_maid_old:genjii    玄爷
+  touhou_little_maid_old:rika    里香
+  touhou_little_maid_old:meira    明罗
+  touhou_little_maid_old:kirisame_marisa    雾雨魔理沙
+  touhou_little_maid_old:ellen    爱莲
+  touhou_little_maid_old:kotohime    小兔姬
+  touhou_little_maid_old:kana_anaberal    卡娜·安娜贝拉尔
+  touhou_little_maid_old:rikako_asakura    朝仓理香子
+  touhou_little_maid_old:chiyuri_kitashirakawa    北白河千百合
+  touhou_little_maid_old:yumemi_okazaki    冈崎梦美
+  touhou_little_maid_old:orange    奥莲姬
+  touhou_little_maid_old:kurumi    胡桃
+  touhou_little_maid_old:elly    艾丽
+  touhou_little_maid_old:yuuka_old    幽香（旧作）
+  touhou_little_maid_old:mugetsu    梦月
+  touhou_little_maid_old:gengetsu    幻月
+  touhou_little_maid_old:sara    萨拉
+  touhou_little_maid_old:louise    露易兹
+  touhou_little_maid_old:alice    爱丽丝
+  touhou_little_maid_old:yuki    雪
+  touhou_little_maid_old:mai    舞
+  touhou_little_maid_old:yumeko    梦子
+  touhou_little_maid_old:shinki    神绮
+  touhou_little_maid_old:ruukoto    留琴
+  touhou_little_maid_old:trump_king    Ex面道中BOSS
+
+============================================================
+【模型包】西方 Project 模型（touhou_little_maid_seihou）  共 5 个模型
+============================================================
+  touhou_little_maid_seihou:vivit    VIVIT
+  touhou_little_maid_seihou:vivit_2    VIVIT
+  touhou_little_maid_seihou:milia    米莉亚
+  touhou_little_maid_seihou:mei    冥
+  touhou_little_maid_seihou:mai    舞
+
+============================================================
+【模型包】Minecraft 模型包（minecraft_15th）  共 4 个模型
+============================================================
+  minecraft_15th:alex    艾利克斯
+  minecraft_15th:rana    拉娜
+  minecraft_15th:natalie    娜塔莉
+  minecraft_15th:dawn    道恩
+
+============================================================
+【模型包】作者丨贡献者（authors_and_credits）  共 10 个模型
+============================================================
+  authors_and_credits:wine_fox_maid    酒狐女仆
+  authors_and_credits:wine_fox_taisho    大正酒狐
+  authors_and_credits:sazuki    皋月
+  authors_and_credits:pajinyi    帕金伊
+  authors_and_credits:fledge    Fledge
+  authors_and_credits:clocklalier    克拉勒尔·蒲英花
+  authors_and_credits:cyra    Cyra
+  authors_and_credits:cyra_pow_wow    Cyra
+  authors_and_credits:mory_chan    Mory Chan
+  authors_and_credits:flower_candy    芙洛薇凯蒂
+
+============================================================
+【模型包】Geckolib 模型（geckolib）  共 27 个模型
+============================================================
+  geckolib:winefox    大正女仆酒狐
+  geckolib:winefox_blue    大正女仆酒狐
+  geckolib:winefox_nine_tailed    酒尾狐
+  geckolib:winefox_hanfu    汉服酒狐
+  geckolib:winefox_new_year    新春酒狐
+  geckolib:winefox_jk    JK 酒狐
+  geckolib:winefox_astronaut    宇航员酒狐
+  geckolib:winefox_kongfu    功夫酒狐
+  geckolib:winefox_magical    魔法酒狐
+  geckolib:winefox_saint    圣女酒狐
+  geckolib:winefox_elf    精灵酒狐
+  geckolib:winefox_salesperson    店员酒狐
+  geckolib:winefox_little    小酒狐
+  geckolib:winefox_matured    大酒狐
+  geckolib:winefox_momo    莫莫酒狐
+  geckolib:winefox_wedding    花嫁酒狐
+  geckolib:winefox_tactics    战术酒狐
+  geckolib:winefox_mini    迷你酒狐
+  geckolib:winefox_survivor    幸存者酒狐
+  geckolib:sta    斯塔·柏
+  geckolib:zhiban    纸板狐
+  geckolib:zhiban_hanfu    纸板狐
+  geckolib:zhiban_new_year    纸板狐
+  geckolib:hailuo_new_year    海螺螺
+  geckolib:kluonoa    K螺诺亚
+  geckolib:foxmaid    狐巫女
+  geckolib:rice_cake_fox    年糕狐
+
+模型总数：234
+
+
+############################################################
+二、自带东方角色人设（按角色去重）
+############################################################
+博丽灵梦：§7乐园的巫女
+雾雨魔理沙：§7普通的魔法使
+露米娅：§7宵暗的妖怪
+大妖精：§7现身于雾中的妖精
+琪露诺：§7冰之妖精
+红美铃：§7华人小姑娘
+小恶魔：§7就职于尘封图书馆的魔物
+帕秋莉·诺蕾姬：§7不动的大图书馆
+十六夜咲夜：§7红魔馆的女仆
+蕾米莉亚·斯卡蕾特：§7红色恶魔
+芙兰朵露·斯卡蕾特：§7恶魔之妹
+蕾蒂·霍瓦特洛克：§7冬天的遗忘之物
+橙：§7凶兆的黑猫
+爱丽丝·玛格特洛依德：§7七色的人偶使
+上海人形：爱丽丝操控的人偶之一，擅长近身战与投掷攻击，沉默而忠诚。
+蓬莱人形：爱丽丝的人偶之一，负责远程弹幕支援，与上海人形是搭档。
+歌利亚人偶：爱丽丝的大型力量型人偶，体型巨大、动作沉重，用于压制敌人。
+莉莉霍瓦特：§7运送春天的妖精
+莉莉霍瓦特（黑）：§7运送春天的妖精
+露娜萨·普莉兹姆利巴：§7骚灵提琴手
+梅露兰·普莉兹姆利巴：§7骚灵小号手
+莉莉卡·普莉兹姆利巴：§7骚灵键盘手
+魂魄妖梦：§7半人半灵的园艺师
+西行寺幽幽子：§7华胥的亡灵
+八云蓝：§7隙间妖怪的式神
+八云紫：§7境界的妖怪
+伊吹萃香：§7小小的百鬼夜行
+莉格露·奈特巴格：§7暗中蠢动的光虫
+米斯蒂娅·萝蕾拉：§7夜雀妖怪
+上白泽慧音：§7吞食历史的半兽
+因幡帝：§7幸运的白兔
+铃仙·优昙华院·因幡：§7狂气的月兔
+八意永琳：§7月之头脑
+蓬莱山辉夜：§7永远的公主
+藤原妹红：§7蓬莱的人之形
+射命丸文：§7传统的幻想记者
+梅蒂欣·梅兰可莉：§7小小的甜蜜毒药
+风见幽香：§7四季的鲜花之主
+小野塚小町：§7三途河的引航人
+四季映姬·亚玛萨那度：§7乐园的最高裁判长
+秋静叶：§7寂寞与终焉的象征
+秋穰子：§7丰裕与收成的象征
+键山雏：§7秘神流雏
+河城荷取：§7超妖怪弹头
+犬走椛：§7下端哨戒天狗
+东风谷早苗：§7山上的新人神明
+八坂神奈子：§7山坂与湖水的化身
+洩矢诹访子：§7土著神的顶点
+永江衣玖：§7美丽的绯之衣
+比那名居天子：§7非想非非想天之女
+琪斯美：§7可怕的水井妖怪
+黑谷山女：§7昏暗洞窟中明亮的网
+水桥帕露西：§7地壳下的嫉妒心
+星熊勇仪：§7人所谈论的怪力乱神
+古明地觉：§7怨灵也为之惧怯的少女
+火焰猫燐：§7地狱的轮祸
+灵乌路空：§7难以驾驭的神之火
+古明地恋：§7紧闭的恋之瞳
+娜兹玲：§7探宝的小小大将
+多多良小伞：§7愉快的遗忘之伞
+云居一轮：§7守护与被守护的大轮
+村纱水蜜：§7水难事故的念缚灵
+寅丸星：§7毘沙门天的弟子
+圣白莲：§7被封印的大魔法师
+封兽鵺：§7未确认幻想飞行少女
+姬海棠果：§7当代的念写记者
+幽谷响子：§7诵经的山彦
+宫古芳香：§7忠诚的尸体
+霍青娥：§7穿墙的邪仙
+物部布都：§7古代日本的尸解仙
+丰聪耳神子：§7圣德道士
+苏我屠自古：§7神明后裔的亡灵
+秦心：§7表情丰富的扑克脸
+二岩猯藏：§7狸猫怪 十变化
+若鹭姬：§7栖息于淡水的人鱼
+赤蛮奇：§7辘轳首的怪奇
+今泉影狼：§7竹林的狼人
+九十九八桥：§7古旧的琴的付丧神
+九十九弁弁：§7古旧琵琶的付丧神
+鬼人正邪：§7逆袭的天邪鬼
+少名针妙丸：§7小人的后裔
+堀川雷鼓：§7梦幻的打击乐手
+宇佐见堇子：§7曝光深秘！秘封俱乐部初代会长
+清兰：§7浅葱色的 Eagle Rabbit
+铃瑚：§7橘色的 Eagle Rabbit
+哆来咪·苏伊特：§7梦之支配者
+稀神探女：§7招来口舌之祸的女神
+克劳恩皮丝：§7地狱的妖精
+纯狐：来自月都的纯粹存在，操纵纯度程度的能力，执着于向月之贤者复仇。
+赫卡提亚·拉碧斯拉祖利：§7地狱的女神
+依神女苑：§7最凶最恶的双子之妹
+依神紫苑：§7最凶最恶的双子之姐
+爱塔妮缇拉尔瓦：§7接近神的蝴蝶妖精
+坂田合欢：§7跨越浮世门关的山姥
+高丽野阿吽：§7醉心神佛的守护神兽
+矢田寺成美：§7垂迹于森林的魔法地藏
+尔子田里乃：§7过于危险的背景舞者
+丁礼田舞：§7过于危险的背景舞者
+摩多罗隐岐奈：§7究极的绝对秘神
+戎璎花：§7河原的偶像水子
+牛崎润美：§7古代鱼的携子护卫
+庭渡久侘歌：§7地狱口岸的守护神
+吉吊八千慧：§7鬼杰组组长
+杖刀偶磨弓：§7埴轮兵长
+埴安神袿姬：§7孤立无援造就的造形神
+骊驹早鬼：§7劲牙组组长
+饕餮尤魔：§7战无不胜的刚欲同盟盟主
+豪德寺三花：§7生意兴隆的吉祥物
+山城高岭：§7深山的经商妖怪
+驹草山如：§7栖息于高地的山女郎
+玉造魅须丸：§7真正的勾玉匠人
+菅牧典：§7耳边低语的邪恶白狐
+饭纲丸龙：§7鸦天狗的首领
+天弓千亦：§7无主物之神
+姬虫百百世：§7漆黑的噬龙者
+孙美天：§7小小圣域的大圣
+三头慧之子：§7死寂的刻耳柏洛斯
+天火人血枪：§7污秽的有机怪物
+豫母都日狭美：§7地狱的美貌跟踪狂
+日白残无：§7寂灭为乐之王
+尘塚姥芽：§7栖息于圣域的山姥之长
+封兽魑魅：§7原形不明的反骨妖兽
+道神驯子：§7闭门不出的圣地道祖神
+维缦·浅间：§7锦上京的命脉
+磐永阿梨夜：§7恒久の姫
+渡里贝子：§7创造虚构都市之怪
+森近霖之助：§7香霖堂店主
+朱鹭子：喜欢读书的妖怪少女，常在图书馆附近出没，性格安静怕生。
+桑尼米尔克：§7闪耀的日之光
+露娜切露德：§7静谧的月之光
+斯塔萨菲雅：§7倾泻而下的星之光
+绵月丰姬：§7连接海与山的月之公主
+绵月依姬：§7神灵附体的月之公主
+铃仙二号：月都的月兔，铃仙的同类，性格认真，常被拿来做实验与比较。
+稗田阿求：§7幻想乡的记忆
+茨木华扇：§7独臂有角的仙人
+本居小铃：§7识文解意的爱书人
+宫出口瑞灵：§7唯恐避之不及的反狱的怨灵
+奥野田美宵：§7梦幻酒家「鲵吞亭」的店花
+宇佐见莲子：秘封俱乐部成员，大学生，能凭星空判断时间与地点，好奇心旺盛。
+玛艾露贝莉·赫恩：秘封俱乐部成员，能看见境界，与八云紫有着神秘的联系。
+冴月麟：§7角色设定为二创
+神玉（第二形态）：Gatekeeper
+神玉（第三形态）：Gatekeeper
+魅魔：§7死之少女
+菊理：§7Hellish Moon
+矜羯罗：§7Astral Knight
+幽幻魔眼：§7Evil Eyes
+依莉斯：§7Innocence Devil
+萨丽爱尔：§7Angel of Death
+玄爷：§7龟
+里香：§7工程师
+明罗：§7武士
+爱莲：§7勤奋工作并梦想着恋爱的魔女
+小兔姬：§7在弹幕中梦见美的公主
+卡娜·安娜贝拉尔：§7失去梦的少女骚灵
+朝仓理香子：§7寻找梦想的科学
+北白河千百合：§7超越时空的梦幻居民
+冈崎梦美：§7梦幻传说
+奥莲姬：§7妖怪
+胡桃：§7吸血少女
+艾丽：§7馆的门卫
+幽香（旧作）：§7妖怪小姐
+梦月：§7女仆
+幻月：§7恶魔
+萨拉：§7魔界的门卫
+露易兹：§7魔界人
+爱丽丝：§7恶灵小姐
+雪：§7魔法使
+舞：§7魔法使
+梦子：§7魔界女仆
+神绮：§7魔界之神
+留琴：灵梦家的核动力女仆机器人，做事一板一眼，但常常因为能源不足掉链子。
+Ex面道中BOSS：§7二次创作中有王牌这样的称呼
+VIVIT：§7泛用型机器人
+米莉亚：§7疾风的少女
+冥：§7死亡双子
+
+东方角色数：177
+
+注：minecraft_15th、next_update_model、authors_and_credits、geckolib、littlemaid_peco 属于非东方主题模型包，只列模型、不写东方人设。

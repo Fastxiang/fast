@@ -49,6 +49,20 @@ public interface SpecialNpc {
     /** 这位 NPC 要说的话，一行一条（客户端按宽度自动折行；用翻译键，客户端自行解析语言）。 */
     List<Component> lines(ServerPlayer player, SpecialNpcHost self);
 
+    /**
+     * 这次搭话是不是「已经见过」的再次对话。
+     *
+     * <p>在 {@link #onOpen} 之前判定，用来区分首次见面和之后的寒暄。默认永远算首次。</p>
+     */
+    default boolean repeatVisit(ServerPlayer player, SpecialNpcHost self) {
+        return false;
+    }
+
+    /** 再次搭话时说的话；默认和 {@link #lines} 一样，可以覆盖成一句话的短问候。 */
+    default List<Component> repeatLines(ServerPlayer player, SpecialNpcHost self) {
+        return lines(player, self);
+    }
+
     /** 可点的额外选项；空列表表示只有「离开」。 */
     List<SpecialNpcOption> options(ServerPlayer player, SpecialNpcHost self);
 

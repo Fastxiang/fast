@@ -1,0 +1,9 @@
+{
+  "item.fast.elucidator": "Elucidator",
+  "item.fast.dark_repulser": "Dark Repulser",
+  "item.fast.twin_blades.controls": "Hold Elucidator and Dark Repulser together: left-click for a four-strike combo, right-click for Starburst Stream",
+  "difficulty.fast.normal": "Normal",
+  "difficulty.fast.hard": "Hard",
+  "difficulty.fast.hell": "Hell",
+  "message.fast.dungeon.difficulty_changed": "§eCurrent difficulty: %s"
+}

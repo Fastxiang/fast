@@ -1,0 +1,75 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="fast"
+version="0.0.1"
+displayName="Fast"
+authors="Fast_xiang"
+description="fast mod"
+
+[[dependencies.fast]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.fast]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"
+
+# Saphyra Reborn：无名守门人所在模组。现在 fast 是硬前置，
+# 名下的启动送礼/剧情（mixin）与全部结构（数据包）都由 fast 侧处理。
+[[dependencies.fast]]
+    modId="saphyra_reborn"
+    mandatory=true
+    versionRange="[1.4.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# 晴雪UI（ApricityUI）：商店界面的渲染层。
+# 均为可选依赖：缺失时商店自动回落到内置的原版风格 ShopScreen，不影响其他功能。
+# 页面脚本跑在 Rhino 上，故需要 kubejs + rhino 同时在场。
+[[dependencies.fast]]
+    modId="apricityui"
+    mandatory=false
+    versionRange="[1.2.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.fast]]
+    modId="kubejs"
+    mandatory=false
+    versionRange="[1.0.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.fast]]
+    modId="rhino"
+    mandatory=false
+    versionRange="[1.0.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# ChatBox：特殊 NPC 对话的界面。代码里直接调用它的对话框 API，必须存在。
+[[dependencies.fast]]
+    modId="chatbox"
+    mandatory=true
+    versionRange="[1.1.6,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# JEI：可选依赖。装了就把「整合包物品的获取方式」注册成一个独立分类
+# （com.main.fast.compat.jei.FastJeiPlugin，@JeiPlugin 由 JEI 自己扫描），
+# 没装时这些类不会被加载，不影响其他功能。
+[[dependencies.fast]]
+    modId="jei"
+    mandatory=false
+    versionRange="[15,)"
+    ordering="AFTER"
+    side="CLIENT"

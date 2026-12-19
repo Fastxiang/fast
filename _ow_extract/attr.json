@@ -1,0 +1,1123 @@
+{
+ "items": [
+  {
+   "id": "fast:tri_essence_orb",
+   "name": "三元灵珠",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "fast:all_attributes",
+     "value": 3.0,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:blood_pact_bulwark",
+   "name": "血契壁垒",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "minecraft:generic.max_health",
+     "value": 80.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:physical_damage_bonus",
+     "value": -0.1,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:magic_damage_bonus",
+     "value": -0.1,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:berserker_emblem",
+   "name": "狂战士战徽",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "fast:physical_damage_bonus",
+     "value": 0.05,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:magic_damage_bonus",
+     "value": -0.15,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:ascetic_beads",
+   "name": "苦行者念珠",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "minecraft:generic.attack_damage",
+     "value": -50.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast_irons_spellbooks_addition:magic_attack",
+     "value": -10.0,
+     "op": "addition"
+    },
+    {
+     "attr": "irons_spellbooks:max_mana",
+     "value": 1000.0,
+     "op": "addition"
+    },
+    {
+     "attr": "minecraft:generic.max_health",
+     "value": 50.0,
+     "op": "addition"
+    },
+    {
+     "attr": "minecraft:generic.movement_speed",
+     "value": 0.1,
+     "op": "multiply_base"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:whetstone",
+   "name": "磨刀石",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "fast_irons_spellbooks_addition:basic_physical_damage",
+     "value": 0.2,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:spell_rune_stone",
+   "name": "魔纹咒石",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "fast_irons_spellbooks_addition:basic_magic_damage",
+     "value": 0.2,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:sundering_blade",
+   "name": "破阵利刃",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "minecraft:generic.attack_damage",
+     "value": 20.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:defense",
+     "value": -2.0,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:lifedrinker_tome",
+   "name": "噬命魔典",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "fast_irons_spellbooks_addition:magic_attack",
+     "value": 20.0,
+     "op": "addition"
+    },
+    {
+     "attr": "minecraft:generic.max_health",
+     "value": -20.0,
+     "op": "addition"
+    },
+    {
+     "attr": "irons_spellbooks:max_mana",
+     "value": -300.0,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:cursed_greatshield",
+   "name": "诅咒重盾",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "fast:str",
+     "value": -6.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:agi",
+     "value": -6.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:int",
+     "value": -6.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:vit",
+     "value": -6.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:tec",
+     "value": -6.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:defense",
+     "value": 6.0,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:concealing_cloak",
+   "name": "隐匿披风",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "fast:hate_value",
+     "value": -0.2,
+     "op": "multiply_base"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:defiant_banner",
+   "name": "挑衅战旗",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "fast:hate_value",
+     "value": 0.6,
+     "op": "multiply_base"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:ember_core_crystal",
+   "name": "炎髓水晶",
+   "file": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "entries": [
+    {
+     "attr": "fast:fire_damage_bonus",
+     "value": 0.3,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:magic_damage_bonus",
+     "value": -0.15,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/ender_accessories.js",
+   "generic_alias": false
+  },
+  {
+   "id": "genericAttackBonus",
+   "name": "攻击",
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "minecraft:generic.attack_damage",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericMagicAttackBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast_irons_spellbooks_addition:magic_attack",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericStrBonus",
+   "name": "力量",
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:str",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericIntBonus",
+   "name": "智力",
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:int",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericAgiBonus",
+   "name": "敏捷",
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:agi",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericVitBonus",
+   "name": "体质",
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:vit",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericTecBonus",
+   "name": "技巧",
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:tec",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericBasicPhysicalDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast_irons_spellbooks_addition:basic_physical_damage",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericBasicMagicDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast_irons_spellbooks_addition:basic_magic_damage",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericCritChanceBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:crit_chance",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericCritDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:crit_damage",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericAttackSpeedBonus",
+   "name": "攻击速度",
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "minecraft:generic.attack_speed",
+     "value": 0.01,
+     "op": "multiply_base"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericMaxHealthBonus",
+   "name": "最大生命值",
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "minecraft:generic.max_health",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericPhysicalDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:physical_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericMagicDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:magic_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericEvocationDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:evocation_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericFireDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:fire_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericHolyDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:holy_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericEnderDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:ender_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericLightningDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:lightning_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericBloodDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:blood_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericIceDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:ice_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericNatureDamageBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:nature_damage_bonus",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericDefenseBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "fast:defense",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericMoveBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "minecraft:generic.movement_speed",
+     "value": 0.01,
+     "op": "multiply_base"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericCastingMoveSpeedBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "irons_spellbooks:casting_movespeed",
+     "value": 0.01,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericMaxManaBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "irons_spellbooks:max_mana",
+     "value": 1.0,
+     "op": "addition"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "genericCooldownReductionBonus",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_attributes.js",
+   "entries": [
+    {
+     "attr": "irons_spellbooks:cooldown_reduction",
+     "value": 0.01,
+     "op": "multiply_base"
+    }
+   ],
+   "registered": null,
+   "generic_alias": true
+  },
+  {
+   "id": "irons_spellbooks:cooldown_upgrade_orb",
+   "name": null,
+   "file": "startup_scripts/ender_chest/ender_items/generic_items.js",
+   "entries": [
+    {
+     "attr": "irons_spellbooks:cooldown_reduction",
+     "value": 0.05,
+     "op": "multiply_base"
+    }
+   ],
+   "registered": null,
+   "generic_alias": false
+  },
+  {
+   "id": "fast:guardian_heart",
+   "name": "守护者之心",
+   "file": "startup_scripts/ender_chest/ender_items/generic_items.js",
+   "entries": [
+    {
+     "attr": "fast:defense",
+     "value": 25.0,
+     "op": "addition"
+    },
+    {
+     "attr": "minecraft:generic.max_health",
+     "value": -0.2,
+     "op": "multiply_total"
+    },
+    {
+     "attr": "irons_spellbooks:cast_time_reduction",
+     "value": 0.5,
+     "op": "multiply_base"
+    },
+    {
+     "attr": "minecraft:generic.attack_speed",
+     "value": 1.5,
+     "op": "multiply_base"
+    },
+    {
+     "attr": "minecraft:generic.movement_speed",
+     "value": 1.0,
+     "op": "multiply_base"
+    },
+    {
+     "attr": "fast:dodge_chance",
+     "value": 0.2,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:crit_chance",
+     "value": 1.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:crit_damage",
+     "value": -1.5,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:dungeon_loot_bonus",
+     "value": 0.2,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/generic_items.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:forsake_loot_seal",
+   "name": "弃财战印",
+   "file": "startup_scripts/ender_chest/ender_items/generic_items.js",
+   "entries": [
+    {
+     "attr": "minecraft:generic.attack_damage",
+     "value": 40.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast_irons_spellbooks_addition:magic_attack",
+     "value": 40.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:dungeon_loot_bonus",
+     "value": -0.3,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/generic_items.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:energy_core",
+   "name": "能源核心",
+   "file": "startup_scripts/ender_chest/ender_items/mechanic/mechanic_items.js",
+   "entries": [
+    {
+     "attr": "fast:crit_chance",
+     "value": 0.2,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:crit_chance",
+     "value": 0.03,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/mechanic/mechanic_items.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:shifting_star",
+   "name": "乱序星辰",
+   "file": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "entries": [
+    {
+     "attr": "fast:all_attributes",
+     "value": 30.0,
+     "op": "addition"
+    },
+    {
+     "attr": "minecraft:generic.attack_damage",
+     "value": 120.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast_irons_spellbooks_addition:magic_attack",
+     "value": -50.0,
+     "op": "addition"
+    },
+    {
+     "attr": "minecraft:generic.attack_damage",
+     "value": -50.0,
+     "op": "addition"
+    },
+    {
+     "attr": "minecraft:generic.max_health",
+     "value": 200.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:attack_mana_restore",
+     "value": 25.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast_irons_spellbooks_addition:magic_attack",
+     "value": -20.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast_irons_spellbooks_addition:magic_attack",
+     "value": 25.0,
+     "op": "addition"
+    },
+    {
+     "attr": "irons_spellbooks:cooldown_reduction",
+     "value": 0.1,
+     "op": "multiply_base"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:swift_quill",
+   "name": "速咏羽笔",
+   "file": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "entries": [
+    {
+     "attr": "irons_spellbooks:cast_time_reduction",
+     "value": 0.1,
+     "op": "multiply_base"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:decade_covenant",
+   "name": "十贤之约",
+   "file": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "entries": [
+    {
+     "attr": "fast_irons_spellbooks_addition:magic_attack",
+     "value": -20.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:magic_damage_bonus",
+     "value": 0.2,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:war_intent_sigil",
+   "name": "战意刻印",
+   "file": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "entries": [
+    {
+     "attr": "fast:physical_damage_bonus",
+     "value": 0.1,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:arcane_intent_sigil",
+   "name": "秘能刻印",
+   "file": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "entries": [
+    {
+     "attr": "fast:magic_damage_bonus",
+     "value": 0.1,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:void_prism",
+   "name": "虚空棱镜",
+   "file": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "entries": [
+    {
+     "attr": "fast:ender_damage_bonus",
+     "value": 0.3,
+     "op": "addition"
+    },
+    {
+     "attr": "minecraft:generic.attack_damage",
+     "value": -50.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast_irons_spellbooks_addition:magic_attack",
+     "value": 50.0,
+     "op": "addition"
+    },
+    {
+     "attr": "fast_irons_spellbooks_addition:basic_physical_damage",
+     "value": 0.4,
+     "op": "addition"
+    },
+    {
+     "attr": "fast_irons_spellbooks_addition:basic_magic_damage",
+     "value": 0.4,
+     "op": "addition"
+    },
+    {
+     "attr": "fast:attack_mana_restore",
+     "value": -5.0,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "generic_alias": false
+  },
+  {
+   "id": "fast:mana_flywheel",
+   "name": "秘法惯性飞轮",
+   "file": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "entries": [
+    {
+     "attr": "fast:attack_mana_restore",
+     "value": 15.0,
+     "op": "addition"
+    }
+   ],
+   "registered": "startup_scripts/ender_chest/ender_items/position/position_items.js",
+   "generic_alias": false
+  }
+ ],
+ "generic": {
+  "genericAttackBonus": [
+   {
+    "attr": "minecraft:generic.attack_damage",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericMagicAttackBonus": [
+   {
+    "attr": "fast_irons_spellbooks_addition:magic_attack",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericStrBonus": [
+   {
+    "attr": "fast:str",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericIntBonus": [
+   {
+    "attr": "fast:int",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericAgiBonus": [
+   {
+    "attr": "fast:agi",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericVitBonus": [
+   {
+    "attr": "fast:vit",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericTecBonus": [
+   {
+    "attr": "fast:tec",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericBasicPhysicalDamageBonus": [
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_physical_damage",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericBasicMagicDamageBonus": [
+   {
+    "attr": "fast_irons_spellbooks_addition:basic_magic_damage",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericCritChanceBonus": [
+   {
+    "attr": "fast:crit_chance",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericCritDamageBonus": [
+   {
+    "attr": "fast:crit_damage",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericAttackSpeedBonus": [
+   {
+    "attr": "minecraft:generic.attack_speed",
+    "value": 0.01,
+    "op": "multiply_base"
+   }
+  ],
+  "genericMaxHealthBonus": [
+   {
+    "attr": "minecraft:generic.max_health",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericPhysicalDamageBonus": [
+   {
+    "attr": "fast:physical_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericMagicDamageBonus": [
+   {
+    "attr": "fast:magic_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericEvocationDamageBonus": [
+   {
+    "attr": "fast:evocation_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericFireDamageBonus": [
+   {
+    "attr": "fast:fire_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericHolyDamageBonus": [
+   {
+    "attr": "fast:holy_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericEnderDamageBonus": [
+   {
+    "attr": "fast:ender_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericLightningDamageBonus": [
+   {
+    "attr": "fast:lightning_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericBloodDamageBonus": [
+   {
+    "attr": "fast:blood_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericIceDamageBonus": [
+   {
+    "attr": "fast:ice_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericNatureDamageBonus": [
+   {
+    "attr": "fast:nature_damage_bonus",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericDefenseBonus": [
+   {
+    "attr": "fast:defense",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericMoveBonus": [
+   {
+    "attr": "minecraft:generic.movement_speed",
+    "value": 0.01,
+    "op": "multiply_base"
+   }
+  ],
+  "genericCastingMoveSpeedBonus": [
+   {
+    "attr": "irons_spellbooks:casting_movespeed",
+    "value": 0.01,
+    "op": "addition"
+   }
+  ],
+  "genericMaxManaBonus": [
+   {
+    "attr": "irons_spellbooks:max_mana",
+    "value": 1.0,
+    "op": "addition"
+   }
+  ],
+  "genericCooldownReductionBonus": [
+   {
+    "attr": "irons_spellbooks:cooldown_reduction",
+    "value": 0.01,
+    "op": "multiply_base"
+   }
+  ]
+ },
+ "dup_files": [],
+ "registered_count": 234
+}

@@ -68,6 +68,16 @@ public final class PawnshopCustomerSpawner {
         return found;
     }
 
+    /** 睡觉过天时，把还留在店里的普通客人送走（discard 不会掉战利品）。 */
+    public static void dismissWaiting(ServerPlayer player) {
+        for (PawnshopTrader trader : waiting(player.serverLevel(), player)) {
+            net.minecraft.world.entity.Entity entity = trader.entity();
+            if (entity != null && !entity.isRemoved()) {
+                entity.discard();
+            }
+        }
+    }
+
     /**
      * 在店门口放一位特殊 NPC（房东、将来的高利贷之类）。
      *
@@ -90,31 +100,6 @@ public final class PawnshopCustomerSpawner {
         level.addFreshEntity(guest);
         LOGGER.info("[pawnshop/npc] 特殊 NPC {} 出现在店门口（{}）", npcId, guest.blockPosition());
         return guest;
-    }
-
-    /**
-     * 店门口是否已经站着某位特殊 NPC（同队伍，或离玩家 48 格内）。
-     *
-     * <p>打烊门禁用它判断「房东是不是已经在门口了」，避免重复放人。</p>
-     */
-    public static boolean hasSpecial(ServerLevel level, ServerPlayer player, String npcId) {
-        String team = StarSilver.teamId(player).toString();
-        double radiusSqr = 48.0 * 48.0;
-        for (net.minecraft.world.entity.Entity entity : level.getEntities().getAll()) {
-            if (!(entity instanceof com.main.fast.pawnshop.npc.SpecialNpcHost host)) {
-                continue;
-            }
-            if (!npcId.equals(host.specialId())) {
-                continue;
-            }
-            if (entity instanceof PawnshopTrader trader && trader.teamId().equals(team)) {
-                return true;
-            }
-            if (entity.position().distanceToSqr(player.position()) <= radiusSqr) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -143,26 +128,98 @@ public final class PawnshopCustomerSpawner {
     }
 
     /**
-     * 指定类型生成（0 = 按名单，{@link PawnshopCustomer#SELLER} / {@link PawnshopCustomer#BUYER}）。
+     * 调试用：按编号在店门口召唤一位特殊 NPC（站位、外观和名单里来客时一致）。
      *
-     * <p>调试命令 {@code /pawnshop hire} 也走这里，省得再写一份带货逻辑。</p>
+     * @return 编号不认识时返回 {@code false}
+     */
+    public static boolean summonSpecial(ServerPlayer player, String npcId) {
+        switch (npcId) {
+            case com.main.fast.pawnshop.npc.MarisaNpc.npcId ->
+                    spawnSpecialMaid(player, npcId, "npc.fast.marisa.title",
+                            com.main.fast.pawnshop.npc.MarisaNpc.modelId);
+            case com.main.fast.pawnshop.npc.ShrineMaidenNpc.npcId ->
+                    spawnSpecialMaid(player, npcId, "npc.fast.reimu.title",
+                            com.main.fast.pawnshop.npc.ShrineMaidenNpc.modelId);
+            case com.main.fast.pawnshop.npc.ForemanNpc.npcId ->
+                    spawnSpecial(player, npcId, "npc.fast.foreman.title",
+                            com.main.fast.pawnshop.npc.ForemanNpc.skin);
+            case com.main.fast.pawnshop.npc.NitoriNpc.npcId -> {
+                PawnshopCustomer nitori = spawnSpecialMaid(player, npcId, "npc.fast.nitori.title",
+                        com.main.fast.pawnshop.npc.NitoriNpc.modelId);
+                if (nitori != null) {
+                    nitori.setDiscount(0);
+                }
+            }
+            case com.main.fast.pawnshop.npc.FishingMerchantNpc.npcId -> {
+                PawnshopCustomer merchant = spawnSpecialMaid(player, npcId,
+                        "npc.fast.fishing_merchant.title",
+                        com.main.fast.pawnshop.npc.FishingMerchantNpc.modelId);
+                if (merchant != null) {
+                    merchant.setDiscount(0);
+                }
+            }
+            case com.main.fast.pawnshop.npc.AcquirerNpc.npcId -> {
+                PawnshopCustomer acquirer = spawnSpecialMaid(player, npcId,
+                        "npc.fast.acquirer.title",
+                        com.main.fast.pawnshop.npc.AcquirerNpc.modelId);
+                if (acquirer != null) {
+                    acquirer.setKind(PawnshopCustomer.BUYER);
+                    acquirer.setCategory(PawnshopCategories.any);
+                    acquirer.setBudget(-1);
+                    acquirer.setStock(List.of());
+                    acquirer.setDiscount(0);
+                }
+            }
+            case com.main.fast.pawnshop.npc.LandlordNpc.npcId ->
+                    spawnSpecial(player, npcId, "npc.fast.landlord.title", 0);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 指定类型生成（0 = 按名单，{@link PawnshopCustomer#SELLER} / {@link PawnshopCustomer#BUYER}）。
      */
     public static boolean summonAt(ServerPlayer player, BlockPos bellPos, int forcedKind) {
         ServerLevel level = player.serverLevel();
+
+        // 名单索引 = 今天已经接待的总人数（额外客源排在最前面：荷取 / 展示柜买家）
+        int index = PawnshopLedger.totalServed(player);
+        int type = PawnshopRoster.typeAt(player, index);
+        boolean extraSlot = index < PawnshopRoster.extras(player).length;
+
+        // 额外客源不算普通名额：普通客人接待满了，额外的那位照样能来
         int left = PawnshopLedger.customersLeft(player);
-        if (left <= 0) {
+        if (left <= 0 && !extraSlot) {
             player.sendSystemMessage(Component.translatable("message.fast.pawnshop.no_customers",
                     PawnshopLedger.dailyLimit(player)));
             return false;
         }
-
-        // 名单索引 = 今天已经接待的总人数（展示柜额外买家排在最前面）
-        int index = PawnshopLedger.totalServed(player);
-        int type = PawnshopRoster.typeAt(player, index);
         if (type < 0) {
             type = PawnshopRoster.foodBuyer;
         }
         type = forced(player, type, forcedKind);
+
+        // 清仓客人：名单里定好的清仓位，或连续 3 个营业日没来时的保底
+        if (!extraSlot) {
+            PawnshopTradeData.Account account = StarSilver.account(player);
+            boolean seat = PawnshopRoster.isLiquidation(type);
+            boolean guarantee = !seat
+                    && account.liquidationAbsentDays >= PawnshopLiquidation.absentDaysForGuarantee
+                    && PawnshopRoster.isOrdinarySeller(type);
+            if (seat || guarantee) {
+                if (account.liquidationToday >= PawnshopLiquidation.capPerDay) {
+                    // 今天已经两位：这一席退回普通卖家，名额照旧由玩家自己按铃
+                    type = PawnshopRoster.sellerType(player, player.getRandom());
+                } else if (summonLiquidation(player, bellPos, Math.max(0, left - 1))) {
+                    return true;
+                } else {
+                    type = PawnshopRoster.sellerType(player, player.getRandom());
+                }
+            }
+        }
 
         // 特殊名单位（房东 / 魔理沙 / 灵梦）：不摆货架、不进交易界面，直接站到门口等玩家右键对话
         if (PawnshopRoster.isSpecial(type)) {
@@ -187,6 +244,43 @@ public final class PawnshopCustomerSpawner {
                     return false;
                 }
                 hint = "message.fast.pawnshop.npc.foreman_arrived";
+            } else if (type == PawnshopRoster.nitori) {
+                PawnshopCustomer nitori = spawnSpecialMaid(player,
+                        com.main.fast.pawnshop.npc.NitoriNpc.npcId,
+                        "npc.fast.nitori.title",
+                        com.main.fast.pawnshop.npc.NitoriNpc.modelId);
+                if (nitori == null) {
+                    return false;
+                }
+                // 河童按件算钱，不搞批发折扣
+                nitori.setDiscount(0);
+                hint = "message.fast.pawnshop.npc.nitori_arrived";
+            } else if (type == PawnshopRoster.fishingMerchant) {
+                PawnshopCustomer merchant = spawnSpecialMaid(player,
+                        com.main.fast.pawnshop.npc.FishingMerchantNpc.npcId,
+                        "npc.fast.fishing_merchant.title",
+                        com.main.fast.pawnshop.npc.FishingMerchantNpc.modelId);
+                if (merchant == null) {
+                    return false;
+                }
+                // 渔具明码标价，不搞批发折扣
+                merchant.setDiscount(0);
+                hint = "message.fast.pawnshop.npc.fishing_merchant_arrived";
+            } else if (type == PawnshopRoster.acquirer) {
+                PawnshopCustomer acquirer = spawnSpecialMaid(player,
+                        com.main.fast.pawnshop.npc.AcquirerNpc.npcId,
+                        "npc.fast.acquirer.title",
+                        com.main.fast.pawnshop.npc.AcquirerNpc.modelId);
+                if (acquirer == null) {
+                    return false;
+                }
+                // 收购商：任意品类、无限预算，折价由收购价规则处理
+                acquirer.setKind(PawnshopCustomer.BUYER);
+                acquirer.setCategory(PawnshopCategories.any);
+                acquirer.setBudget(-1);
+                acquirer.setStock(List.of());
+                acquirer.setDiscount(0);
+                hint = "message.fast.pawnshop.npc.acquirer_arrived";
             } else {
                 if (spawnSpecialMaid(player, com.main.fast.pawnshop.npc.ShrineMaidenNpc.npcId,
                         "npc.fast.reimu.title",
@@ -254,9 +348,10 @@ public final class PawnshopCustomerSpawner {
             // 买家预算按展示柜里该品类的累计价值分档（T1 100~150 / T2 200~250 / T3 350~450）
             trader.setStock(List.of());
             trader.setCategory(group);
-            trader.setBudget(budget);
+            // 收购商不设预算（负数字段 = 无限收），砸锅卖铁也全收
+            trader.setBudget(type == PawnshopRoster.acquirer ? -1 : budget);
             LOGGER.info("[pawnshop/roster] 买家 品类={} 展厅价值={} 档位=T{} 预算={}",
-                    group, shelfValue, tier, trader.budget());
+                    group, shelfValue, tier, trader.budget() < 0 ? "无限" : trader.budget());
         }
         LOGGER.info("[pawnshop/skin] 实体={} 名字={}",
                 net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(guest.getType()),
@@ -273,6 +368,83 @@ public final class PawnshopCustomerSpawner {
                 ? "message.fast.pawnshop.special.spawn_seller"
                 : "message.fast.pawnshop.special.spawn_buyer",
                 Component.translatable(profession(type)), tail));
+        return true;
+    }
+
+    /**
+     * 请一位清仓客人进门：一整批混合货（普通货 + 旧货），报价在生成时按基础价定死。
+     *
+     * <p>货、报价、身份全部在服务端一次定完，写进实体（{@link LiquidationState}）。
+     * 玩家既挑不了货，也看不到整批市值 —— 界面上只有一个整批报价。</p>
+     *
+     * @param rest 今天还剩几位客人（入场提示用）
+     * @return 是否成功放出客人（货池空 / 报价为 0 时返回 false，名额不消耗）
+     */
+    private static boolean summonLiquidation(ServerPlayer player, BlockPos bellPos, int rest) {
+        ServerLevel level = player.serverLevel();
+        RandomSource random = player.getRandom();
+        PawnshopTradeData.Account account = StarSilver.account(player);
+        // 开局第一单：固定「急于处理」的 T1 小批量，给新店一个便宜的起步生意
+        boolean opening = !account.liquidationOpeningDone;
+
+        // 规模看展示柜的总陈列价值（T1/T2/T3），额度与普通卖家同一套档位预算
+        int globalSlot = PawnshopManager.slotOf(player);
+        int tier = opening ? 1
+                : PawnshopGoods.buyerTier(PawnshopGoods.displayTotalValue(level, globalSlot));
+        int budget = PawnshopGoods.tierBudget(random, tier);
+        int target = opening ? budget : Math.max(1, budget * 3 / 2);
+
+        PawnshopLiquidation.Identity identity =
+                PawnshopLiquidation.rollIdentity(random, level, globalSlot);
+        PawnshopLiquidation.Mood mood = opening
+                ? PawnshopLiquidation.moods().get(0)
+                : PawnshopLiquidation.rollMood(random);
+        int rate = PawnshopLiquidation.rateOf(mood, random);
+        List<ItemStack> batch = PawnshopLiquidation.rollBatch(level, identity, random, tier, rate, target,
+                !opening);
+        int quote = com.main.fast.pawnshop.pricing.PawnshopPricing.liquidationQuote(batch, rate);
+        if (batch.isEmpty() || quote <= 0) {
+            player.sendSystemMessage(Component.translatable("message.fast.pawnshop.liquidation.no_stock"));
+            return false;
+        }
+
+        int identityIndex = PawnshopLiquidation.identityIndex(identity);
+        int moodIndex = PawnshopLiquidation.moodIndex(mood);
+        PawnshopTrader trader = PawnshopActors.create(level, random, null);
+        net.minecraft.world.entity.Entity guest = trader.entity();
+        Stand stand = standOnStreet(player, bellPos);
+        guest.moveTo(stand.x(), stand.y(), stand.z(), stand.yaw(), 0.0F);
+        guest.setYBodyRot(stand.yaw());
+        guest.setYHeadRot(stand.yaw());
+        trader.setTeamId(StarSilver.teamId(player).toString());
+        trader.setKind(PawnshopTrader.LIQUIDATION);
+        trader.setTradeName(trader.tradeName() + "·" + identity.nameKey());
+        trader.setCategory(PawnshopCategories.junk);
+        trader.setDiscount(0);
+        trader.setStock(batch);
+        trader.liquidation().setRatePercent(rate);
+        trader.liquidation().setQuote(quote);
+        trader.liquidation().setIdentityIndex(identityIndex);
+        trader.liquidation().setMoodIndex(moodIndex);
+
+        level.addFreshEntity(guest);
+        PawnshopLedger.countCustomer(player, PawnshopTrader.LIQUIDATION, false);
+
+        account.liquidationToday++;
+        account.liquidationAbsentDays = 0;
+        account.liquidationOpeningDone = true;
+        PawnshopTradeData.get(player.server).markDirty();
+
+        LOGGER.info("[pawnshop/liquidation] 第 {} 天第 {} 位清仓客人 身份={} 档位=T{} 种类={} 倾向={} 倍率={}% 报价={} 额度={}{}",
+                account.businessDay, account.liquidationToday, identity.id(), tier, batch.size(),
+                mood.id(), rate, quote, target, opening ? " 开局" : "");
+
+        player.sendSystemMessage(Component.translatable("message.fast.pawnshop.liquidation.arrived",
+                Component.translatable(identity.nameKey()),
+                Component.translatable("message.fast.pawnshop.special.tail", rest)));
+        player.sendSystemMessage(Component
+                .translatable(PawnshopLiquidation.talkKey(identityIndex, moodIndex))
+                .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
         return true;
     }
 
@@ -304,14 +476,16 @@ public final class PawnshopCustomerSpawner {
             case PawnshopRoster.foodSeller -> "npc.fast.profession.food_seller";
             case PawnshopRoster.materialSeller -> "npc.fast.profession.material_seller";
             case PawnshopRoster.mineralSeller -> "npc.fast.profession.mineral_seller";
-            case PawnshopRoster.createSeller -> "npc.fast.profession.create_seller";
             case PawnshopRoster.lumberjack -> "npc.fast.profession.lumberjack";
             case PawnshopRoster.acquirer -> "npc.fast.profession.acquirer";
             case PawnshopRoster.landlord -> "npc.fast.profession.landlord";
             case PawnshopRoster.worksiteForeman -> "npc.fast.profession.foreman";
+            case PawnshopRoster.fishingMerchant -> "npc.fast.fishing_merchant.title";
             case PawnshopRoster.weaponsmith -> "npc.fast.weaponsmith.title";
+            case PawnshopRoster.liquidation -> "npc.fast.profession.liquidation";
             case PawnshopRoster.foodBuyer -> "npc.fast.profession.food_buyer";
             case PawnshopRoster.materialBuyer -> "npc.fast.profession.material_buyer";
+            case PawnshopRoster.weaponBuyer -> "npc.fast.profession.weapon_buyer";
             default -> "npc.fast.visitor";
         };
     }
@@ -347,7 +521,6 @@ public final class PawnshopCustomerSpawner {
         List<ItemStack> pool = switch (type) {
             case PawnshopRoster.mineralSeller -> PawnshopGoods.tinkerMaterialPool(level);
             case PawnshopRoster.materialSeller -> PawnshopGoods.materialPool(level);
-            case PawnshopRoster.createSeller -> PawnshopGoods.createPool(level);
             case PawnshopRoster.lumberjack -> PawnshopGoods.lumberPool(level);
             default -> PawnshopGoods.poolOfGroup(level, PawnshopRoster.group(type));
         };

@@ -22,6 +22,10 @@ public final class FastBlocks {
     public static final RegistryObject<Block> HAKUREI_SAISEN_BOX =
             BLOCKS.register("hakurei_saisen_box", SaisenBoxBlock::new);
 
+    /** 旧货处理台（手持旧货右键手动清洗 / 拆解）。 */
+    public static final RegistryObject<Block> JUNK_STATION =
+            BLOCKS.register("junk_station", com.main.fast.pawnshop.block.JunkStationBlock::new);
+
     private FastBlocks() {
     }
 }

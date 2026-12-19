@@ -49,11 +49,19 @@ public class Fast {
 
         FastEntities.ENTITIES.register(bus);
 
+        // 桐人双剑（阐释者 / 逐暗者）：代码从独立的大剑集模组搬来，只留双剑这一支
+        com.main.fast.blade.BladeRegistry.init(bus);
+
         FastAttributes.ATTRIBUTES.register(bus);
 
         FastCreativeTabs.TABS.register(bus);
 
         FastMenus.MENUS.register(bus);
+
+        // 机械动力（原型）：旧货的鼓风机水洗 / 动力锯配方。没装 Create 时不加载相关类。
+        if (net.minecraftforge.fml.ModList.get().isLoaded("create")) {
+            com.main.fast.pawnshop.junk.create.JunkCreateRecipes.register(bus);
+        }
 
 
         PlayerEventsHandler.register();
@@ -69,8 +77,23 @@ public class Fast {
         // 特殊 NPC（房东等）的行为注册表
         com.main.fast.pawnshop.npc.SpecialNpcRegistry.bootstrap();
 
+        // 畜牧业：交配不当场生崽，留到打烊结算
+        com.main.fast.pawnshop.husbandry.HusbandryEvents.register();
+
+        // 当铺维度内的 FTB 任务使用独立进度，离开当铺后切回主世界进度
+        com.main.fast.pawnshop.ftb.PawnshopQuestEvents.register();
+
+        // FTB 队伍入队 / 离队时立即结算店铺合并
+        com.main.fast.pawnshop.trade.PawnshopTeamEvents.register();
+
+        // 特殊 NPC 对话走 ChatBox：注册自定义点击事件
+        com.main.fast.pawnshop.npc.ChatBoxNpcDialogue.register();
+
         // 价格修正（收购商压价这类场合性涨跌幅）
         com.main.fast.pawnshop.pricing.PawnshopPricing.bootstrap();
+
+        // 当铺随机事件：涨幅不进价格修正行，改由 tooltip 展示
+        com.main.fast.pawnshop.event.PawnshopEvents.registerRule();
 
         SkillNetwork.init();
 
@@ -150,7 +173,7 @@ public class Fast {
 
                 net.minecraft.client.renderer.entity.EntityRenderers.register(
                         FastEntities.MYSTERIOUS_BLACK_CLOAKED_SWORDSMAN.get(),
-                        com.main.fast.entity.client.FastBossRenderer::new
+                        com.main.fast.blade.BlackSwordsmanRenderer::new
                 );
 
 

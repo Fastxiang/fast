@@ -3,6 +3,7 @@ package com.main.fast.arena;
 import com.github.tartaricacid.touhoulittlemaid.entity.item.EntityTombstone;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.main.fast.dungeon.DungeonDefinition;
+import com.main.fast.dungeon.DungeonDifficulty;
 import com.main.fast.dungeon.DungeonInstance;
 import com.main.fast.dungeon.DungeonMaids;
 import com.main.fast.dungeon.DungeonManager;
@@ -105,15 +106,27 @@ public final class ArenaManager {
     // ------------------------------------------------------------------
 
     public static boolean hasCleared(MinecraftServer server, UUID player, String dungeonId) {
-        return ArenaProgress.get(server).isCleared(player, dungeonId);
+        return hasCleared(server, player, dungeonId, DungeonDifficulty.NORMAL);
+    }
+
+    public static boolean hasCleared(MinecraftServer server, UUID player, String dungeonId,
+                                     DungeonDifficulty difficulty) {
+        return ArenaProgress.get(server).isCleared(player,
+                DungeonDifficulty.storageId(dungeonId, difficulty));
     }
 
     public static void markCleared(MinecraftServer server, UUID player, String dungeonId) {
-        ArenaProgress.get(server).markCleared(player, dungeonId);
+        markCleared(server, player, dungeonId, DungeonDifficulty.NORMAL);
+    }
+
+    public static void markCleared(MinecraftServer server, UUID player, String dungeonId,
+                                   DungeonDifficulty difficulty) {
+        ArenaProgress.get(server).markCleared(player,
+                DungeonDifficulty.storageId(dungeonId, difficulty));
     }
 
     public static boolean resetClear(MinecraftServer server, UUID player, String dungeonId) {
-        return ArenaProgress.get(server).reset(player, dungeonId);
+        return ArenaProgress.get(server).resetDungeon(player, dungeonId) > 0;
     }
 
     public static int resetAll(MinecraftServer server, UUID player) {
@@ -130,12 +143,18 @@ public final class ArenaManager {
 
     /** 这个副本对这名玩家是否要走「首通竞技场」 */
     public static boolean shouldInstance(ServerPlayer player, DungeonDefinition definition) {
+        return shouldInstance(player, definition, DungeonDifficulty.NORMAL);
+    }
+
+    /** 按指定难度判断是否还要走首通竞技场（首通记录按难度分开） */
+    public static boolean shouldInstance(ServerPlayer player, DungeonDefinition definition,
+                                         DungeonDifficulty difficulty) {
         if (player == null || definition == null) return false;
         if (!ArenaRegistry.isBossDungeon(definition.getId())) return false;
         MinecraftServer server = player.getServer();
         if (server == null) return false;
         if (ArenaDimensions.get(server) == null) return false;
-        return !hasCleared(server, player.getUUID(), definition.getId());
+        return !hasCleared(server, player.getUUID(), definition.getId(), difficulty);
     }
 
     /**
@@ -147,6 +166,13 @@ public final class ArenaManager {
      */
     public static boolean startFirstClear(ServerPlayer owner, ServerLevel originLevel, BlockPos originPos,
                                           DungeonDefinition definition, int xpMultiplier) {
+        return startFirstClear(owner, originLevel, originPos, definition, xpMultiplier,
+                DungeonDifficulty.NORMAL);
+    }
+
+    public static boolean startFirstClear(ServerPlayer owner, ServerLevel originLevel, BlockPos originPos,
+                                          DungeonDefinition definition, int xpMultiplier,
+                                          DungeonDifficulty difficulty) {
         MinecraftServer server = owner.getServer();
         if (server == null) return false;
         ServerLevel arena = ArenaDimensions.get(server);
@@ -160,7 +186,7 @@ public final class ArenaManager {
         BlockPos center = slotCenter(slot);
         ArenaStructures.Site site = ArenaBuilder.build(arena, center, config, definition.getId());
 
-        ArenaRun run = new ArenaRun(definition.getId(), owner.getUUID(),
+        ArenaRun run = new ArenaRun(definition.getId(), difficulty, owner.getUUID(),
                 arena.dimension().location().toString(), site.plotCenter(), slot,
                 originLevel.dimension(), originPos, site.spawn(), site.radius());
 
@@ -204,7 +230,7 @@ public final class ArenaManager {
 
         // 副本实例开在战斗中心（结构图里中心可能是水/熔岩，已经挪到最近的实地）
         DungeonInstance instance = DungeonManager.start(arena, site.combatCenter(), definition, owner,
-                xpMultiplier, false, false, arenaPrepareTicks);
+                xpMultiplier, false, false, arenaPrepareTicks, difficulty);
         if (instance == null) {
             // 极端情况（同坐标已有副本）：原路送回并回收槽位
             LOGGER.warn("[Fast/Arena] 竞技场副本开启失败，回滚传送");
@@ -280,7 +306,7 @@ public final class ArenaManager {
 
         if (success && server != null) {
             for (UUID uuid : run.getParticipants().keySet()) {
-                markCleared(server, uuid, run.getDungeonId());
+                markCleared(server, uuid, run.getDungeonId(), run.getDifficulty());
             }
         }
 

@@ -27,6 +27,7 @@ public final class PawnshopTeams {
     private static Method getTeamForPlayerMethod;
     private static Method getIdMethod;
     private static Method getMembersMethod;
+    private static Method getOwnerMethod;
 
     private PawnshopTeams() {
     }
@@ -65,6 +66,24 @@ public final class PawnshopTeams {
     /** 人数，至少 1。 */
     public static int memberCount(ServerPlayer player) {
         return Math.max(1, members(player).size());
+    }
+
+    /** 队长 UUID；没有队伍或取不到时返回 null。 */
+    public static UUID owner(ServerPlayer player) {
+        resolve();
+        if (getOwnerMethod == null) {
+            return null;
+        }
+        Object team = teamOf(player);
+        if (team == null) {
+            return null;
+        }
+        try {
+            Object value = getOwnerMethod.invoke(team);
+            return value instanceof UUID uuid ? uuid : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private static Object teamOf(ServerPlayer player) {
@@ -113,6 +132,12 @@ public final class PawnshopTeams {
             getMembersMethod = teamInterface.getMethod("getMembers");
         } catch (Throwable ignored) {
             apiMethod = null;
+        }
+        // 队长单独解析：取不到也不影响队伍 id / 成员这些主流程
+        try {
+            getOwnerMethod = Class.forName("dev.ftb.mods.ftbteams.api.Team").getMethod("getOwner");
+        } catch (Throwable ignored) {
+            getOwnerMethod = null;
         }
     }
 }

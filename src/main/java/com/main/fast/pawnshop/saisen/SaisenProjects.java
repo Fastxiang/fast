@@ -89,22 +89,26 @@ public final class SaisenProjects {
                     "gui.fast.saisen.project.grace.name",
                     "gui.fast.saisen.project.grace.desc",
                     "minecraft:paper", 600, true, 14),
-            new Project("water", "gui.fast.saisen.category.industry",
+            new Project("water", "gui.fast.saisen.category.facility",
                     "gui.fast.saisen.project.water.name",
                     "gui.fast.saisen.project.water.desc",
                     "just_sink:sink", 200, false, 0),
-            new Project("create_intro", "gui.fast.saisen.category.industry",
-                    "gui.fast.saisen.project.create_intro.name",
-                    "gui.fast.saisen.project.create_intro.desc",
-                    "create:cogwheel", 800, false, 0),
             new Project("lumber", "gui.fast.saisen.category.industry",
                     "gui.fast.saisen.project.lumber.name",
                     "gui.fast.saisen.project.lumber.desc",
                     "minecraft:oak_log", 200, false, 0),
-            new Project("worksite", "gui.fast.saisen.category.industry",
+            new Project("husbandry_kit", "gui.fast.saisen.category.industry",
+                    "gui.fast.saisen.project.husbandry_kit.name",
+                    "gui.fast.saisen.project.husbandry_kit.desc",
+                    "minecraft:wheat", 500, false, 0),
+            new Project("worksite", "gui.fast.saisen.category.facility",
                     "gui.fast.saisen.project.worksite.name",
                     "gui.fast.saisen.project.worksite.desc",
-                    "fast:expansion_hammer", 1500, false, 0)
+                    "fast:expansion_hammer", 700, false, 0),
+            new Project("pond", "gui.fast.saisen.category.facility",
+                    "gui.fast.saisen.project.pond.name",
+                    "gui.fast.saisen.project.pond.desc",
+                    "minecraft:fishing_rod", 600, false, 0)
     );
 
     private SaisenProjects() {
@@ -119,8 +123,14 @@ public final class SaisenProjects {
         return null;
     }
 
-    /** 已经买过的一次性项目 id。 */
-    public static Set<String> bought(PawnshopTradeData.Account account) {
+    /**
+     * 花星银买过的一次性项目 id。
+     *
+     * <p>只用于「供过几次」这类统计；<b>判断某个项目是否解锁请用
+     * {@link #isUnlocked(PawnshopTradeData.Account, String)}</b>，
+     * 单纯读这份清单会漏掉营生开局自带的项目。</p>
+     */
+    public static Set<String> purchased(PawnshopTradeData.Account account) {
         Set<String> set = new LinkedHashSet<>();
         if (account == null) {
             return set;
@@ -142,21 +152,40 @@ public final class SaisenProjects {
         return project.price();
     }
 
-    /** 项目当前状态（职业自带的厨师包也算已拥有）。 */
+    /**
+     * 营生开局解锁的项目（厨师 → 厨师行当、铁匠 → 铸剑行）。
+     *
+     * <p>新存档在选营生时就会写进 {@code saisenBought}；这里只是给老存档兜底 ——
+     * 营生表的 {@code unlocks} 是唯一来源，加新职业不用改这个类。</p>
+     */
+    private static boolean grantedByProfession(PawnshopTradeData.Account account, String projectId) {
+        if (account == null || account.profession.isEmpty()) {
+            return false;
+        }
+        PawnshopProfessions.Profession profession = PawnshopProfessions.of(account.profession);
+        return profession != null && profession.unlocks().contains(projectId);
+    }
+
+    /**
+     * 统一的「项目是否已解锁」查询 —— 赛钱箱买过，或者营生开局自带。
+     *
+     * <p>所有系统（名单、工头、原木商人、矿行……）判断项目有没有，都只调这一个方法。
+     * 不要自己读 {@code saisenBought} 或比对职业表：营生只负责在 {@code unlocks} 里
+     * 声明项目 id，解锁结果统一从 {@link #grantProject} 走，判定统一从这里走。</p>
+     */
+    public static boolean isUnlocked(PawnshopTradeData.Account account, String projectId) {
+        if (account == null || projectId == null || projectId.isEmpty()) {
+            return false;
+        }
+        return grantedByProfession(account, projectId) || purchased(account).contains(projectId);
+    }
+
+    /** 项目当前状态（职业自带的厨师包 / 铸剑行也算已拥有）。 */
     public static State stateOf(PawnshopTradeData.Account account, Project project) {
-        if ("chef_kit".equals(project.id())) {
-            // 王尔德那条规则：职业开局已经解锁对应节点 —— 不再卖、也不重复发物资
-            if ("chef".equals(account.profession)) {
-                return State.OWNED;
-            }
-        }
-        if ("blacksmith_kit".equals(project.id()) && "blacksmith".equals(account.profession)) {
+        if (!project.repeatable() && isUnlocked(account, project.id())) {
             return State.OWNED;
         }
-        if (!project.repeatable() && bought(account).contains(project.id())) {
-            return State.OWNED;
-        }
-        if (!project.requires().isEmpty() && !bought(account).contains(project.requires())) {
+        if (!project.requires().isEmpty() && !isUnlocked(account, project.requires())) {
             return State.LOCKED;
         }
         if (project.repeatable() && project.cooldownDay() > 0
@@ -191,8 +220,7 @@ public final class SaisenProjects {
             return BuyResult.UNKNOWN;
         }
         PawnshopTradeData data = PawnshopTradeData.get(player.server);
-        PawnshopTradeData.Account account = data.account(com.main.fast.pawnshop.trade.PawnshopTeams.teamId(player),
-                com.main.fast.pawnshop.trade.PawnshopTeams.memberCount(player));
+        PawnshopTradeData.Account account = StarSilver.account(player);
 
         State state = stateOf(account, project);
         if (state == State.OWNED) {
@@ -209,9 +237,104 @@ public final class SaisenProjects {
             return BuyResult.NO_MONEY;
         }
 
+        // 效果统一走 deliver —— 营生开局送的也是这一份，物品只有一处实现
+        if (!deliver(player, project, account)) {
+            StarSilver.add(player, price);
+            return BuyResult.UNKNOWN;
+        }
+        if (!project.repeatable()) {
+            unlock(account, project.id());
+        }
+        data.markDirty();
+        return BuyResult.OK;
+    }
+
+    /**
+     * 把一个项目记成已解锁（只写账本，不扣钱、不发东西）。
+     */
+    public static void unlock(PawnshopTradeData.Account account, String projectId) {
+        if (account == null || projectId == null || projectId.isEmpty()) {
+            return;
+        }
+        Set<String> set = purchased(account);
+        if (set.add(projectId)) {
+            account.saisenBought = String.join(",", set);
+        }
+    }
+
+    /**
+     * 营生开局：直接把这个项目记成已解锁，并把奖励发了（不扣星银）。
+     *
+     * <p>营生表里每个职业只声明 {@code unlocks} 清单，物品全由这里发 ——
+     * 和花星银买走的是同一条路，不会再出现「营生礼包」和「赛钱箱奖励」两套清单对不上的情况。</p>
+     */
+    public static void grantProject(ServerPlayer player, String projectId) {
+        Project project = of(projectId);
+        if (project == null) {
+            return;
+        }
+        PawnshopTradeData data = PawnshopTradeData.get(player.server);
+        PawnshopTradeData.Account account = StarSilver.account(player);
+        deliver(player, project, account);
+        unlock(account, projectId);
+        data.markDirty();
+    }
+
+    /**
+     * 发一个项目的奖励：不扣钱、不写账本。
+     *
+     * <p>营生开局（{@link #grantProject}）和赛钱箱购买（{@link #buy}）都走这里，
+     * 物品只有这一份实现。加新项目时在 {@code all} 里写一条、在这里加一个 case 就行。</p>
+     *
+     * @return {@code false} 表示这件事没做成（比如工坊没地方建），调用方负责退钱
+     */
+    public static boolean deliver(ServerPlayer player, Project project,
+                                  PawnshopTradeData.Account account) {
         switch (project.id()) {
-            case "chef_kit" -> PawnshopProfessions.grantById(player, "chef");
-            case "blacksmith_kit" -> PawnshopProfessions.grantById(player, "blacksmith");
+            case "chef_kit" -> {
+                giveItem(player, item("kaleidoscope_cookery:kitchen_shovel", 1));
+                giveItem(player, item("kaleidoscope_cookery:pot", 1));
+                giveItem(player, item("minecraft:campfire", 1));
+                giveItem(player, item("minecraft:flint_and_steel", 1));
+                giveItem(player, item("minecraft:bowl", 64));
+                giveItem(player, new net.minecraft.world.item.ItemStack(
+                        com.main.fast.registry.FastItems.OIL_JAR.get()));
+                giveItem(player, new net.minecraft.world.item.ItemStack(
+                        com.main.fast.registry.FastItems.INGREDIENT_PACK.get(), 5));
+                giveItem(player, new net.minecraft.world.item.ItemStack(
+                        com.main.fast.registry.FastItems.COOKING_RECIPE_BOOK.get()));
+                // 厨师牌：放进展示柜，卖家就会变成上门卖食材的厨师
+                giveItem(player, new net.minecraft.world.item.ItemStack(
+                        com.main.fast.registry.FastItems.CHEF_SIGN.get()));
+            }
+            case "blacksmith_kit" -> {
+                // 基础三件套 + 部件箱
+                giveItem(player, item("tconstruct:crafting_station", 1));
+                giveItem(player, item("tconstruct:part_builder", 1));
+                giveItem(player, item("tconstruct:tinker_station", 1));
+                giveItem(player, item("tconstruct:part_chest", 1));
+
+                // 砧子与耗材
+                giveItem(player, item("minecraft:anvil", 1));
+                giveItem(player, item("minecraft:oak_planks", 20));
+                giveItem(player, item("tconstruct:pattern", 20));
+            }
+            case "husbandry_kit" -> {
+                // 畜牧行当：2 只羊、2 只猪（装在 Mob Lassos 的金套索里）+ 一批饲料
+                giveItem(player, com.main.fast.pawnshop.husbandry.Husbandry.lasso(
+                        net.minecraft.world.entity.EntityType.SHEEP));
+                giveItem(player, com.main.fast.pawnshop.husbandry.Husbandry.lasso(
+                        net.minecraft.world.entity.EntityType.SHEEP));
+                giveItem(player, com.main.fast.pawnshop.husbandry.Husbandry.lasso(
+                        net.minecraft.world.entity.EntityType.PIG));
+                giveItem(player, com.main.fast.pawnshop.husbandry.Husbandry.lasso(
+                        net.minecraft.world.entity.EntityType.PIG));
+                giveItem(player, item("minecraft:carrot", 20));
+                giveItem(player, item("minecraft:wheat", 20));
+                giveItem(player, item("minecraft:oak_fence", 64));
+                giveItem(player, item("minecraft:oak_fence_gate", 1));
+                giveItem(player, item("minecraft:shears", 1));
+            }
             case "customer" -> account.saisenCustomerBonus++;
             case "grace" -> {
                 account.rentGrace++;
@@ -219,50 +342,51 @@ public final class SaisenProjects {
                 account.saisenGraceDay = account.businessDay;
             }
             case "water" -> {
-                giveItem(player, "just_sink:sink", 1);
-                giveItem(player, "minecraft:bucket", 1);
+                giveItem(player, item("just_sink:sink", 1));
+                giveItem(player, item("minecraft:bucket", 1));
             }
-            case "create_intro" -> {
-                giveItem(player, "create:shaft", 64);
-                giveItem(player, "create:cogwheel", 64);
-                giveItem(player, "create:large_cogwheel", 64);
-                giveItem(player, "create:mechanical_press", 1);
-                giveItem(player, "create:mechanical_saw", 1);
-                giveItem(player, "create:mechanical_mixer", 1);
-                giveItem(player, "create:basin", 3);
-                giveItem(player, "create:depot", 3);
-            }
-            // wood：只标记解锁，机械商/伐木工由 saisenBought 判定
+            // 山中木行：只标记解锁，原木商人由 SaisenProjects.isUnlocked 判定
             case "lumber" -> {
             }
+            // 夜钓水塘：只标记解锁，出门界面的池塘入口由 PawnshopGoOut 判定
+            case "pond" -> {
+            }
             case "worksite" -> {
-                // 地是当场划的：贴图失败就把香火钱退回去，不让玩家花钱买空气
+                // 地是当场划的：贴图失败就当作没做成，钱由调用方退
                 net.minecraft.core.BlockPos anchor =
                         com.main.fast.pawnshop.worksite.WorksiteBuilder.create(player);
                 if (anchor == null) {
-                    StarSilver.add(player, price);
                     player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                             "message.fast.saisen.worksite_failed"));
-                    return BuyResult.UNKNOWN;
+                    return false;
                 }
                 player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                         "message.fast.saisen.worksite_ok"));
             }
             default -> {
-                // 新项目忘了写效果时至少别白扣钱
-                StarSilver.add(player, price);
-                return BuyResult.UNKNOWN;
+                return false;
             }
         }
+        return true;
+    }
 
-        if (!project.repeatable()) {
-            Set<String> set = bought(account);
-            if (set.add(project.id())) {
-                account.saisenBought = String.join(",", set);
-            }
+    /** 按 id 造一件物品；模组没装就返回空。 */
+    private static net.minecraft.world.item.ItemStack item(String id, int count) {
+        net.minecraft.world.item.Item item =
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                        new net.minecraft.resources.ResourceLocation(id));
+        return item == net.minecraft.world.item.Items.AIR
+                ? net.minecraft.world.item.ItemStack.EMPTY
+                : new net.minecraft.world.item.ItemStack(item, count);
+    }
+
+    private static void giveItem(ServerPlayer player, net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty()) {
+            return;
         }
-        data.markDirty();
-        return BuyResult.OK;
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
     }
 
     /** 按 id 发物品；模组没装（物品不存在）就跳过。 */

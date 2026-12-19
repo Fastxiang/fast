@@ -2,12 +2,17 @@ package com.main.fast.pawnshop.trade;
 
 import com.main.fast.Fast;
 import com.main.fast.pawnshop.PawnshopLayout;
+import com.main.fast.pawnshop.event.PawnshopEvents;
+import com.main.fast.pawnshop.event.client.PawnshopClientEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import java.util.List;
 
 /**
  * 物品 tooltip 上补品类和价格。
@@ -31,8 +36,9 @@ public final class PawnshopCategoryTooltip {
         if (stack.isEmpty()) {
             return;
         }
+        List<String> categories = PawnshopCategories.categoriesOf(player.level(), stack);
         java.util.List<String> names = new java.util.ArrayList<>();
-        for (String category : PawnshopCategories.categoriesOf(player.level(), stack)) {
+        for (String category : categories) {
             names.add(PawnshopCategories.display(category).getString());
         }
         event.getToolTip().add(Component.translatable("tooltip.fast.pawnshop.category",
@@ -48,6 +54,36 @@ public final class PawnshopCategoryTooltip {
                 event.getToolTip().add(Component.translatable("tooltip.fast.pawnshop.total",
                         StarSilver.format(price * stack.getCount())));
             }
+        }
+
+        // 随机事件：涨跌幅与事件后单价都写在 tooltip 上，不进交易界面的收购价那一栏
+        List<PawnshopEvents.Active> events;
+        if (player.level().isClientSide) {
+            events = PawnshopEvents.affecting(PawnshopClientEvents.active(), categories);
+        } else if (player instanceof ServerPlayer serverPlayer) {
+            events = PawnshopEvents.affecting(
+                    PawnshopEvents.active(StarSilver.account(serverPlayer)), categories);
+        } else {
+            events = List.of();
+        }
+        if (events.isEmpty()) {
+            return;
+        }
+        for (PawnshopEvents.Active active : events) {
+            PawnshopEvents.Def def = PawnshopEvents.def(active.id());
+            if (def == null) {
+                continue;
+            }
+            event.getToolTip().add(Component.translatable("tooltip.fast.pawnshop.event",
+                    Component.translatable(def.nameKey()),
+                    Component.literal(PawnshopEvents.categoryLabel(def)),
+                    Component.literal(def.percentText()),
+                    active.daysLeft()));
+        }
+        if (price > 0) {
+            float multiplier = PawnshopEvents.multiplierOf(events, categories);
+            event.getToolTip().add(Component.translatable("tooltip.fast.pawnshop.event_price",
+                    StarSilver.format(Math.max(1, Math.round(price * multiplier)))));
         }
     }
 }

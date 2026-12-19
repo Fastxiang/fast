@@ -1,14 +1,10 @@
 package com.main.fast.pawnshop.trade;
 
 import com.main.fast.pawnshop.item.TradeBadgeItem;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.List;
 import java.util.UUID;
@@ -24,6 +20,9 @@ import java.util.UUID;
  */
 public final class PawnshopProfessions {
 
+    /** 玩家个人职业（玩家 NBT）。每个队员各选各的；队长的旧账本职业只用来兼容老存档。 */
+    public static final String NBT_PROFESSION = "FastPawnshopProfession";
+
     /**
      * 一个营生：id 存进账本，{@code nameKey} / {@code tagKey} / {@code storyKey} / {@code perkKeys}
      * 都是翻译键（界面显示时按客户端语言解析）。
@@ -32,7 +31,8 @@ public final class PawnshopProfessions {
      * {@code icon} 是左边列表里的物品图标，{@code startingWallet} 是选定时打进店铺账户的初始星银。</p>
      */
     public record Profession(String id, String nameKey, String tagKey, int tagColor,
-                             String icon, String storyKey, int startingWallet, List<String> perkKeys) {
+                             String icon, String storyKey, int startingWallet, List<String> perkKeys,
+                             List<String> unlocks) {
     }
 
     /** 当前可选的营生。以后加新职业往这里塞一条就行。 */
@@ -47,7 +47,8 @@ public final class PawnshopProfessions {
                             "profession.fast.chef.perk.4",
                             "profession.fast.chef.perk.5",
                             "profession.fast.chef.perk.6",
-                            "profession.fast.chef.perk.7")),
+                            "profession.fast.chef.perk.7"),
+                    List.of("chef_kit")),
             new Profession("blacksmith", "profession.fast.blacksmith.name", "profession.fast.blacksmith.tag",
                     0xFFB05C3A, "tconstruct:seared_brick",
                     "profession.fast.blacksmith.story", 0,
@@ -56,14 +57,24 @@ public final class PawnshopProfessions {
                             "profession.fast.blacksmith.perk.2",
                             "profession.fast.blacksmith.perk.3",
                             "profession.fast.blacksmith.perk.4",
-                            "profession.fast.blacksmith.perk.5")),
+                            "profession.fast.blacksmith.perk.5"),
+                    List.of("blacksmith_kit", "lumber")),
+            new Profession("husbandry", "profession.fast.husbandry.name", "profession.fast.husbandry.tag",
+                    0xFF7FA85A, "minecraft:wheat",
+                    "profession.fast.husbandry.story", 0,
+                    List.of(
+                            "profession.fast.husbandry.perk.1",
+                            "profession.fast.husbandry.perk.2",
+                            "profession.fast.husbandry.perk.3"),
+                    List.of("husbandry_kit")),
             new Profession("none", "profession.fast.none.name", "profession.fast.none.tag",
                     0xFFE0A75A, "minecraft:barrier",
                     "profession.fast.none.story", 0,
                     List.of(
                             "profession.fast.none.perk.1",
                             "profession.fast.none.perk.2",
-                            "profession.fast.none.perk.3"))
+                            "profession.fast.none.perk.3"),
+                    List.of())
     );
 
     private PawnshopProfessions() {
@@ -79,9 +90,19 @@ public final class PawnshopProfessions {
     }
 
     public static String professionOf(MinecraftServer server, ServerPlayer player) {
-        PawnshopTradeData.Account account = PawnshopTradeData.get(server)
-                .peek(PawnshopTeams.teamId(player));
-        return account == null ? "" : account.profession;
+        String own = com.main.fast.pawnshop.PawnshopPlayerState.string(player, NBT_PROFESSION);
+        if (!own.isEmpty()) {
+            return own;
+        }
+        // 老存档兼容：单人 / 队长沿用账本上的旧职业；普通队员不继承，允许各自重选
+        UUID owner = PawnshopTeams.owner(player);
+        boolean inherits = owner == null
+                || owner.equals(player.getUUID())
+                || PawnshopTeams.members(player).size() <= 1;
+        if (!inherits) {
+            return "";
+        }
+        return StarSilver.account(player).profession;
     }
 
     /**
@@ -97,21 +118,17 @@ public final class PawnshopProfessions {
             return null;
         }
 
-        PawnshopTradeData data = PawnshopTradeData.get(player.server);
-        UUID team = PawnshopTeams.teamId(player);
-        PawnshopTradeData.Account account = data.account(team, PawnshopTeams.memberCount(player));
-        if (!account.profession.isEmpty() || account.professionGift) {
+        if (!professionOf(player.server, player).isEmpty()) {
             return null;
         }
         if (!consumeBadge(player)) {
             return null;
         }
 
-        account.profession = profession.id();
-        account.professionGift = true;
-        account.wallet = profession.startingWallet();
+        // 职业按玩家个人记录：队员各选各的，互不覆盖，也不会重置队伍星银
+        com.main.fast.pawnshop.PawnshopPlayerState.setString(
+                player, NBT_PROFESSION, profession.id());
         grant(player, profession);
-        data.markDirty();
         return profession;
     }
 
@@ -131,50 +148,32 @@ public final class PawnshopProfessions {
 
     /** 第一次进店时塞一张营生牌到背包；已经定下营生的不再发。 */
     public static void giveBadge(ServerPlayer player) {
-        if (player.getPersistentData().getBoolean("FastTradeBadge")) {
+        if (com.main.fast.pawnshop.PawnshopPlayerState.flag(player, "FastTradeBadge")) {
             return;
         }
         if (!professionOf(player.server, player).isEmpty()) {
             return;
         }
-        player.getPersistentData().putBoolean("FastTradeBadge", true);
+        com.main.fast.pawnshop.PawnshopPlayerState.setFlag(player, "FastTradeBadge");
         giveItem(player, new ItemStack(com.main.fast.registry.FastItems.TRADE_BADGE.get()));
     }
 
-    /** 各营生的初始工具。 */
+    /**
+     * 营生的开局礼包：<b>只解锁赛钱箱里的项目</b>，物品由项目自己发
+     * （{@code SaisenProjects.deliver}）—— 和花星银买走的是同一条路。
+     *
+     * <p>加新职业时只要在 {@link Profession#unlocks()} 里列项目 id，
+     * 不用再在这里写一份物品清单。</p>
+     */
     private static void grant(ServerPlayer player, Profession profession) {
-        if ("chef".equals(profession.id())) {
-            giveItem(player, item("kaleidoscope_cookery:kitchen_shovel", 1));
-            giveItem(player, item("kaleidoscope_cookery:pot", 1));
-            giveItem(player, item("minecraft:campfire", 1));
-            giveItem(player, item("minecraft:flint_and_steel", 1));
-            giveItem(player, item("minecraft:bowl", 64));
-            giveItem(player, new ItemStack(com.main.fast.registry.FastItems.OIL_JAR.get()));
-            giveItem(player, new ItemStack(com.main.fast.registry.FastItems.INGREDIENT_PACK.get(), 5));
-            giveItem(player, new ItemStack(com.main.fast.registry.FastItems.COOKING_RECIPE_BOOK.get()));
-            // 厨师牌：放进展示柜，卖家就会变成上门卖食材的厨师
-            giveItem(player, new ItemStack(com.main.fast.registry.FastItems.CHEF_SIGN.get()));
-            return;
+        for (String projectId : profession.unlocks()) {
+            com.main.fast.pawnshop.saisen.SaisenProjects.grantProject(player, projectId);
         }
-        if ("blacksmith".equals(profession.id())) {
-            // 基础三件套 + 部件箱
-            giveItem(player, item("tconstruct:crafting_station", 1));
-            giveItem(player, item("tconstruct:part_builder", 1));
-            giveItem(player, item("tconstruct:tinker_station", 1));
-            giveItem(player, item("tconstruct:part_chest", 1));
-
-            // 砧子与耗材
-            giveItem(player, item("minecraft:anvil", 1));
-            giveItem(player, item("minecraft:oak_planks", 20));
-            giveItem(player, item("tconstruct:pattern", 20));
-
-            // 开局自带原木商人（赛钱箱里那一项直接算已拥有）
-            unlockSaisen(player, "lumber");
-            return;
+        if ("none".equals(profession.id())) {
+            // 空职业：没有营生项目，补一只接客铃（已经有就不再发）
+            com.main.fast.pawnshop.trade.PawnshopBell.giveBell(player);
+            player.sendSystemMessage(Component.translatable("message.fast.profession.none"));
         }
-        // 空职业：没有工具，但补一只接客铃（已经有就不再发）
-        com.main.fast.pawnshop.trade.PawnshopBell.giveBell(player);
-        player.sendSystemMessage(Component.translatable("message.fast.profession.none"));
     }
 
     /**
@@ -191,29 +190,11 @@ public final class PawnshopProfessions {
                 if (stack.isEmpty()) {
                     inventory.setItem(i, ItemStack.EMPTY);
                 }
-                player.getPersistentData().remove("FastTradeBadge");
+                com.main.fast.pawnshop.PawnshopPlayerState.clearFlag(player, "FastTradeBadge");
                 return true;
             }
         }
         return false;
-    }
-
-    /** 直接把某个赛钱箱项目记成已解锁（职业开局礼包用）。 */
-    private static void unlockSaisen(ServerPlayer player, String projectId) {
-        PawnshopTradeData data = PawnshopTradeData.get(player.server);
-        PawnshopTradeData.Account account = data.account(
-                PawnshopTeams.teamId(player), PawnshopTeams.memberCount(player));
-        java.util.Set<String> unlocked = new java.util.LinkedHashSet<>(
-                com.main.fast.pawnshop.saisen.SaisenProjects.bought(account));
-        if (unlocked.add(projectId)) {
-            account.saisenBought = String.join(",", unlocked);
-            data.markDirty();
-        }
-    }
-
-    private static ItemStack item(String id, int count) {
-        Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(id));
-        return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, count);
     }
 
     private static void giveItem(ServerPlayer player, ItemStack stack) {

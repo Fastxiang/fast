@@ -1,0 +1,2838 @@
+[
+ {
+  "name": "fast1",
+  "keyItem": "fast:key1",
+  "nameCn": "小试牛刀",
+  "instanceName": "小试牛刀",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:zombie",
+      "list": null,
+      "level": 6,
+      "count": 4,
+      "xp": 2,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass1",
+    "count": 1
+   },
+   {
+    "item": "minecraft:iron_ingot",
+    "nbt": {
+     "enderbonus": {
+      "genericAttackBonus": 5
+     }
+    },
+    "count": 1,
+    "chance": 0.5
+   },
+   {
+    "item": "irons_spellbooks:arcane_essence",
+    "nbt": {
+     "enderbonus": {
+      "genericMagicAttackBonus": 5
+     }
+    },
+    "count": 1,
+    "chance": 0.5
+   },
+   {
+    "item": "minecraft:wooden_sword",
+    "nbt": {
+     "enderbonus": {
+      "genericMagicAttackBonus": 3,
+      "genericAttackBonus": 3
+     }
+    },
+    "count": 1
+   },
+   {
+    "item": "fast:key2",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast2",
+  "keyItem": "fast:key2",
+  "nameCn": "渐入佳境",
+  "instanceName": "渐入佳境",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:zombie",
+      "list": null,
+      "level": 12,
+      "count": 3,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     },
+     {
+      "type": "minecraft:skeleton",
+      "list": null,
+      "level": 12,
+      "count": 2,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass2",
+    "count": 1
+   },
+   {
+    "item": "minecraft:iron_ingot",
+    "nbt": {
+     "enderbonus": {
+      "genericAttackBonus": 5
+     }
+    },
+    "count": 1,
+    "chance": 0.75
+   },
+   {
+    "item": "irons_spellbooks:arcane_essence",
+    "nbt": {
+     "enderbonus": {
+      "genericMagicAttackBonus": 5
+     }
+    },
+    "count": 1,
+    "chance": 0.75
+   },
+   {
+    "item": "minecraft:wooden_sword",
+    "nbt": {
+     "enderbonus": {
+      "genericMagicAttackBonus": 3,
+      "genericAttackBonus": 3
+     }
+    },
+    "count": 1
+   },
+   {
+    "item": "fast:key3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast3",
+  "keyItem": "fast:key3",
+  "nameCn": "初出茅庐",
+  "instanceName": "初出茅庐",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:zombie",
+      "list": null,
+      "level": 18,
+      "count": 4,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     },
+     {
+      "type": "minecraft:skeleton",
+      "list": null,
+      "level": 18,
+      "count": 2,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass3",
+    "count": 1
+   },
+   {
+    "item": "minecraft:iron_ingot",
+    "nbt": {
+     "enderbonus": {
+      "genericAttackBonus": 5
+     }
+    },
+    "count": 1
+   },
+   {
+    "item": "irons_spellbooks:arcane_essence",
+    "nbt": {
+     "enderbonus": {
+      "genericMagicAttackBonus": 5
+     }
+    },
+    "count": 1
+   },
+   {
+    "item": "minecraft:wooden_sword",
+    "nbt": {
+     "enderbonus": {
+      "genericMagicAttackBonus": 3,
+      "genericAttackBonus": 3
+     }
+    },
+    "count": 1
+   },
+   {
+    "item": "minecraft:quartz",
+    "nbt": {
+     "enderbonus": {
+      "genericStrBonus": 3
+     }
+    },
+    "count": 1,
+    "chance": 0.5
+   },
+   {
+    "item": "minecraft:gold_ingot",
+    "nbt": {
+     "enderbonus": {
+      "genericVitBonus": 3
+     }
+    },
+    "count": 1,
+    "chance": 0.5
+   },
+   {
+    "item": "minecraft:copper_ingot",
+    "nbt": {
+     "enderbonus": {
+      "genericAgiBonus": 3
+     }
+    },
+    "count": 1,
+    "chance": 0.5
+   },
+   {
+    "item": "minecraft:amethyst_shard",
+    "nbt": {
+     "enderbonus": {
+      "genericIntBonus": 3
+     }
+    },
+    "count": 1,
+    "chance": 0.5
+   }
+  ]
+ },
+ {
+  "name": "fast4",
+  "keyItem": "fast:key4",
+  "nameCn": "新手试炼-物理",
+  "instanceName": "新手试炼-物理",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:zombie",
+      "list": null,
+      "level": 20,
+      "count": 9,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "minecraft:skeleton",
+      "list": null,
+      "level": 20,
+      "count": 5,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     },
+     {
+      "type": "minecraft:zombie",
+      "list": null,
+      "level": 20,
+      "count": 9,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass4",
+    "count": 1
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "nbt": {
+     "LootData": {
+      "type": "random_low_level_physical_set"
+     }
+    }
+   },
+   {
+    "item": "fast:key14",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast5",
+  "keyItem": "fast:key5",
+  "nameCn": "新手试炼-魔法",
+  "instanceName": "新手试炼-魔法",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:skeleton",
+      "list": null,
+      "level": 20,
+      "count": 9,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "minecraft:zombie",
+      "list": null,
+      "level": 20,
+      "count": 5,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     },
+     {
+      "type": "minecraft:skeleton",
+      "list": null,
+      "level": 20,
+      "count": 9,
+      "xp": 3,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass5",
+    "count": 1
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "nbt": {
+     "LootData": {
+      "type": "random_low_level_magic_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "nbt": {
+     "LootData": {
+      "type": "random_shard_key"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast6",
+  "keyItem": "fast:key6",
+  "nameCn": "碎片试炼-血狱",
+  "instanceName": "碎片试炼-血狱",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 2,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 3,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass6",
+    "count": 1
+   },
+   {
+    "item": "fast:blood_magic_shard",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast7",
+  "keyItem": "fast:key7",
+  "nameCn": "碎片试炼-虚空",
+  "instanceName": "碎片试炼-虚空",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 2,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 3,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass7",
+    "count": 1
+   },
+   {
+    "item": "fast:ender_magic_shard",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast8",
+  "keyItem": "fast:key8",
+  "nameCn": "碎片试炼-魔境",
+  "instanceName": "碎片试炼-魔境",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 2,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 3,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass8",
+    "count": 1
+   },
+   {
+    "item": "fast:evocation_magic_shard",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast9",
+  "keyItem": "fast:key9",
+  "nameCn": "碎片试炼-炎狱",
+  "instanceName": "碎片试炼-炎狱",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 2,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 3,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass9",
+    "count": 1
+   },
+   {
+    "item": "fast:fire_magic_shard",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast10",
+  "keyItem": "fast:key10",
+  "nameCn": "碎片试炼-圣域",
+  "instanceName": "碎片试炼-圣域",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 2,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 3,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass10",
+    "count": 1
+   },
+   {
+    "item": "fast:holy_magic_shard",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast11",
+  "keyItem": "fast:key11",
+  "nameCn": "碎片试炼-冰域",
+  "instanceName": "碎片试炼-冰域",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 2,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 3,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass11",
+    "count": 1
+   },
+   {
+    "item": "fast:ice_magic_shard",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast12",
+  "keyItem": "fast:key12",
+  "nameCn": "碎片试炼-雷域",
+  "instanceName": "碎片试炼-雷域",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 2,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 3,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass12",
+    "count": 1
+   },
+   {
+    "item": "fast:lightning_magic_shard",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast13",
+  "keyItem": "fast:key13",
+  "nameCn": "碎片试炼-丛林",
+  "instanceName": "碎片试炼-丛林",
+  "time": 180,
+  "totalWaves": 2,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 2,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   },
+   {
+    "wave": 2,
+    "mobs": [
+     {
+      "type": "list",
+      "list": [
+       "irons_spellbooks:pyromancer",
+       "irons_spellbooks:cryomancer",
+       "irons_spellbooks:necromancer"
+      ],
+      "level": 28,
+      "count": 3,
+      "xp": 8,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass13",
+    "count": 1
+   },
+   {
+    "item": "fast:nature_magic_shard",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast14",
+  "keyItem": "fast:key14",
+  "nameCn": "战争试炼-起源",
+  "instanceName": "战争试炼-起源",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:zombie",
+      "list": null,
+      "level": 20,
+      "count": 50,
+      "xp": 2,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass14",
+    "count": 1
+   },
+   {
+    "item": "fast:war_sword",
+    "count": 1,
+    "chance": 0.15
+   },
+   {
+    "item": "fast:broken_weapon",
+    "count": 1
+   },
+   {
+    "item": "fast:key15",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast15",
+  "keyItem": "fast:key15",
+  "nameCn": "战争试炼-怪奇",
+  "instanceName": "战争试炼-怪奇",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:zombie",
+      "list": null,
+      "level": 20,
+      "count": 50,
+      "xp": 2,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "cataclysm:strange_key",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass15",
+    "count": 1
+   },
+   {
+    "item": "cataclysm:strange_key",
+    "count": 1,
+    "chance": 0.25
+   },
+   {
+    "item": "fast:war_heart",
+    "count": 1,
+    "chance": 0.5
+   },
+   {
+    "item": "fast:branch",
+    "count": 1
+   },
+   {
+    "item": "fast:key16",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast16",
+  "keyItem": "fast:key16",
+  "nameCn": "战争试炼-僵尸召唤者",
+  "instanceName": "战争试炼-僵尸召唤者",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "fast:zombie_summoner",
+      "list": null,
+      "level": 20,
+      "count": 1,
+      "xp": 100,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:war_flag",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass16",
+    "count": 1
+   },
+   {
+    "item": "fast:war_flag",
+    "count": 1
+   },
+   {
+    "item": "fast:war_shard",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "name": "fast17",
+  "keyItem": "fast:key17",
+  "nameCn": "妖精之森",
+  "instanceName": "妖精之森",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "touhou_little_maid:fairy",
+      "list": null,
+      "level": 20,
+      "count": 10,
+      "xp": 5,
+      "variant": null,
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass17",
+    "count": 1
+   },
+   {
+    "item": "fast:resonance_pact",
+    "count": 1,
+    "chance": 0.5
+   }
+  ]
+ },
+ {
+  "name": "fast19",
+  "keyItem": "fast:key19",
+  "nameCn": "Boss战：钢铁守护者",
+  "instanceName": "Boss战：钢铁守护者",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "mowziesmobs:ferrous_wroughtnaut",
+      "list": null,
+      "level": 40,
+      "count": 1,
+      "xp": 150,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:guardian_heart",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass19",
+    "count": 1
+   },
+   {
+    "item": "fast:guardian_heart",
+    "count": 1
+   },
+   {
+    "item": "tarotcards:the_world",
+    "count": 1,
+    "chance": 0.25
+   }
+  ]
+ },
+ {
+  "name": "fast21",
+  "keyItem": "fast:key21",
+  "nameCn": "远古骑士阵",
+  "instanceName": "远古骑士阵",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "irons_spellbooks:citadel_keeper",
+      "list": null,
+      "level": 30,
+      "count": 5,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass21",
+    "count": 1
+   },
+   {
+    "item": "fast:giant_fount",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast22",
+  "keyItem": "fast:key22",
+  "nameCn": "齿轮国度1",
+  "instanceName": "齿轮国度1",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "create_cogs_invaders:cog_explorer",
+      "list": null,
+      "level": 30,
+      "count": 10,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass22",
+    "count": 1
+   },
+   {
+    "item": "tarotcards:temperance",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast23",
+  "keyItem": "fast:key23",
+  "nameCn": "火炏焱燚",
+  "instanceName": "火炏焱燚",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:blaze",
+      "list": null,
+      "level": 30,
+      "count": 7,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass23",
+    "count": 1
+   },
+   {
+    "item": "fast:primal_fire",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast24",
+  "keyItem": "fast:key24",
+  "nameCn": "妖精之森2",
+  "instanceName": "妖精之森2",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "touhou_little_maid:fairy",
+      "list": null,
+      "level": 30,
+      "count": 20,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass24",
+    "count": 1
+   },
+   {
+    "item": "fast:knights_vow",
+    "count": 1,
+    "chance": 0.15
+   },
+   {
+    "item": "fast:fate_gem_strength",
+    "count": 1,
+    "chance": 0.4
+   },
+   {
+    "item": "fast:fate_gem_intelligence",
+    "count": 1,
+    "chance": 0.4
+   },
+   {
+    "item": "fast:fate_gem_vitality",
+    "count": 1,
+    "chance": 0.4
+   },
+   {
+    "item": "fast:fate_gem_agility",
+    "count": 1,
+    "chance": 0.4
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast25",
+  "keyItem": "fast:key25",
+  "nameCn": "唤魔者据点",
+  "instanceName": "唤魔者据点",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:evoker",
+      "list": null,
+      "level": 30,
+      "count": 6,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass25",
+    "count": 1
+   },
+   {
+    "item": "fast:stormcaller_hammer",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast26",
+  "keyItem": "fast:key26",
+  "nameCn": "女巫集会",
+  "instanceName": "女巫集会",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:witch",
+      "list": null,
+      "level": 30,
+      "count": 8,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass26",
+    "count": 1
+   },
+   {
+    "item": "fast:megumin_magic_staff",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast27",
+  "keyItem": "fast:key27",
+  "nameCn": "掠夺者哨队",
+  "instanceName": "掠夺者哨队",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:pillager",
+      "list": null,
+      "level": 30,
+      "count": 12,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass27",
+    "count": 1
+   },
+   {
+    "item": "fast:blood_rite_dagger",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast28",
+  "keyItem": "fast:key28",
+  "nameCn": "卫道士突袭",
+  "instanceName": "卫道士突袭",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:vindicator",
+      "list": null,
+      "level": 30,
+      "count": 8,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass28",
+    "count": 1
+   },
+   {
+    "item": "fast:magic_sword",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast29",
+  "keyItem": "fast:key29",
+  "nameCn": "唤魔突击队",
+  "instanceName": "唤魔突击队",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:evoker",
+      "list": null,
+      "level": 30,
+      "count": 3,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": null
+     },
+     {
+      "type": "minecraft:vindicator",
+      "list": null,
+      "level": 30,
+      "count": 4,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass29",
+    "count": 1
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_martial_artist_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_intermediate_warrior_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast30",
+  "keyItem": "fast:key30",
+  "nameCn": "烈焰女巫会",
+  "instanceName": "烈焰女巫会",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:witch",
+      "list": null,
+      "level": 30,
+      "count": 4,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": null
+     },
+     {
+      "type": "minecraft:blaze",
+      "list": null,
+      "level": 30,
+      "count": 4,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass30",
+    "count": 1
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_mana_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_intermediate_mage_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast31",
+  "keyItem": "fast:key31",
+  "nameCn": "妖精掠袭队",
+  "instanceName": "妖精掠袭队",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:pillager",
+      "list": null,
+      "level": 30,
+      "count": 6,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     },
+     {
+      "type": "touhou_little_maid:fairy",
+      "list": null,
+      "level": 30,
+      "count": 8,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass31",
+    "count": 1
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_gambler_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_intermediate_gunner_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast32",
+  "keyItem": "fast:key32",
+  "nameCn": "齿轮掠夺团",
+  "instanceName": "齿轮掠夺团",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "create_cogs_invaders:cog_explorer",
+      "list": null,
+      "level": 30,
+      "count": 5,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     },
+     {
+      "type": "minecraft:pillager",
+      "list": null,
+      "level": 30,
+      "count": 6,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass32",
+    "count": 1
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_guardian_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_intermediate_knight_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast33",
+  "keyItem": "fast:key33",
+  "nameCn": "古堡秘药室",
+  "instanceName": "古堡秘药室",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "irons_spellbooks:citadel_keeper",
+      "list": null,
+      "level": 30,
+      "count": 3,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": null
+     },
+     {
+      "type": "minecraft:witch",
+      "list": null,
+      "level": 30,
+      "count": 4,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass33",
+    "count": 1
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_swift_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_intermediate_ranger_set"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast34",
+  "keyItem": "fast:key34",
+  "nameCn": "烈焰唤魔阵",
+  "instanceName": "烈焰唤魔阵",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "minecraft:blaze",
+      "list": null,
+      "level": 30,
+      "count": 4,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     },
+     {
+      "type": "minecraft:evoker",
+      "list": null,
+      "level": 30,
+      "count": 3,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": null
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass34",
+    "count": 1
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_fool_set"
+     }
+    }
+   },
+   {
+    "item": "fast:mana_return_sigil",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast35",
+  "keyItem": "fast:key35",
+  "nameCn": "妖精卫队",
+  "instanceName": "妖精卫队",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "touhou_little_maid:fairy",
+      "list": null,
+      "level": 30,
+      "count": 10,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     },
+     {
+      "type": "minecraft:vindicator",
+      "list": null,
+      "level": 30,
+      "count": 4,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass35",
+    "count": 1
+   },
+   {
+    "item": "fast:windblade_core",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:brute_blood_core",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast36",
+  "keyItem": "fast:key36",
+  "nameCn": "混成掠夺队",
+  "instanceName": "混成掠夺队",
+  "time": 180,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "create_cogs_invaders:cog_explorer",
+      "list": null,
+      "level": 30,
+      "count": 4,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     },
+     {
+      "type": "minecraft:witch",
+      "list": null,
+      "level": 30,
+      "count": 3,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": null
+     },
+     {
+      "type": "minecraft:pillager",
+      "list": null,
+      "level": 30,
+      "count": 4,
+      "xp": 7,
+      "variant": "instance",
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass36",
+    "count": 1
+   },
+   {
+    "item": "fast:stoneskin_sigil",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:sage_orb",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast37",
+  "keyItem": "fast:key37",
+  "nameCn": "Boss战：僵尸突变体",
+  "instanceName": "Boss战：僵尸突变体",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "mutantmonsters:mutant_zombie",
+      "list": null,
+      "level": 40,
+      "count": 1,
+      "xp": 150,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass37",
+    "count": 1
+   },
+   {
+    "item": "fast:frenzy_totem",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast38",
+  "keyItem": "fast:key38",
+  "nameCn": "Boss战：末影人突变体",
+  "instanceName": "Boss战：末影人突变体",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "mutantmonsters:mutant_enderman",
+      "list": null,
+      "level": 40,
+      "count": 1,
+      "xp": 150,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass38",
+    "count": 1
+   },
+   {
+    "item": "tarotcards:the_star",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast39",
+  "keyItem": "fast:key39",
+  "nameCn": "Boss战：骷髅突变体",
+  "instanceName": "Boss战：骷髅突变体",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "mutantmonsters:mutant_skeleton",
+      "list": null,
+      "level": 40,
+      "count": 1,
+      "xp": 150,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass39",
+    "count": 1
+   },
+   {
+    "item": "tarotcards:the_devil",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast40",
+  "keyItem": "fast:key40",
+  "nameCn": "Boss战：苦力怕突变体",
+  "instanceName": "Boss战：苦力怕突变体",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "mutantmonsters:mutant_creeper",
+      "list": null,
+      "level": 40,
+      "count": 1,
+      "xp": 150,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass40",
+    "count": 1
+   },
+   {
+    "item": "fast:gambler_zeal",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast41",
+  "keyItem": "fast:key41",
+  "nameCn": "Boss战：死者之王",
+  "instanceName": "Boss战：死者之王",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "irons_spellbooks:dead_king",
+      "list": null,
+      "level": 30,
+      "count": 1,
+      "xp": 150,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass41",
+    "count": 1
+   },
+   {
+    "item": "fast:sage_relic",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:arcane_paranoia",
+    "count": 1,
+    "chance": 0.1
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_vanilla_weapon"
+     }
+    }
+   },
+   {
+    "item": "fast:raffle_ticket",
+    "count": 1,
+    "chance": 0.2,
+    "nbt": {
+     "LootData": {
+      "type": "random_chapter_two_pool"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "fast42",
+  "keyItem": "fast:key42",
+  "nameCn": "Boss战：艾莉克斯",
+  "instanceName": "Boss战：艾莉克斯",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "fast:alex",
+      "list": null,
+      "level": 60,
+      "count": 1,
+      "xp": 450,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:monster_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass42",
+    "count": 1
+   },
+   {
+    "item": "fast:magic_quiver",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:magic_arrow",
+    "count": 1,
+    "chance": 1
+   },
+   {
+    "item": "fast:blazing_judgement",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:monster_heart",
+    "count": 1,
+    "chance": 0.3
+   }
+  ]
+ },
+ {
+  "name": "fast43",
+  "keyItem": "fast:key43",
+  "nameCn": "Boss战：焰魔",
+  "instanceName": "Boss战：焰魔",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "cataclysm:ignis",
+      "list": null,
+      "level": 80,
+      "count": 1,
+      "xp": 300,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:the_hero_shield",
+        "count": 1
+       },
+       {
+        "id": "fast:burning_life_ember",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass43",
+    "count": 1
+   },
+   {
+    "item": "cataclysm:flame_eye",
+    "count": 1
+   },
+   {
+    "item": "fast:burning_life_ember",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:ember_cuirass",
+    "count": 1,
+    "chance": 0.3
+   }
+  ]
+ },
+ {
+  "name": "fast44",
+  "keyItem": "fast:key44",
+  "nameCn": "Boss战：下界合金巨兽",
+  "instanceName": "Boss战：下界合金巨兽",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "cataclysm:netherite_monstrosity",
+      "list": null,
+      "level": 80,
+      "count": 1,
+      "xp": 300,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:hell_steel_core",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass44",
+    "count": 1
+   },
+   {
+    "item": "cataclysm:monstrous_eye",
+    "count": 1
+   },
+   {
+    "item": "fast:hell_steel_core",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:throne_breaker",
+    "count": 1,
+    "chance": 0.3
+   }
+  ]
+ },
+ {
+  "name": "fast45",
+  "keyItem": "fast:key45",
+  "nameCn": "Boss战：先驱者",
+  "instanceName": "Boss战：先驱者",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "cataclysm:the_harbinger",
+      "list": null,
+      "level": 80,
+      "count": 1,
+      "xp": 300,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:inverse_bulwark",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass45",
+    "count": 1
+   },
+   {
+    "item": "cataclysm:mech_eye",
+    "count": 1
+   },
+   {
+    "item": "fast:inverse_bulwark",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:cinder_dagger",
+    "count": 1,
+    "chance": 0.3
+   }
+  ]
+ },
+ {
+  "name": "fast46",
+  "keyItem": "fast:key46",
+  "nameCn": "Boss战：远古遗魂",
+  "instanceName": "Boss战：远古遗魂",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "cataclysm:ancient_remnant",
+      "list": null,
+      "level": 80,
+      "count": 1,
+      "xp": 300,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:ancient_gaze",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass46",
+    "count": 1
+   },
+   {
+    "item": "cataclysm:desert_eye",
+    "count": 1
+   },
+   {
+    "item": "fast:ancient_gaze",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "fast:ember_bulwark",
+    "count": 1,
+    "chance": 0.3
+   }
+  ]
+ },
+ {
+  "name": "fast47",
+  "keyItem": "fast:key47",
+  "nameCn": "Boss战：昔日勇者的幻影",
+  "instanceName": "Boss战：昔日勇者的幻影",
+  "time": 360,
+  "totalWaves": 1,
+  "waves": [
+   {
+    "wave": 1,
+    "mobs": [
+     {
+      "type": "fast:phantom_hero",
+      "list": null,
+      "level": 100,
+      "count": 1,
+      "xp": 900,
+      "variant": null,
+      "enderBonus": [
+       {
+        "id": "fast:the_hero_sword",
+        "count": 1
+       },
+       {
+        "id": "fast:the_hero_staff",
+        "count": 1
+       },
+       {
+        "id": "fast:the_hero_bow",
+        "count": 1
+       },
+       {
+        "id": "fast:the_hero_gun",
+        "count": 1
+       },
+       {
+        "id": "fast:the_hero_shield",
+        "count": 1
+       },
+       {
+        "id": "fast:hero_oath",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rewards": [
+   {
+    "item": "fast:instance_pass47",
+    "count": 1
+   },
+   {
+    "item": "fast:key47",
+    "count": 1
+   },
+   {
+    "item": "fast:hero_oath",
+    "count": 1
+   },
+   {
+    "item": "cataclysm:abyssal_sacrifice",
+    "count": 1,
+    "chance": 0.3
+   },
+   {
+    "item": "cataclysm:necklace_of_the_desert",
+    "count": 1,
+    "chance": 0.3
+   }
+  ]
+ }
+]

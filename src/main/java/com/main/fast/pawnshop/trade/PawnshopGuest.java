@@ -35,7 +35,7 @@ import java.util.List;
  * 各写各的字段、各走各的渲染器，只在 {@link PawnshopTrader} 这套交易接口上汇合。</p>
  *
  * <p>行为也是白板：不注册 AI 目标、不受伤、不死亡、不消失、没有超时。
- * 什么时候走全看玩家在交易界面点「下一位」。</p>
+ * 什么时候走全看玩家在交易界面点「送客」。</p>
  */
 public class PawnshopGuest extends PathfinderMob implements PawnshopTrader,
         com.main.fast.pawnshop.npc.SpecialNpcHost {
@@ -45,7 +45,7 @@ public class PawnshopGuest extends PathfinderMob implements PawnshopTrader,
     /** 买家：想收某件货，玩家把背包里的卖给他。 */
     public static final int BUYER = 2;
 
-    private static final int shelfSize = 9;
+    private static final int shelfSize = PawnshopLiquidation.maxStacks;
 
     private static final EntityDataAccessor<String> DATA_TRADE_NAME =
             SynchedEntityData.defineId(PawnshopGuest.class, EntityDataSerializers.STRING);
@@ -71,6 +71,9 @@ public class PawnshopGuest extends PathfinderMob implements PawnshopTrader,
     /** 买家收的品类（{@code 食物} / {@code 材料}；卖家为空）。 */
     private String category = "";
     private final List<ItemStack> stock = new ArrayList<>();
+
+    /** 清仓客人的报价与成交状态（普通客人一直是空状态）。 */
+    private final LiquidationState liquidation = new LiquidationState();
 
     public PawnshopGuest(EntityType<? extends PawnshopGuest> type, Level level) {
         super(type, level);
@@ -233,11 +236,19 @@ public class PawnshopGuest extends PathfinderMob implements PawnshopTrader,
         this.teamId = teamId == null ? "" : teamId;
     }
 
+    /**
+     * 货架内容：只返回有货的格子。
+     *
+     * <p>仓库最多 {@link PawnshopLiquidation#maxStacks} 格（清仓客人一整屋子的货要摆三页），
+     * 但普通卖家只带几件 —— 去掉空格之后再交给界面，普通客人还是一页，不会平白多出两页空货架。</p>
+     */
     @Override
     public List<ItemStack> shelf() {
-        List<ItemStack> copy = new ArrayList<>(shelfSize);
+        List<ItemStack> copy = new ArrayList<>();
         for (ItemStack stack : stock) {
-            copy.add(stack.copy());
+            if (!stack.isEmpty()) {
+                copy.add(stack.copy());
+            }
         }
         return copy;
     }
@@ -265,6 +276,11 @@ public class PawnshopGuest extends PathfinderMob implements PawnshopTrader,
             return 0;
         }
         return Math.max(1, bundle * (100 - discount) / 100);
+    }
+
+    @Override
+    public LiquidationState liquidation() {
+        return liquidation;
     }
 
     // ------------------------------------------------------------------
@@ -325,10 +341,11 @@ public class PawnshopGuest extends PathfinderMob implements PawnshopTrader,
                 new net.minecraft.world.SimpleMenuProvider(
                         (id, inventory, p) -> new PawnshopTradeMenu(id, inventory, this),
                         getDisplayName()),
-                // kind 决定货架几页（买家 5 页 / 卖家 1 页），客户端实体上没有这个字段，随包带过去
+                // kind 决定买家 5 页；货架格数随包带过去，客户端实体上没有这个字段
                 buffer -> {
                     buffer.writeVarInt(getId());
                     buffer.writeVarInt(kind());
+                    buffer.writeVarInt(shelf().size());
                 });
         playSound(SoundEvents.BELL_BLOCK, 0.5F, 1.4F);
     }
@@ -348,6 +365,9 @@ public class PawnshopGuest extends PathfinderMob implements PawnshopTrader,
         tag.putString("FastName", tradeName());
         tag.putInt("FastSkin", skin());
         tag.putString("FastNpc", specialId());
+        if (liquidation.active()) {
+            tag.put("FastLiquidation", liquidation.save());
+        }
         ListTag list = new ListTag();
         for (ItemStack stack : stock) {
             if (!stack.isEmpty()) {
@@ -368,6 +388,9 @@ public class PawnshopGuest extends PathfinderMob implements PawnshopTrader,
         setTradeName(tag.getString("FastName"));
         setSkin(tag.contains("FastSkin") ? tag.getInt("FastSkin") : 0);
         setSpecialId(tag.getString("FastNpc"));
+        if (tag.contains("FastLiquidation")) {
+            liquidation.load(tag.getCompound("FastLiquidation"));
+        }
         ListTag list = tag.getList("FastStock", Tag.TAG_COMPOUND);
         for (int i = 0; i < shelfSize; i++) {
             stock.set(i, i < list.size() ? ItemStack.of(list.getCompound(i)) : ItemStack.EMPTY);

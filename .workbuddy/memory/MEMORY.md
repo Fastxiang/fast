@@ -75,7 +75,12 @@
   1.20.1 `NbtIo` 无 InputStream 版 readCompressed，自己 GZIP + `read(DataInput)`。
 
 ## 当铺交易 / NPC
-- 客流唯一口径 `customersLeft = dailyLimit - customersToday`，`dailyLimit = min(4, 2+(天数-1)/7) × 队伍倍率`。
+- **总览文档**：项目根 `当铺系统_核心设计与逻辑.md`（给外部 AI 看的纯文字全量说明，改当铺前先对一遍）。
+- **价格清单**：`当铺价格_代码与硬编码值.md`（价格代码表 + 全部硬编码值 + data.json 462 条全量）。
+  武器价实际 `攻击力 × 4.0`（`WeaponPricing`，`PawnshopPrices` 注释写 ×1 是错的）；`snapshot()` 不含 8 条
+  `fixedPrices`，客户端渔具类 tooltip 为 0；`/pawnshop reloadprices` 未注册，改价只能重启。
+- 客流唯一口径 `customersLeft = max(0, dailyLimit - customersToday) + max(0, extras.length - extraBuyersToday)`，
+  `dailyLimit = base × 队伍倍率`，`base = max(0, min(6, 4+(营业日-1)/14) + saisenCustomerBonus - customerPenalty)`。
 - 名单 `PawnshopRoster` 存 `Account.roster`(int[]) + `rosterDay`，当天首读生成、`endDay` 清空；顺序 = 厨师牌卖家在前。
 - 厨师牌：展示柜每块每天 75% **占 1 个普通名额**换成「畜牧业老板/农夫」，不是额外名额；中途改柜次日生效。
 - 买家预算按展厅累计价值分档 T1 1~144→150~225、T2 145~349→300~375、T3 350+→525~675（×1.5），**不乘队伍倍率**。
@@ -94,9 +99,11 @@
   （`debt`+声望 -2）。原版房契、房貸、驱逐没做。
 - 唯一数据文件 `data/fast/pawnshop/data.json`。`isDish` 覆盖森罗 10 种 + farmersdelight cooking/cutting + fruitsdelight jelly +
   create filling/mixing/compacting + 原版炉灶。
-- 价表 446 条：主链配方原料总价 ×1.5 ÷ 产量（`tools/pawnshop_pricechart.py` 可重跑），主链优先级 烹饪>合成>切板/研磨；
-  熟食永远 = 生食 ×1.5；方块食物必须手写；`servingBlocks` 取自 `FeastBlock#servingItem/getMaxServings` 与
-  `PieBlock#pieSlice/getMaxBites`；方块价 = 配方×1.5，切片价 = 方块价÷份数，**切片价必须无条件覆盖**（否则切板配方再 ×1.5 套利）。
+- 价表 **474 条**（2026-12-14 重定价，旧表是 ×2 版）：成品 = round(原料净价 ÷ 产量 × **1.25**)，不低于最贵单原料、
+  普通食品封顶 100；**12（食物原料 8）只是建议下限**，只在 ≤2.5× 净成本时生效，否则按 2.5× 并标 LOW。
+  `anchorItems` 字段（236 条）标出人工锚点，脚本据此跳过重算，Java 不读；`tools/pawnshop_pricechart.py`
+  幂等可重跑（`--write`）；切片 = floor(整盘÷份数)、**必须无条件覆盖**；碗/瓶算成本、桶按返还扣净值；
+  切割子件 ≤ 父价÷产量、1:1 双向同价、块↔锭按比例（线2/羊毛8、稻米3/稻穗9、腐肉5/皮革5）。
 - API `api.FastPawnshop`：categoriesOf/isMeat/isPlantIngredient/isIngredient/ingredients/goods/registerIngredient/registerTag/reload。
 - 交易货架：买家 45 格/5 页，卖家 9 格/1 页（面板 212 vs 198）；**1.20.1 `Slot#x/y` 是 final**，换页只能按同一容器同一格号
   重建 Slot 塞回 `menu.slots`（`slot.index` 自己补）；格数靠开界面包 `writeVarInt(kind)` 带给客户端。

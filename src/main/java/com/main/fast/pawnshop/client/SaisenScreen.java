@@ -3,6 +3,7 @@ package com.main.fast.pawnshop.client;
 import com.main.fast.pawnshop.network.PacketBuySaisen;
 import com.main.fast.pawnshop.network.PawnshopNetwork;
 import com.main.fast.pawnshop.saisen.SaisenProjects;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,14 +18,18 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * 灵梦的赛钱箱界面：版式照《深空当铺》王尔德人脉网的原版列表 ——
- * 一行一个项目，<b>图标 + 标题 + 价格</b>，详细效果悬停时像 tooltip 一样弹出来；
- * 已拥有的项目描一圈绿框、可买的标白价、钱不够的标红价。
+ * 灵梦的赛钱箱界面：项目按前置关系排成一条条线路 ——
+ * <b>节点只有图标 + 价格</b>（标题、分类、说明全在 tooltip 里，不在格子上重复），
+ * 有前置的项目摆在前置右边、中间画一条线连起来；
+ * 前置没解锁的节点整体灰掉，但鼠标悬停照样弹 tooltip。
  *
  * <p>配色和元件沿用当铺自己的营生界面（深蓝紫面板 + 薄荷标题条 + 1px 描边），
  * 不另搞一套。数据仍由服务端算好随包下发。</p>
@@ -40,8 +45,12 @@ public class SaisenScreen extends Screen {
     private static final int cornerCut = 18;
     private static final int headerHeight = 26;
     private static final int tabHeight = 18;
-    private static final int rowHeight = 30;
-    private static final int rowGap = 4;
+
+    /** 节点：图标在左、价格在右，一格只放这两样。 */
+    private static final int nodeWidth = 76;
+    private static final int nodeHeight = 24;
+    private static final int columnGap = 26;
+    private static final int rowGap = 6;
 
     // 和营生 / 对话界面同一套配色
     private static final int panelFill = 0xF0161722;
@@ -54,21 +63,29 @@ public class SaisenScreen extends Screen {
 
     private static final int textColor = 0xFFE6E5EE;
     private static final int mutedColor = 0xFF8A899B;
+    private static final int lockedTextColor = 0xFF6B6B78;
     private static final int priceColor = 0xFFFFFFFF;
     private static final int priceBadColor = 0xFFD98A8A;
     private static final int ownedColor = 0xFF7FD0A8;
-    private static final int rowFill = 0xFF1E1F2C;
-    private static final int rowHoverFill = 0xFF2A2C3C;
-    private static final int rowBorder = 0xFF3E4657;
-    private static final int rowHoverBorder = 0xFF6A7488;
+    private static final int nodeFill = 0xFF1E1F2C;
+    private static final int nodeHoverFill = 0xFF2A2C3C;
+    private static final int nodeBorder = 0xFF3E4657;
+    private static final int nodeHoverBorder = 0xFF6A7488;
+    private static final int nodeLockedBorder = 0xFF34363F;
+    private static final int linkIdle = 0xFF3E4350;
     private static final int tabFill = 0xFF1B1C28;
     private static final int tabActive = 0xFFF1E1A4;
     private static final int tabText = 0xFF9C9BAB;
     private static final int tabTextActive = 0xFF26241A;
 
+    /** 一个节点在网格里的位置（列 = 前置深度，行 = 同列序号）。 */
+    private record Node(SaisenProjects.Project project, int depth, int row) {
+    }
+
     private final Map<String, SaisenProjects.Entry> entries = new LinkedHashMap<>();
     private final int wallet;
     private final List<String> categories = new ArrayList<>();
+    private final List<Node> nodes = new ArrayList<>();
 
     private String category;
 
@@ -110,7 +127,7 @@ public class SaisenScreen extends Screen {
         top = (height - h) / 2;
         listX = left + 12;
         listWidth = w - 24;
-        listY = top + headerHeight + tabHeight + 8;
+        listY = top + headerHeight + tabHeight + 10;
         this.panelWidthActual = w;
         this.panelHeightActual = h;
     }
@@ -145,6 +162,75 @@ public class SaisenScreen extends Screen {
         return list;
     }
 
+    private int priceOf(SaisenProjects.Project project) {
+        SaisenProjects.Entry entry = entries.get(project.id());
+        return entry == null ? project.price() : entry.price();
+    }
+
+    private SaisenProjects.State stateOf(SaisenProjects.Project project) {
+        SaisenProjects.Entry entry = entries.get(project.id());
+        return entry == null ? SaisenProjects.State.NO_MONEY : entry.state();
+    }
+
+    /** 前置链长度；前置在别的分栏就当作没有前置。 */
+    private int depthOf(SaisenProjects.Project project, int guard) {
+        if (project.requires().isEmpty() || guard > 8) {
+            return 0;
+        }
+        SaisenProjects.Project parent = SaisenProjects.of(project.requires());
+        if (parent == null || !parent.categoryKey().equals(project.categoryKey())) {
+            return 0;
+        }
+        return depthOf(parent, guard + 1) + 1;
+    }
+
+    /** 按前置关系排格子：子节点尽量和前置同一行。 */
+    private void layout() {
+        nodes.clear();
+        Map<String, Node> byId = new HashMap<>();
+        Map<Integer, Set<Integer>> occupied = new HashMap<>();
+        Map<Integer, Integer> nextRow = new HashMap<>();
+
+        for (SaisenProjects.Project project : visible()) {
+            int depth = depthOf(project, 0);
+            Set<Integer> taken = occupied.computeIfAbsent(depth, key -> new HashSet<>());
+            Node parent = project.requires().isEmpty() ? null : byId.get(project.requires());
+
+            int row;
+            if (parent != null && !taken.contains(parent.row())) {
+                row = parent.row();
+            } else {
+                row = nextRow.getOrDefault(depth, 0);
+                while (taken.contains(row)) {
+                    row++;
+                }
+                nextRow.put(depth, row + 1);
+            }
+            taken.add(row);
+
+            Node node = new Node(project, depth, row);
+            nodes.add(node);
+            byId.put(project.id(), node);
+        }
+    }
+
+    private int nodeX(Node node) {
+        return listX + node.depth() * (nodeWidth + columnGap);
+    }
+
+    private int nodeY(Node node) {
+        return listY + node.row() * (nodeHeight + rowGap);
+    }
+
+    private Node nodeAt(double mouseX, double mouseY) {
+        for (Node node : nodes) {
+            if (inside(mouseX, mouseY, nodeX(node), nodeY(node), nodeWidth, nodeHeight)) {
+                return node;
+            }
+        }
+        return null;
+    }
+
     private int tabX(int index) {
         int x = listX;
         for (int i = 0; i < index; i++) {
@@ -168,38 +254,20 @@ public class SaisenScreen extends Screen {
         return -1;
     }
 
-    private int rowTop(int index) {
-        return listY + index * (rowHeight + rowGap);
-    }
-
-    private int rowAt(double mouseX, double mouseY) {
-        if (mouseX < listX || mouseX >= listX + listWidth) {
-            return -1;
-        }
-        List<SaisenProjects.Project> list = visible();
-        for (int i = 0; i < list.size(); i++) {
-            int y = rowTop(i);
-            if (mouseY >= y && mouseY < y + rowHeight) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
+        layout();
         drawPanel(graphics);
         drawHeader(graphics, mouseX, mouseY);
         drawTabs(graphics, mouseX, mouseY);
-        drawList(graphics, mouseX, mouseY);
+        drawRoutes(graphics, mouseX, mouseY);
         drawFooter(graphics);
 
-        // 悬停：像 tooltip 一样弹详细效果
-        int hovered = rowAt(mouseX, mouseY);
-        if (hovered >= 0) {
-            SaisenProjects.Project project = visible().get(hovered);
-            graphics.renderComponentTooltip(font, tooltipOf(project), mouseX, mouseY);
+        // 悬停：灰掉的节点也能看详细效果
+        Node hovered = nodeAt(mouseX, mouseY);
+        if (hovered != null) {
+            graphics.renderComponentTooltip(font, tooltipOf(hovered.project()), mouseX, mouseY);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
@@ -258,65 +326,115 @@ public class SaisenScreen extends Screen {
             int w = font.width(label) + 12;
             boolean active = categories.get(i).equals(category);
             graphics.fill(x, y, x + w, y + tabHeight,
-                    active ? tabActive : (i == hovered ? rowHoverFill : tabFill));
+                    active ? tabActive : (i == hovered ? nodeHoverFill : tabFill));
             graphics.drawString(font, label, x + 6, y + 5,
                     active ? tabTextActive : tabText, false);
         }
     }
 
-    private void drawList(GuiGraphics graphics, int mouseX, int mouseY) {
-        List<SaisenProjects.Project> list = visible();
-        int hovered = rowAt(mouseX, mouseY);
-        for (int i = 0; i < list.size(); i++) {
-            SaisenProjects.Project project = list.get(i);
-            int y = rowTop(i);
-            SaisenProjects.Entry entry = entries.get(project.id());
-            SaisenProjects.State state = entry == null ? SaisenProjects.State.NO_MONEY : entry.state();
-            int price = entry == null ? project.price() : entry.price();
+    /** 画节点与线路：先连线（在节点下面），再画节点。 */
+    private void drawRoutes(GuiGraphics graphics, int mouseX, int mouseY) {
+        Node hovered = nodeAt(mouseX, mouseY);
 
-            graphics.fill(listX, y, listX + listWidth, y + rowHeight, i == hovered ? rowHoverFill : rowFill);
-            // 已拥有：绿色边框（原版就是这个标记）
-            int border = state == SaisenProjects.State.OWNED ? ownedColor
-                    : (i == hovered ? rowHoverBorder : rowBorder);
-            graphics.fill(listX, y, listX + listWidth, y + 1, border);
-            graphics.fill(listX, y + rowHeight - 1, listX + listWidth, y + rowHeight, border);
-            graphics.fill(listX, y, listX + 1, y + rowHeight, border);
-            graphics.fill(listX + listWidth - 1, y, listX + listWidth, y + rowHeight, border);
+        graphics.enableScissor(listX, listY - 2, listX + listWidth, top + panelHeightActual - 22);
 
-            ItemStack icon = iconOf(project);
-            if (!icon.isEmpty()) {
-                graphics.renderItem(icon, listX + 7, y + (rowHeight - 16) / 2);
-            }
-            graphics.drawString(font, Component.translatable(project.nameKey()), listX + 30, y + 7, textColor, false);
-            graphics.drawString(font, Component.translatable(project.categoryKey()), listX + 30, y + 17, mutedColor, false);
-
-            Component priceText;
-            int priceColorUse;
-            switch (state) {
-                case OWNED -> {
-                    priceText = Component.translatable("gui.fast.saisen.status.owned");
-                    priceColorUse = ownedColor;
-                }
-                case BUYABLE -> {
-                    priceText = Component.literal(String.valueOf(price));
-                    priceColorUse = priceColor;
-                }
-                case COOLDOWN -> {
-                    priceText = Component.translatable("gui.fast.saisen.status.cooldown");
-                    priceColorUse = mutedColor;
-                }
-                case LOCKED -> {
-                    priceText = Component.translatable("gui.fast.saisen.status.locked");
-                    priceColorUse = mutedColor;
-                }
-                default -> {
-                    priceText = Component.literal(String.valueOf(price));
-                    priceColorUse = priceBadColor;
-                }
-            }
-            graphics.drawString(font, priceText, listX + listWidth - 10 - font.width(priceText),
-                    y + rowHeight / 2 - 4, priceColorUse, false);
+        // 1) 线路：前置右边 -> 后置左边
+        Map<String, Node> byId = new HashMap<>();
+        for (Node node : nodes) {
+            byId.put(node.project().id(), node);
         }
+        for (Node node : nodes) {
+            if (node.project().requires().isEmpty()) {
+                continue;
+            }
+            Node parent = byId.get(node.project().requires());
+            if (parent == null) {
+                continue;
+            }
+            boolean unlocked = stateOf(parent.project()) == SaisenProjects.State.OWNED;
+            drawLink(graphics, parent, node,
+                    unlocked ? ownedColor : linkIdle);
+        }
+
+        // 2) 节点
+        for (Node node : nodes) {
+            drawNode(graphics, node, node == hovered);
+        }
+
+        graphics.disableScissor();
+    }
+
+    private void drawLink(GuiGraphics graphics, Node parent, Node child, int color) {
+        int fromX = nodeX(parent) + nodeWidth;
+        int fromY = nodeY(parent) + nodeHeight / 2;
+        int toX = nodeX(child);
+        int toY = nodeY(child) + nodeHeight / 2;
+        int midX = (fromX + toX) / 2;
+
+        if (fromY == toY) {
+            graphics.fill(fromX, fromY, toX, fromY + 1, color);
+            return;
+        }
+        graphics.fill(fromX, fromY, midX + 1, fromY + 1, color);
+        graphics.fill(midX, Math.min(fromY, toY), midX + 1, Math.max(fromY, toY) + 1, color);
+        graphics.fill(midX, toY, toX, toY + 1, color);
+    }
+
+    private void drawNode(GuiGraphics graphics, Node node, boolean hovered) {
+        SaisenProjects.Project project = node.project();
+        SaisenProjects.State state = stateOf(project);
+        boolean locked = state == SaisenProjects.State.LOCKED;
+        boolean owned = state == SaisenProjects.State.OWNED;
+
+        int x = nodeX(node);
+        int y = nodeY(node);
+
+        graphics.fill(x, y, x + nodeWidth, y + nodeHeight, hovered ? nodeHoverFill : nodeFill);
+        int border = owned ? ownedColor
+                : locked ? nodeLockedBorder
+                : (hovered ? nodeHoverBorder : nodeBorder);
+        graphics.fill(x, y, x + nodeWidth, y + 1, border);
+        graphics.fill(x, y + nodeHeight - 1, x + nodeWidth, y + nodeHeight, border);
+        graphics.fill(x, y, x + 1, y + nodeHeight, border);
+        graphics.fill(x + nodeWidth - 1, y, x + nodeWidth, y + nodeHeight, border);
+
+        ItemStack icon = iconOf(project);
+        if (!icon.isEmpty()) {
+            if (locked) {
+                RenderSystem.setShaderColor(0.35F, 0.35F, 0.4F, 1.0F);
+            }
+            graphics.renderItem(icon, x + 5, y + (nodeHeight - 16) / 2);
+            if (locked) {
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            }
+        }
+
+        // 格子上只放价格 / 状态，标题与说明都在 tooltip 里
+        Component label;
+        int color;
+        switch (state) {
+            case OWNED -> {
+                label = Component.translatable("gui.fast.saisen.status.owned");
+                color = ownedColor;
+            }
+            case COOLDOWN -> {
+                label = Component.translatable("gui.fast.saisen.status.cooldown");
+                color = mutedColor;
+            }
+            case LOCKED -> {
+                label = Component.translatable("gui.fast.saisen.status.locked");
+                color = lockedTextColor;
+            }
+            case BUYABLE -> {
+                label = Component.literal(String.valueOf(priceOf(project)));
+                color = priceColor;
+            }
+            default -> {
+                label = Component.literal(String.valueOf(priceOf(project)));
+                color = priceBadColor;
+            }
+        }
+        graphics.drawString(font, label, x + 25, y + (nodeHeight - 8) / 2, color, false);
     }
 
     private void drawFooter(GuiGraphics graphics) {
@@ -379,12 +497,11 @@ public class SaisenScreen extends Screen {
                 category = categories.get(tab);
                 return true;
             }
-            int row = rowAt(mouseX, mouseY);
-            if (row >= 0) {
-                SaisenProjects.Project project = visible().get(row);
-                SaisenProjects.Entry entry = entries.get(project.id());
+            Node node = nodeAt(mouseX, mouseY);
+            if (node != null) {
+                SaisenProjects.Entry entry = entries.get(node.project().id());
                 if (entry != null && entry.state() == SaisenProjects.State.BUYABLE) {
-                    PawnshopNetwork.channel.sendToServer(new PacketBuySaisen(project.id()));
+                    PawnshopNetwork.channel.sendToServer(new PacketBuySaisen(node.project().id()));
                 }
                 return true;
             }

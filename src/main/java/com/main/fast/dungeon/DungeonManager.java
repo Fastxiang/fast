@@ -68,10 +68,10 @@ public final class DungeonManager {
     /** 每个参与者给 3 条命，进一个人就 +3 */
     public static final int LIVES_PER_PLAYER = 3;
 
-    /** 生命耗尽后等多久送回（60 秒；期间空手潜行右键方块可立刻结束等待） */
+    /** 生命耗尽后等多久送回（60 秒；仅首通竞技场期间可空手潜行右键方块立刻结束等待） */
     private static final int FAIL_RETURN_TICKS = 1200;
 
-    /** 通关后等多久送回（60 秒；同样可空手潜行右键提前结束，奖励包裹回外面再结算） */
+    /** 通关后等多久送回（60 秒；仅首通竞技场，可空手潜行右键提前结束，奖励包裹回外面再结算） */
     private static final int SUCCESS_RETURN_TICKS = 1200;
 
     /** 已经判定失败、但玩家还躺在死亡界面没点重生：等他重生后补送 */
@@ -150,6 +150,11 @@ public final class DungeonManager {
     /** 该副本的首通额外钱币（只有首通给，固定数额，不吃掉落加成） */
     public static int getFirstClearBonusCoins(String dungeonId) {
         return DungeonEconomy.firstClearBonus(dungeonId);
+    }
+
+    /** 该副本在指定难度下的首通额外钱币 */
+    public static int getFirstClearBonusCoins(String dungeonId, DungeonDifficulty difficulty) {
+        return DungeonEconomy.firstClearBonus(dungeonId, difficulty);
     }
 
     /** 该副本的基础钱币（每次通关都给，吃掉落加成）= 首通额外 × 20%（BOSS）/ 5%（普通） */
@@ -249,6 +254,12 @@ public final class DungeonManager {
         return start(level, pos, definition, owner, xpMultiplier, true);
     }
 
+    public static DungeonInstance start(ServerLevel level, BlockPos pos, DungeonDefinition definition,
+                                        ServerPlayer owner, int xpMultiplier,
+                                        DungeonDifficulty difficulty) {
+        return start(level, pos, definition, owner, xpMultiplier, true, true, PREPARE_TICKS, difficulty);
+    }
+
     /**
      * @param announce 是否全服广播「有人开启了副本」。
      *                 竞技场里的首通挑战传 false（只通知场内玩家）。
@@ -256,6 +267,12 @@ public final class DungeonManager {
     public static DungeonInstance start(ServerLevel level, BlockPos pos, DungeonDefinition definition,
                                         ServerPlayer owner, int xpMultiplier, boolean announce) {
         return start(level, pos, definition, owner, xpMultiplier, announce, true);
+    }
+
+    public static DungeonInstance start(ServerLevel level, BlockPos pos, DungeonDefinition definition,
+                                        ServerPlayer owner, int xpMultiplier, boolean announce,
+                                        DungeonDifficulty difficulty) {
+        return start(level, pos, definition, owner, xpMultiplier, announce, true, PREPARE_TICKS, difficulty);
     }
 
     /**
@@ -266,7 +283,15 @@ public final class DungeonManager {
     public static DungeonInstance start(ServerLevel level, BlockPos pos, DungeonDefinition definition,
                                         ServerPlayer owner, int xpMultiplier, boolean announce,
                                         boolean registerOwner) {
-        return start(level, pos, definition, owner, xpMultiplier, announce, registerOwner, PREPARE_TICKS);
+        return start(level, pos, definition, owner, xpMultiplier, announce, registerOwner, PREPARE_TICKS,
+                DungeonDifficulty.NORMAL);
+    }
+
+    public static DungeonInstance start(ServerLevel level, BlockPos pos, DungeonDefinition definition,
+                                        ServerPlayer owner, int xpMultiplier, boolean announce,
+                                        boolean registerOwner, DungeonDifficulty difficulty) {
+        return start(level, pos, definition, owner, xpMultiplier, announce, registerOwner, PREPARE_TICKS,
+                difficulty);
     }
 
     /**
@@ -276,11 +301,19 @@ public final class DungeonManager {
     public static DungeonInstance start(ServerLevel level, BlockPos pos, DungeonDefinition definition,
                                         ServerPlayer owner, int xpMultiplier, boolean announce,
                                         boolean registerOwner, int prepareTicks) {
+        return start(level, pos, definition, owner, xpMultiplier, announce, registerOwner, prepareTicks,
+                DungeonDifficulty.NORMAL);
+    }
+
+    public static DungeonInstance start(ServerLevel level, BlockPos pos, DungeonDefinition definition,
+                                        ServerPlayer owner, int xpMultiplier, boolean announce,
+                                        boolean registerOwner, int prepareTicks,
+                                        DungeonDifficulty difficulty) {
         String key = keyOf(pos);
         if (ACTIVE.containsKey(key)) return null;
 
         DungeonInstance instance = new DungeonInstance(key, definition, level, pos,
-                owner == null ? new UUID(0L, 0L) : owner.getUUID(), xpMultiplier);
+                owner == null ? new UUID(0L, 0L) : owner.getUUID(), xpMultiplier, difficulty);
         instance.setPrepareTicks(Math.max(20, prepareTicks));
         ACTIVE.put(key, instance);
 
@@ -584,7 +617,8 @@ public final class DungeonManager {
         MinecraftServer server = instance.getLevel().getServer();
         if (server == null) return;
         for (DungeonParticipant participant : instance.getParticipants()) {
-            com.main.fast.arena.ArenaManager.markCleared(server, participant.getUuid(), instance.getType());
+            com.main.fast.arena.ArenaManager.markCleared(server, participant.getUuid(),
+                    instance.getType(), instance.getDifficulty());
         }
     }
 
@@ -892,6 +926,9 @@ public final class DungeonManager {
         if (!player.getMainHandItem().isEmpty()) return false;
         DungeonInstance instance = findInstanceOf(player);
         if (instance == null) return false;
+        // 只有首通竞技场（在副本维度里打、需要返回原世界）才有「潜行右键跳过等待」；
+        // 非首通副本就在原地打，不在副本场地，不应该有这个返回机制
+        if (!instance.isDeferRewards()) return false;
 
         DungeonInstance.State state = instance.getState();
         if (state != DungeonInstance.State.FAILING
@@ -909,10 +946,18 @@ public final class DungeonManager {
         return true;
     }
 
-    /** 生命耗尽：清怪 + 停表 + 60 秒后送回 */
+    /** 生命耗尽：首通竞技场清怪停表等 60 秒后送回；非首通副本原地直接结束 */
     private static void fail(DungeonInstance instance) {
         if (instance.getState() == DungeonInstance.State.FAILING
                 || instance.getState() == DungeonInstance.State.FINISHED) {
+            return;
+        }
+        // 非首通副本就在原地打，不在副本维度里：失败直接原地结束，不走「60 秒后返回」
+        if (!instance.isDeferRewards()) {
+            notifyPlayers(instance.getLevel(), instance.getX(), instance.getY(), instance.getZ(), 50,
+                    Component.translatable("ender_bonus.instance.lives.fail_in_place"));
+            LOGGER.info("[Fast/Dungeon] {} 生命耗尽，原地结束（非首通副本）", instance.getType());
+            finish(instance, DungeonEndEvent.Reason.FAILED);
             return;
         }
         instance.setState(DungeonInstance.State.FAILING);
@@ -952,6 +997,11 @@ public final class DungeonManager {
             ServerPlayer player = server == null ? null : server.getPlayerList().getPlayer(participant.getUuid());
             if (player == null || player.isDeadOrDying()) {
                 // 还躺在死亡界面：等他重生后再送（见 onPlayerRespawn）
+                // 首通竞技场（teleportBack=true）必须保留副本维度的临时重生点：
+                // 最后一条命耗尽后玩家要在副本维度里复活，靠 60 秒空窗期捡尸体，最后再统一送回。
+                // 只有非首通副本原地结束（teleportBack=false、不在副本维度）才立刻还原重生点，
+                // 否则他会一直留在副本位置的临时重生点上。
+                if (player != null && !teleportBack) participant.restoreRespawn(player);
                 if (player == null || teleportBack) PENDING_RETURN.put(participant.getUuid(), participant);
                 continue;
             }

@@ -23,6 +23,9 @@ import net.minecraftforge.registries.ForgeRegistries;
  */
 public final class DungeonKeys {
 
+    /** 钥匙物品 NBT 里的难度键（int，对应 {@link DungeonDifficulty#getId()}） */
+    public static final String DIFFICULTY_KEY = "DungeonDifficulty";
+
     private DungeonKeys() {
     }
 
@@ -70,6 +73,7 @@ public final class DungeonKeys {
         if (definition == null) return;
 
         boolean noShrink = lookupId.equals(definition.getNoShrinkItem());
+        DungeonDifficulty difficulty = getDifficulty(stack);
 
         Vec3 currentPos = new Vec3(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
         if (DungeonManager.hasInstanceNear(currentPos)) {
@@ -77,16 +81,19 @@ public final class DungeonKeys {
             return;
         }
 
-        DungeonPreStartEvent preStart = new DungeonPreStartEvent(player, level, pos, definition, stack);
+        DungeonPreStartEvent preStart =
+                new DungeonPreStartEvent(player, level, pos, definition, stack, difficulty);
         if (MinecraftForge.EVENT_BUS.post(preStart)) return;
 
         // BOSS 战首通：整场搬进 fast:boss_arena 的竞技场里打；首通后走原来的原地流程
         boolean startedInArena = false;
-        if (ArenaManager.shouldInstance(player, definition)) {
-            startedInArena = ArenaManager.startFirstClear(player, level, pos, definition, xpMultiplier);
+        if (ArenaManager.shouldInstance(player, definition, difficulty)) {
+            startedInArena = ArenaManager.startFirstClear(
+                    player, level, pos, definition, xpMultiplier, difficulty);
         }
         if (!startedInArena) {
-            DungeonInstance instance = DungeonManager.start(level, pos, definition, player, xpMultiplier);
+            DungeonInstance instance = DungeonManager.start(
+                    level, pos, definition, player, xpMultiplier, difficulty);
             if (instance == null) return;
         }
 
@@ -110,5 +117,56 @@ public final class DungeonKeys {
         double dx = player.getX() - (x + 0.5D);
         double dz = player.getZ() - (z + 0.5D);
         return dx * dx + dz * dz <= radius * radius;
+    }
+
+    // ------------------------------------------------------------------
+    // 难度（存在钥匙物品 NBT 上，左键循环切换）
+    // ------------------------------------------------------------------
+
+    /** 这把钥匙当前的难度（没设置 / 数据损坏都按普通处理） */
+    public static DungeonDifficulty getDifficulty(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return DungeonDifficulty.NORMAL;
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(DIFFICULTY_KEY, Tag.TAG_ANY_NUMERIC)) {
+            return DungeonDifficulty.NORMAL;
+        }
+        return DungeonDifficulty.byId(tag.getInt(DIFFICULTY_KEY));
+    }
+
+    /** 把难度写到钥匙物品上 */
+    public static void setDifficulty(ItemStack stack, DungeonDifficulty difficulty) {
+        if (stack == null || stack.isEmpty()) return;
+        stack.getOrCreateTag().putInt(DIFFICULTY_KEY, (difficulty == null
+                ? DungeonDifficulty.NORMAL : difficulty).getId());
+    }
+
+    /** 手里这件物品是不是一把副本钥匙（含无限钥匙 / bountiful 多次钥匙） */
+    public static boolean isDungeonKey(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        ResourceLocation itemKey = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        String itemId = itemKey == null ? "" : itemKey.toString();
+        CompoundTag tag = stack.getTag();
+        if (tag != null && tag.contains("instance", Tag.TAG_COMPOUND)) {
+            CompoundTag instanceTag = tag.getCompound("instance");
+            if (!"instance".equals(instanceTag.getString("type"))) return false;
+            String lookupId = instanceTag.getString("name" + instanceTag.getInt("thiscount"));
+            return DungeonManager.findDefinitionByKeyItem(lookupId) != null;
+        }
+        return DungeonManager.findDefinitionByKeyItem(itemId) != null;
+    }
+
+    /** 左键手里的副本钥匙：循环切换难度。不是钥匙返回 false */
+    public static boolean cycleDifficulty(ServerPlayer player) {
+        if (player == null) return false;
+        ItemStack stack = player.getMainHandItem();
+        if (!isDungeonKey(stack)) return false;
+
+        DungeonDifficulty next = getDifficulty(stack).next();
+        setDifficulty(stack, next);
+        player.getInventory().setChanged();
+        player.inventoryMenu.broadcastChanges();
+        player.displayClientMessage(Component.translatable(
+                "message.fast.dungeon.difficulty_changed", next.getDisplayName()), true);
+        return true;
     }
 }

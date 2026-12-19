@@ -55,6 +55,7 @@ public class SkillIndicatorPacket {
     }
 
     public static void init() {
+        com.main.fast.skill.api.BossTelegraph.init();
         CHANNEL.registerMessage(0, SkillIndicatorPacket.class,
                 (msg, buf) -> {
                     buf.writeDouble(msg.center.x);

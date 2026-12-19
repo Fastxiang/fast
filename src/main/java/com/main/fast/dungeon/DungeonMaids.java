@@ -129,6 +129,29 @@ public final class DungeonMaids {
         return moved;
     }
 
+    /**
+     * 没有在线主人时，把这一批女仆 / 墓碑直接搬到目标维度的指定位置。
+     *
+     * <p>当铺整维重置会清掉维度里的实体：主人离线时没法 {@link #follow}，但也不能直接丢弃
+     * （女仆身上的物品、墓碑里的遗物会一起没了）。这里统一撤到主世界出生点，
+     * 主人登录后女仆的跟随任务会把她自己带回主人身边，墓碑也能在女仆列表里找回。</p>
+     *
+     * @return 成功搬走的数量
+     */
+    public static int relocate(Collection<? extends Entity> escorts, ServerLevel target,
+                               double x, double y, double z) {
+        if (escorts == null || target == null) return 0;
+        int moved = 0;
+        for (Entity escort : escorts) {
+            if (escort == null || escort.isRemoved()) continue;
+            Entity result = escort instanceof EntityTombstone tombstone
+                    ? moveTombstone(tombstone, target, x, y, z, 0.0F)
+                    : travel(escort, target, x, y, z, 0.0F);
+            if (result != null) moved++;
+        }
+        return moved;
+    }
+
     /** 墓碑：先删掉旧维度那条「墓碑在哪」的记录，搬完按新坐标重新登记 */
     private static Entity moveTombstone(EntityTombstone tombstone, ServerLevel target,
                                         double x, double y, double z, float yaw) {

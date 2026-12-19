@@ -32,7 +32,7 @@ import java.util.List;
  *
  * <p>白板的做法：不注册任何 AI 目标（{@code registerGoals} 空实现）、不跑 brain
  * （{@code customServerAiStep} 空实现）、不受伤、不死亡、不消失。
- * 行为只有两条 —— 站在店门口等玩家右键，<b>什么时候走全看玩家点「下一位」</b>：
+ * 行为只有两条 —— 站在店门口等玩家右键，<b>什么时候走全看玩家点「送客」</b>：
  * 预算花光、货被买光都不会自己离场，也没有超时。</p>
  */
 public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
@@ -43,7 +43,8 @@ public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
     /** 买家：想收某件货，玩家把背包里的卖给他。 */
     public static final int BUYER = 2;
 
-    private static final int shelfSize = 9;
+    /** 默认货架格数；特殊 NPC 带货超过一页时会按 9 的倍数扩。 */
+    private static final int defaultShelfSize = 9;
 
     /**
      * 交易界面上的中文名（模型名 + 职业后缀）。
@@ -74,6 +75,9 @@ public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
     private String category = "";
     private final List<ItemStack> stock = new ArrayList<>();
 
+    /** 清仓客人的报价与成交状态（普通客人一直是空状态）。 */
+    private final LiquidationState liquidation = new LiquidationState();
+
     @SuppressWarnings("unchecked")
     public PawnshopCustomer(EntityType<? extends EntityMaid> type, Level level) {
         super((EntityType<EntityMaid>) (EntityType<?>) type, level);
@@ -81,7 +85,7 @@ public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
         this.setPersistenceRequired();
         this.setTame(true);
         this.setHealth(this.getMaxHealth());
-        for (int i = 0; i < shelfSize; i++) {
+        for (int i = 0; i < defaultShelfSize; i++) {
             stock.add(ItemStack.EMPTY);
         }
     }
@@ -159,7 +163,14 @@ public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
     }
 
     public void setStock(List<ItemStack> items) {
-        for (int i = 0; i < shelfSize; i++) {
+        // 货超过一页（9 格）时按整页扩容，交易界面的翻页才装得下
+        int slots = Math.max(defaultShelfSize,
+                ((Math.max(items.size(), 1) + PawnshopTradeLayout.slotsPerPage - 1)
+                        / PawnshopTradeLayout.slotsPerPage) * PawnshopTradeLayout.slotsPerPage);
+        while (stock.size() < slots) {
+            stock.add(ItemStack.EMPTY);
+        }
+        for (int i = 0; i < stock.size(); i++) {
             stock.set(i, i < items.size() ? items.get(i).copy() : ItemStack.EMPTY);
         }
     }
@@ -186,6 +197,11 @@ public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
             return 0;
         }
         return Math.max(1, bundle * (100 - discount) / 100);
+    }
+
+    @Override
+    public LiquidationState liquidation() {
+        return liquidation;
     }
 
     // ------------------------------------------------------------------
@@ -287,18 +303,24 @@ public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
                 playSound(SoundEvents.BELL_BLOCK, 0.4F, 1.2F);
                 return InteractionResult.SUCCESS;
             }
-            NetworkHooks.openScreen(serverPlayer,
-                    new net.minecraft.world.SimpleMenuProvider(
-                            (id, inventory, p) -> new PawnshopTradeMenu(id, inventory, this),
-                            getDisplayName()),
-                    // kind 决定货架几页（买家 5 页 / 卖家 1 页），客户端实体上没有这个字段，随包带过去
-                    buffer -> {
-                        buffer.writeVarInt(getId());
-                        buffer.writeVarInt(kind());
-                    });
-            playSound(SoundEvents.BELL_BLOCK, 0.5F, 1.4F);
+            openTrade(serverPlayer);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** 打开交易界面（普通客人右键，也是特殊 NPC「看看货」用的入口）。 */
+    public void openTrade(ServerPlayer serverPlayer) {
+        NetworkHooks.openScreen(serverPlayer,
+                new net.minecraft.world.SimpleMenuProvider(
+                        (id, inventory, p) -> new PawnshopTradeMenu(id, inventory, this),
+                        getDisplayName()),
+                // kind 决定买家 5 页；货架格数随包带过去，客户端实体上没有这个字段
+                buffer -> {
+                    buffer.writeVarInt(getId());
+                    buffer.writeVarInt(kind());
+                    buffer.writeVarInt(shelf().size());
+                });
+        playSound(SoundEvents.BELL_BLOCK, 0.5F, 1.4F);
     }
 
     /** 交易界面用的中文名（跟外观走，由生成时写入；客户端从同步数据读）。 */
@@ -352,6 +374,9 @@ public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
         tag.putString("FastTag", this.category);
         tag.putString("FastName", tradeName());
         tag.putString("FastNpc", specialId());
+        if (liquidation.active()) {
+            tag.put("FastLiquidation", liquidation.save());
+        }
         ListTag list = new ListTag();
         for (ItemStack stack : stock) {
             if (!stack.isEmpty()) {
@@ -371,15 +396,24 @@ public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
         this.category = tag.getString("FastTag");
         setTradeName(tag.getString("FastName"));
         setSpecialId(tag.getString("FastNpc"));
+        if (tag.contains("FastLiquidation")) {
+            liquidation.load(tag.getCompound("FastLiquidation"));
+        }
         ListTag list = tag.getList("FastStock", Tag.TAG_COMPOUND);
-        for (int i = 0; i < shelfSize; i++) {
+        int slots = Math.max(defaultShelfSize,
+                ((Math.max(list.size(), 1) + PawnshopTradeLayout.slotsPerPage - 1)
+                        / PawnshopTradeLayout.slotsPerPage) * PawnshopTradeLayout.slotsPerPage);
+        while (stock.size() < slots) {
+            stock.add(ItemStack.EMPTY);
+        }
+        for (int i = 0; i < stock.size(); i++) {
             stock.set(i, i < list.size() ? ItemStack.of(list.getCompound(i)) : ItemStack.EMPTY);
         }
     }
 
     /** 商店界面里给顾客货架用的拷贝。 */
     public List<ItemStack> shelf() {
-        List<ItemStack> copy = new ArrayList<>(shelfSize);
+        List<ItemStack> copy = new ArrayList<>(stock.size());
         for (ItemStack stack : stock) {
             copy.add(stack.copy());
         }
@@ -388,7 +422,7 @@ public class PawnshopCustomer extends EntityMaid implements PawnshopTrader,
 
     /** 服务端把货架改动写回实体。 */
     public void updateShelfFrom(List<ItemStack> items) {
-        for (int i = 0; i < shelfSize; i++) {
+        for (int i = 0; i < stock.size(); i++) {
             stock.set(i, i < items.size() ? items.get(i).copy() : ItemStack.EMPTY);
         }
     }

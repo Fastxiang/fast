@@ -7,8 +7,10 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -86,6 +88,25 @@ public class ArenaProgress extends SavedData {
         if (ids == null || !ids.remove(dungeonId)) return false;
         setDirty();
         return true;
+    }
+
+    /** 重置某个副本的所有难度首通（普通 id + id#hard / id#hell） */
+    public int resetDungeon(UUID player, String dungeonId) {
+        Set<String> ids = cleared.get(player);
+        if (ids == null || dungeonId == null) return 0;
+        int removed = 0;
+        if (ids.remove(dungeonId)) removed++;
+        String prefix = dungeonId + "#";
+        List<String> matched = new ArrayList<>();
+        for (String id : ids) {
+            if (id.startsWith(prefix)) matched.add(id);
+        }
+        for (String id : matched) {
+            ids.remove(id);
+            removed++;
+        }
+        if (removed > 0) setDirty();
+        return removed;
     }
 
     public int resetAll(UUID player) {

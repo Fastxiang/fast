@@ -1,0 +1,16 @@
+{
+  "blank_strike": {
+    "category": "block",
+    "subtitle": "subtitles.fast.blank_strike",
+    "sounds": [
+      { "name": "fast:blank_strike", "stream": false }
+    ]
+  },
+  "blank_form": {
+    "category": "block",
+    "subtitle": "subtitles.fast.blank_form",
+    "sounds": [
+      { "name": "fast:blank_form", "stream": false }
+    ]
+  }
+}

@@ -18,37 +18,81 @@ public final class PawnshopLedger {
     private PawnshopLedger() {
     }
 
-    /** 打烊：营业日 +1、重置客流；跨周时结算租金并换需求。 */
-    public static void endDay(ServerPlayer player) {
-        // 店里还有客人就不让打烊 —— 客人不会自己走，必须先点交易界面的「下一位」送走
-        if (!PawnshopCustomerSpawner.waiting(player.serverLevel(), player).isEmpty()) {
-            player.sendSystemMessage(Component.translatable("message.fast.pawnshop.ledger.busy"));
-            return;
-        }
+    /** 今天是不是收租日，且房东还没接待。 */
+    public static boolean rentPending(PawnshopTradeData.Account account) {
+        return !account.houseOwned
+                && PawnshopRoster.isRentDay(account.businessDay)
+                && account.landlordDay < account.businessDay;
+    }
 
+    /**
+     * 讲台确认打烊：只标记「今天已打烊」，<b>不推进营业日</b>。
+     *
+     * <p>真正过天在上床睡觉时由 {@link #endDay} 执行，这样「讲台结算 → 睡觉 → 第二天开张」
+     * 的顺序固定下来，按铃也只会在睡醒后的新一天生效。</p>
+     *
+     * @return 是否成功打烊（收租日没接待房东会失败）
+     */
+    public static boolean closeShop(ServerPlayer player) {
+        PawnshopTradeData.Account account = StarSilver.account(player);
+        ensure(player, account);
+        if (account.closedToday) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.fast.pawnshop.ledger.already_closed"));
+            return false;
+        }
+        if (!account.openedToday) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.fast.pawnshop.ledger.not_open"));
+            return false;
+        }
+        // 收租日：房东没接待过就不许打烊
+        if (rentPending(account)) {
+            player.sendSystemMessage(Component.translatable("message.fast.pawnshop.ledger.rent_day"));
+            return false;
+        }
+        account.closedToday = true;
+        PawnshopTradeData.get(player.server).markDirty();
+        // 打烊后发一张「出门」：右键出门，第二天基础客流 -1，睡觉前没用掉会被清除
+        PawnshopGoOut.give(player);
+        // 打烊后当铺维度切到黑夜，等上床睡醒再切回白天
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            PawnshopTime.setNight(level);
+        }
+        player.sendSystemMessage(Component.translatable("message.fast.pawnshop.ledger.closed"));
+        return true;
+    }
+
+    /** 睡觉过天：营业日 +1、重置客流；跨周时结算租金并换需求。 */
+    public static void endDay(ServerPlayer player) {
         PawnshopTradeData data = PawnshopTradeData.get(player.server);
         PawnshopTradeData.Account account = StarSilver.account(player);
-        // 新档第一次打烊时先开张：不补这一步，week 会从 -1 直接跳到 0，第一晚就白结算一次房租
+        // 新档第一次过天时先开张：不补这一步，week 会从 -1 直接跳到 0，第一晚就白结算一次房租
         ensure(player, account);
-        int scale = StarSilver.scale(player);
-
-        // 收租日：房东是今天队列的最后一位，他没来之前不许打烊（照深空当铺「卷帘门拦住」）。
-        // 名额用完了玩家也叫不来人 —— 这里直接把他请到门口，免得「不能打烊」变成死锁
-        if (PawnshopRoster.isRentDay(account.businessDay) && account.landlordDay < account.businessDay) {
-            if (!PawnshopCustomerSpawner.hasSpecial(player.serverLevel(), player,
-                    com.main.fast.pawnshop.npc.LandlordNpc.npcId)) {
-                PawnshopCustomerSpawner.spawnSpecial(player,
-                        com.main.fast.pawnshop.npc.LandlordNpc.npcId, "npc.fast.landlord.title", 0);
-            }
-            player.sendSystemMessage(Component.translatable("message.fast.pawnshop.ledger.rent_day"));
+        // 只有讲台确认打烊后才允许过天（床那边也会拦，这里是双保险）
+        if (!account.closedToday || rentPending(account)) {
             return;
         }
+        // 睡觉前没用掉的「出门」清除；用过则给新的一天记基础客流 -1 并提示
+        PawnshopGoOut.settleDay(player, account);
+        int scale = StarSilver.scale(player);
+
+        // 打烊时还留在店里的客人，睡一觉后自行离开（discard 不走死亡掉落）
+        PawnshopCustomerSpawner.dismissWaiting(player);
 
         int served = account.customersToday;
+        // 清仓客人：今天来过就重新计数，没来就累计「缺席天数」（满 3 天触发保底）
+        account.liquidationAbsentDays = account.liquidationToday > 0
+                ? 0 : account.liquidationAbsentDays + 1;
+        account.liquidationToday = 0;
         account.businessDay++;
+        account.closedToday = false;
+        account.openedToday = false;
         account.customersToday = 0;
         account.sellersToday = 0;
-        // 名单按营业日生成，打烊后作废，次日开门重算（含展厅里的厨师牌判定与展示柜买家）
+        // 畜牧业：幼崽长大、繁殖冷却清零、羊的羊毛恢复，都跟着睡觉过天走
+        com.main.fast.pawnshop.husbandry.Husbandry.settleDay(player);
+        // 名单按营业日生成，过天后作废，次日开门重算（含展厅里的厨师牌判定与展示柜买家）
         account.roster = new int[0];
         account.rosterDay = -1;
         account.extraBuyers = new int[0];
@@ -81,20 +125,29 @@ public final class PawnshopLedger {
 
             // 房租：<b>不当场扣</b>，照深空当铺改成房东上门收。
             // 每次结算都涨（付不付都涨），这期没结清的部分累积进 rentDue，下次一起算。
-            if (account.rentAmount <= 0) {
-                account.rentAmount = StarSilver.rent(player);
+            // 买下店铺后房东不再来，也不再产生新房租。
+            if (!account.houseOwned) {
+                if (account.rentAmount <= 0) {
+                    account.rentAmount = StarSilver.rent(player);
+                }
+                account.rentDue += account.rentAmount;
+                account.lastRent = account.rentAmount;
+                account.rentAmount = Math.max(1, account.rentAmount
+                        * com.main.fast.pawnshop.npc.LandlordNpc.rentGrowthPercent / 100);
+                message.append(Component.translatable("message.fast.pawnshop.ledger.rent",
+                        StarSilver.format(account.rentDue)));
             }
-            account.rentDue += account.rentAmount;
-            account.lastRent = account.rentAmount;
-            account.rentAmount = Math.max(1, account.rentAmount
-                    * com.main.fast.pawnshop.npc.LandlordNpc.rentGrowthPercent / 100);
-            message.append(Component.translatable("message.fast.pawnshop.ledger.rent",
-                    StarSilver.format(account.rentDue)));
             message.append(Component.translatable("message.fast.pawnshop.ledger.demand",
                     PawnshopCategories.display(account.demandItem), account.demandCount));
         }
 
         data.markDirty();
+        // 新的一天掷随机事件：旧事件扣天数、到期的后续必定触发、再随机可能冒出新事件
+        com.main.fast.pawnshop.event.PawnshopEvents.settleDay(player, account);
+        // 睡醒进入新一天：当铺维度回到白天
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            PawnshopTime.setDay(level);
+        }
         player.sendSystemMessage(message);
     }
 
@@ -105,6 +158,10 @@ public final class PawnshopLedger {
         }
         int scale = StarSilver.scale(player);
         account.businessDay = 1;
+        account.closedToday = false;
+        account.openedToday = false;
+        account.wentOutToday = false;
+        account.customerPenalty = 0;
         account.week = 0;
         account.customersToday = 0;
         account.sellersToday = 0;
@@ -115,9 +172,11 @@ public final class PawnshopLedger {
         account.extraBuyers = new int[0];
         account.extraBuyersToday = 0;
         account.extraDay = -1;
+        account.liquidationToday = 0;
+        account.liquidationAbsentDays = 0;
+        account.liquidationOpeningDone = false;
 
-        List<String> tags = PawnshopCategories.tradeable();
-        account.demandItem = tags.get(player.getRandom().nextInt(tags.size()));
+        List<String> tags = PawnshopCategories.tradeable();        account.demandItem = tags.get(player.getRandom().nextInt(tags.size()));
         account.demandCount = 2 * scale + player.getRandom().nextInt(2 * scale + 1);
         PawnshopTradeData.get(player.server).markDirty();
     }
@@ -169,7 +228,9 @@ public final class PawnshopLedger {
         PawnshopTradeData.Account account = StarSilver.account(player);
         ensure(player, account);
         int day = Math.max(1, account.businessDay);
-        return Math.min(6, 4 + (day - 1) / 14) + Math.max(0, account.saisenCustomerBonus);
+        int base = Math.min(6, 4 + (day - 1) / 14);
+        int bonus = Math.max(0, account.saisenCustomerBonus) - Math.max(0, account.customerPenalty);
+        return Math.max(0, base + bonus);
     }
 
     /** 记一位客人：{@code extra} = 展示柜商品买家（不占名额，单独计数）。 */
@@ -215,6 +276,7 @@ public final class PawnshopLedger {
         int pay = Math.min(account.debt, account.wallet);
         account.wallet -= pay;
         account.debt -= pay;
+        account.rentPaidTotal += pay;
         PawnshopTradeData.get(player.server).markDirty();
     }
 }
