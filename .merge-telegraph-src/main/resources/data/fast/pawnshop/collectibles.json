@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "_comment": "外系统里「看起来像收藏品」的物品：在本维度同样算收藏、可卖可摆，但不属于三套系列。整合包按末影饰品 id 维护，物品不存在时自动跳过。",
-  "foreign": [
-    "fast:breath_of_life",
-    "fast:magic_sword"
-  ]
-}

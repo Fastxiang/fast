@@ -5,7 +5,8 @@ public record Area(Kind kind, float reach, float inner, float halfWidth, float h
     public enum Kind {
         CIRCLE, DONUT, SECTOR, RING_SECTOR, DOUBLE_SECTOR,
         BEAM, DASH, RECTANGLE, SQUARE_RING, CROSS, SALTIRE,
-        STACK, SPREAD, TOWER, KNOCKBACK, PULL
+        STACK, SPREAD, TOWER, KNOCKBACK, PULL,
+        LEFT_CLEAVE, RIGHT_CLEAVE, SAFE, HEAL, METEOR
     }
 
     public Area {
@@ -51,16 +52,26 @@ public record Area(Kind kind, float reach, float inner, float halfWidth, float h
     public static Area knockback(float r) { return radial(Kind.KNOCKBACK, r); }
     public static Area pull(float r) { return radial(Kind.PULL, r); }
 
+    /** 从施法者视角看，面向 +Z 时左边是 +X。 */
+    public static Area leftCleave(float r) { return radial(Kind.LEFT_CLEAVE, r); }
+    public static Area rightCleave(float r) { return radial(Kind.RIGHT_CLEAVE, r); }
+    public static Area safe(float r) { return radial(Kind.SAFE, r); }
+    public static Area heal(float r) { return radial(Kind.HEAL, r); }
+    public static Area meteor(float r) { return radial(Kind.METEOR, r); }
+
     private static Area radial(Kind kind, float radius) { return new Area(kind, radius, 0, 0, 0); }
     private static Area strip(Kind kind, float length, float width) { return new Area(kind, length, 0, width, 0); }
 
     /** 可选的水平点判定。传相对原点的世界坐标差及 Minecraft 朝向；不处理高度、碰撞箱和伤害。 */
     public boolean contains(double dx, double dz, float yaw) {
         double angle = Math.toRadians(yaw + (kind == Kind.SALTIRE ? 45 : 0));
-        double x = Math.abs(dx * Math.cos(angle) + dz * Math.sin(angle));
+        double lateral = dx * Math.cos(angle) + dz * Math.sin(angle);
+        double x = Math.abs(lateral);
         double z = dz * Math.cos(angle) - dx * Math.sin(angle);
         double az = Math.abs(z), r = Math.hypot(dx, dz);
         return switch (kind) {
+            case LEFT_CLEAVE -> r <= reach && lateral >= -1e-9;
+            case RIGHT_CLEAVE -> r <= reach && lateral <= 1e-9;
             case BEAM, DASH -> x <= halfWidth && z >= 0 && z <= reach;
             case RECTANGLE -> x <= halfWidth && az <= reach;
             case CROSS, SALTIRE -> Math.max(x, az) <= reach && Math.min(x, az) <= halfWidth;

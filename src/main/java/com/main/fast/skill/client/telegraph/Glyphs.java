@@ -48,7 +48,13 @@ final class Glyphs {
             }
             case DONUT -> radial(area.inner(), r, 0, PI);
             case CIRCLE -> radial(0, r, 0, PI);
-            case STACK, SPREAD, TOWER, PULL, KNOCKBACK -> {
+            case LEFT_CLEAVE, RIGHT_CLEAVE -> {
+                double a = area.kind() == Area.Kind.LEFT_CLEAVE ? PI / 2 : -PI / 2;
+                radial(0, r, a, PI / 2);
+                // 刀锋指向被斩的一侧，避免把半场刀误读成安全区。
+                for (int i = 0; i < 3; i++) chevron(a, r * (.25 + .18 * i + .12 * progress), .15 * r, true, light);
+            }
+            case STACK, SPREAD, TOWER, PULL, KNOCKBACK, SAFE, HEAL, METEOR -> {
                 radial(0, r, 0, PI);
                 marker(area.kind(), r);
             }
@@ -158,6 +164,34 @@ final class Glyphs {
     }
 
     private void marker(Area.Kind kind, double r) {
+        if (kind == Area.Kind.SAFE) {
+            // 内收的四道门与中心菱形，和分摊的活动箭头分开。
+            double q = .22 * r;
+            mesh.quad(0, -q, -q, 0, 0, q, q, 0, light);
+            for (int i = 0; i < 4; i++) {
+                arm(i, -.24*r, .59*r, .24*r, .64*r, light);
+                for (int side : new int[]{-1, 1}) {
+                    double x = side * .21*r;
+                    arm(i, x-.03*r, .45*r, x+.03*r, .6*r, rim);
+                }
+            }
+            return;
+        }
+        if (kind == Area.Kind.HEAL) {
+            rect(-.38*r, -.11*r, .38*r, .11*r, light);
+            rect(-.11*r, .11*r, .11*r, .38*r, light);
+            rect(-.11*r, -.38*r, .11*r, -.11*r, light);
+            return;
+        }
+        if (kind == Area.Kind.METEOR) {
+            double lock = (.18 + .52 * (1 - progress)) * r;
+            for (int i = 0; i < 4; i++) arm(i, -.036*r, lock, .036*r, lock + .24*r, light);
+            for (int i = 0; i < 32; i++) {
+                double a = i * PI / 16, b = (i + 1) * PI / 16;
+                band(Math.sin(a), Math.cos(a), Math.sin(b), Math.cos(b), lock - .05*r, lock, rim);
+            }
+            return;
+        }
         if (kind == Area.Kind.TOWER) {
             double w = .24 * r;
             frame(w, w, .68 * w, .68 * w, light);

@@ -410,14 +410,14 @@ public class TwinBladeComboGoal extends Goal {
     /** 预警：读条 = 到这一击命中帧的帧数，命中那一刻正好收圈 */
     private void preview(Beat beat, int windup) {
         int ticks = Math.max(1, windup);
-        BossTelegraph.show(boss, WARN_SLOT, true, boss.position(), centerOf(beat),
+        BossTelegraph.show(boss, WARN_SLOT, true, boss.position(), -centerOf(beat),
                 area(beat), ticks, ticks, WARNING_COLOR);
     }
 
     /** 命中闪光：只覆盖这一击的收刀帧，收完就没了 */
     private void flash(Beat beat) {
         int ticks = Math.max(2, Math.round(followOf(beat)));
-        BossTelegraph.show(boss, FLASH_SLOT, true, boss.position(), centerOf(beat),
+        BossTelegraph.show(boss, FLASH_SLOT, true, boss.position(), -centerOf(beat),
                 area(beat), 0, ticks, FLASH_COLOR);
     }
 
